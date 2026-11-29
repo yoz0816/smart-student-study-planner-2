@@ -1,57 +1,87 @@
 const StudyFlowStorage = (() => {
+    "use strict";
 
     const KEYS = {
         USERS: "studyflow_users",
         SESSION: "studyflow_session"
     };
 
-function get(key, fallback = null) {
+    function get(key, fallback = null) {
         try {
             const data = localStorage.getItem(key);
 
-            return data === null ? fallback : JSON.parse(data);
+            if (data === null) {
+                return fallback;
+            }
 
+            return JSON.parse(data);
         } catch (error) {
             console.error("Storage read error:", error);
             return fallback;
         }
-}
+    }
 
-
-function set(key, value) {
+    function set(key, value) {
         try {
-            localStorage.setItem(key, JSON.stringify(value));
-            return true;
+            const data = JSON.stringify(value);
 
+            if (data === undefined) {
+                return false;
+            }
+
+            localStorage.setItem(key, data);
+            return true;
         } catch (error) {
             console.error("Storage save error:", error);
             return false;
         }
-}
+    }
 
-function remove(key) {
-        localStorage.removeItem(key);
-}
+    function remove(key) {
+        try {
+            localStorage.removeItem(key);
+            return true;
+        } catch (error) {
+            console.error("Storage removal error:", error);
+            return false;
+        }
+    }
 
-function getUsers() {
-        return get(KEYS.USERS, []);
-}
+    function getUsers() {
+        const users = get(KEYS.USERS, []);
 
-function saveUsers(users) {
+        return Array.isArray(users) ? users : [];
+    }
+
+    function saveUsers(users) {
+        if (!Array.isArray(users)) {
+            console.error("Invalid users data.");
+            return false;
+        }
+
         return set(KEYS.USERS, users);
-}
+    }
 
-function getSession() {
+    function getSession() {
         return get(KEYS.SESSION, null);
-}
+    }
 
-function saveSession(session) {
+    function saveSession(session) {
+        if (
+            !session ||
+            typeof session.userId !== "string" ||
+            !["student", "admin"].includes(session.role)
+        ) {
+            console.error("Invalid session data.");
+            return false;
+        }
+
         return set(KEYS.SESSION, session);
-}
+    }
 
-function clearSession() {
-        remove(KEYS.SESSION);
-}
+    function clearSession() {
+        return remove(KEYS.SESSION);
+    }
 
     return {
         get,
