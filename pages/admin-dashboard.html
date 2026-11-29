@@ -1,231 +1,259 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="StudyFlow administrator dashboard.">
-    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
-    <meta name="theme-color" content="#5B4BEA">
-    <title>Admin Dashboard | StudyFlow</title>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="StudyFlow administrator dashboard for managing student accounts and monitoring platform activity.">
+        <meta name="theme-color" content="#080D18">
+        <title>Admin Dashboard | StudyFlow</title>
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/responsive.css">
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/admin.css">
 
-    <link rel="stylesheet" href="../css/theme.css">
-    <link rel="stylesheet" href="../css/icons.css">
-    <script src="../js/theme.js"></script>
-</head>
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/admin.js" defer></script>
+    </head>
 
-<body class="courses-page admin-page">
-    <div class="dashboard-layout">
+    <body class="admin-page">
+        <div class="dashboard-layout admin-layout">
 
-    <aside class="sidebar">
-        <a href="../index.html" class="sidebar-brand">
-            <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
-            <span>StudyFlow</span>
-        </a>
+            <aside class="sidebar admin-sidebar" id="admin-sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="36" height="36">
+                    <span>StudyFlow</span>
+                </a>
 
-        <div class="sidebar-section-label">ADMINISTRATION</div>
+                <div class="admin-sidebar-label">WORKSPACE</div>
 
-        <nav class="sidebar-nav">
-            <a href="admin-dashboard.html" class="sidebar-link active">
-                <span class="nav-icon"><i class="icon i-dashboard" aria-hidden="true"></i></span>Overview
-            </a>
-            <a href="#student-management" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-users" aria-hidden="true"></i></span>Students
-            </a>
-            <a href="../index.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-home" aria-hidden="true"></i></span>View Website
-            </a>
-        </nav>
+                <nav class="sidebar-nav admin-sidebar-nav" aria-label="Admin navigation">
+                    <a href="admin-dashboard.html" class="sidebar-link active" aria-current="page">
+                        <img src="../assets/icons/dashboard.svg" alt="" class="admin-nav-icon">
+                        <span>Overview</span>
+                    </a>
+                    <a href="#student-management" class="sidebar-link">
+                        <img src="../assets/icons/users.svg" alt="" class="admin-nav-icon">
+                        <span>Students</span>
+                    </a>
+                    <a href="../index.html" class="sidebar-link">
+                        <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
+                        <span>View Website</span>
+                        <img src="../assets/icons/arrow-up-right.svg" alt="" class="admin-nav-external">
+                    </a>
+                </nav>
 
-        <div class="sidebar-bottom">
-            <div class="sidebar-user">
-                <div class="user-avatar" id="admin-avatar">A</div>
-                <div class="sidebar-user-info">
-                    <strong id="admin-name">Administrator</strong>
-                    <span>Admin account</span>
+                <div class="admin-sidebar-note">
+                    <div class="admin-sidebar-note-icon">
+                        <img src="../assets/icons/shield-check.svg" alt="">
+                    </div>
+                    <strong>Administrator access</strong>
+                    <p>Manage student accounts and monitor platform activity.</p>
                 </div>
-            </div>
 
-            <button type="button" class="sidebar-logout" id="admin-logout">
-                <i class="icon i-log-out" aria-hidden="true"></i>
-                    <span>Log out</span>
-            </button>
+                <div class="admin-sidebar-bottom">
+                    <div class="admin-sidebar-account">
+                        <div class="admin-avatar" id="admin-avatar">A</div>
+                        <div class="sidebar-user-info">
+                            <strong id="admin-name">Administrator</strong>
+                            <span>Administrator account</span>
+                        </div>
+                    </div>
+                    <button type="button" class="admin-logout" id="admin-logout">
+                        <img src="../assets/icons/log-out.svg" alt="">
+                        <span>Log out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="dashboard-main admin-main">
+                <header class="admin-topbar">
+                    <div class="admin-topbar-heading">
+                        <div class="admin-breadcrumb">
+                            <span>StudyFlow</span>
+                            <span class="admin-breadcrumb-separator">/</span>
+                            <span>Administration</span>
+                        </div>
+                        <h1>Admin Dashboard</h1>
+                    </div>
+
+                    <div class="admin-topbar-actions">
+                        <div class="admin-role-badge">
+                            <span class="admin-role-indicator"></span>
+                            <span>Administrator</span>
+                        </div>
+
+                        <button type="button" class="sf-theme-toggle" id="themeToggle"
+                            aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img src="../assets/icons/sun.svg" alt="" class="theme-icon theme-icon-dark">
+                            <img src="../assets/icons/moon.svg" alt="" class="theme-icon theme-icon-light">
+                        </button>
+                    </div>
+                </header>
+
+                <div class="admin-content">
+                    <section class="admin-welcome">
+                        <div class="admin-welcome-copy">
+                            <span class="admin-section-kicker">PLATFORM OVERVIEW</span>
+                            <h2>Welcome to your workspace</h2>
+                            <p>Monitor student accounts, review platform activity, and manage your StudyFlow community.</p>
+                        </div>
+
+                        <div class="admin-date-card">
+                            <div class="admin-date-icon">
+                                <img src="../assets/icons/calendar.svg" alt="">
+                            </div>
+                            <div class="admin-date-copy">
+                                <span>Today</span>
+                                <strong id="admin-current-date">Loading date...</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-stat-grid" aria-label="Platform statistics">
+                        <article class="admin-stat-card stat-students">
+                            <div class="admin-stat-heading">
+                                <span>REGISTERED STUDENTS</span>
+                                <div class="admin-stat-icon"><img src="../assets/icons/users.svg" alt=""></div>
+                            </div>
+                            <strong class="admin-stat-value" id="admin-total-students">0</strong>
+                            <div class="admin-stat-footer"><span>Student accounts</span></div>
+                        </article>
+
+                        <article class="admin-stat-card stat-courses">
+                            <div class="admin-stat-heading">
+                                <span>COURSES</span>
+                                <div class="admin-stat-icon"><img src="../assets/icons/book-open.svg" alt=""></div>
+                            </div>
+                            <strong class="admin-stat-value" id="admin-total-courses">0</strong>
+                            <div class="admin-stat-footer"><span>Courses recorded</span></div>
+                        </article>
+
+                        <article class="admin-stat-card stat-tasks">
+                            <div class="admin-stat-heading">
+                                <span>ACADEMIC TASKS</span>
+                                <div class="admin-stat-icon"><img src="../assets/icons/list-checks.svg" alt=""></div>
+                            </div>
+                            <strong class="admin-stat-value" id="admin-total-tasks">0</strong>
+                            <div class="admin-stat-footer"><span>Tasks recorded</span></div>
+                        </article>
+
+                        <article class="admin-stat-card stat-sessions">
+                            <div class="admin-stat-heading">
+                                <span>STUDY SESSIONS</span>
+                                <div class="admin-stat-icon"><img src="../assets/icons/clock.svg" alt=""></div>
+                            </div>
+                            <strong class="admin-stat-value" id="admin-total-sessions">0</strong>
+                            <div class="admin-stat-footer"><span>Scheduled sessions</span></div>
+                        </article>
+                    </section>
+
+                    <section class="admin-overview-grid">
+                        <article class="admin-panel admin-account-panel">
+                            <div class="admin-panel-heading">
+                                <div>
+                                    <span class="admin-section-kicker">ACCOUNT HEALTH</span>
+                                    <h3>Student Accounts</h3>
+                                    <p>Current account status across the platform.</p>
+                                </div>
+                                <div class="admin-panel-icon"><img src="../assets/icons/shield-check.svg" alt=""></div>
+                            </div>
+
+                            <div class="admin-account-stats">
+                                <div class="admin-account-stat active-account">
+                                    <div class="admin-account-stat-top">
+                                        <span class="admin-status-indicator active-indicator"></span><span>ACTIVE</span>
+                                    </div>
+                                    <strong id="admin-active-students">0</strong>
+                                    <p>Active students</p>
+                                </div>
+                                <div class="admin-account-stat inactive-account">
+                                    <div class="admin-account-stat-top">
+                                        <span class="admin-status-indicator inactive-indicator"></span><span>INACTIVE</span>
+                                    </div>
+                                    <strong id="admin-inactive-students">0</strong>
+                                    <p>Deactivated students</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="admin-panel admin-recent-panel">
+                            <div class="admin-panel-heading">
+                                <div>
+                                    <span class="admin-section-kicker">LATEST ACTIVITY</span>
+                                    <h3>Recent Registrations</h3>
+                                    <p>The latest students to join StudyFlow.</p>
+                                </div>
+                                <a href="#student-management" class="admin-text-link">
+                                    View all <img src="../assets/icons/arrow-right.svg" alt="">
+                                </a>
+                            </div>
+                            <div id="admin-recent-students" class="admin-recent-list"></div>
+                            <p id="admin-recent-empty" class="admin-empty-message" hidden>No student registrations yet.</p>
+                        </article>
+                    </section>
+
+                    <section class="admin-panel admin-students-panel" id="student-management">
+                        <div class="admin-panel-heading admin-students-heading">
+                            <div>
+                                <span class="admin-section-kicker">USER MANAGEMENT</span>
+                                <h3>Student Management</h3>
+                                <p>Search student accounts and manage their access to the StudyFlow platform.</p>
+                            </div>
+                            <div class="admin-student-count-wrap">
+                                <span class="admin-count-dot"></span>
+                                <span id="admin-student-count">0 students</span>
+                            </div>
+                        </div>
+
+                        <div class="admin-student-controls">
+                            <div class="admin-search-box">
+                                <img src="../assets/icons/search.svg" alt="">
+                                <input type="search" id="admin-student-search"
+                                    placeholder="Search by student name or email..."
+                                    aria-label="Search students by name or email">
+                            </div>
+                            <div class="admin-filter-box">
+                                <label for="admin-status-filter">Account status</label>
+                                <select id="admin-status-filter">
+                                    <option value="all">All students</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Deactivated</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="admin-table-wrapper">
+                            <table class="admin-student-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">STUDENT</th>
+                                        <th scope="col">EMAIL ADDRESS</th>
+                                        <th scope="col">REGISTERED</th>
+                                        <th scope="col">ACCOUNT STATUS</th>
+                                        <th scope="col">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-student-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="admin-student-empty" class="admin-empty-state" hidden>
+                            <div class="admin-empty-icon"><img src="../assets/icons/users.svg" alt=""></div>
+                            <h3>No students found</h3>
+                            <p>Try changing your search or account status filter.</p>
+                        </div>
+                    </section>
+
+                    <footer class="admin-page-footer">
+                        <span>StudyFlow <strong>Administration</strong></span>
+                        <span>Academic management workspace</span>
+                    </footer>
+                </div>
+            </main>
         </div>
-    </aside>
-
-    <main class="dashboard-main">
-        <header class="dashboard-topbar">
-            <div>
-                <p class="topbar-label">STUDYFLOW ADMINISTRATION</p>
-                <h1>Admin Dashboard</h1>
-            </div>
-
-            <span class="admin-role-badge">
-                <span></span> Administrator
-            </span>
-        </header>
-
-        <section class="admin-intro">
-            <div>
-                <h2>Platform Overview</h2>
-                <p>Monitor student accounts and overall StudyFlow activity.</p>
-            </div>
-            <span class="admin-date" id="admin-current-date"></span>
-        </section>
-
-        <section class="admin-stat-grid">
-            <article class="admin-stat-card">
-                <div class="admin-stat-top">
-                    <span class="admin-stat-icon mint"><i class="icon i-users" aria-hidden="true"></i></span>
-                    <span class="admin-stat-caption">Registered users</span>
-                </div>
-                <strong id="admin-total-students">0</strong>
-                <p>Total student accounts</p>
-            </article>
-
-            <article class="admin-stat-card">
-                <div class="admin-stat-top">
-                    <span class="admin-stat-icon purple"><i class="icon i-book-open" aria-hidden="true"></i></span>
-                    <span class="admin-stat-caption">Courses</span>
-                </div>
-                <strong id="admin-total-courses">0</strong>
-                <p>Courses created by students</p>
-            </article>
-
-            <article class="admin-stat-card">
-                <div class="admin-stat-top">
-                    <span class="admin-stat-icon orange"><i class="icon i-check-circle" aria-hidden="true"></i></span>
-                    <span class="admin-stat-caption">Tasks</span>
-                </div>
-                <strong id="admin-total-tasks">0</strong>
-                <p>Academic tasks created</p>
-            </article>
-
-            <article class="admin-stat-card">
-                <div class="admin-stat-top">
-                    <span class="admin-stat-icon blue"><i class="icon i-clock" aria-hidden="true"></i></span>
-                    <span class="admin-stat-caption">Study sessions</span>
-                </div>
-                <strong id="admin-total-sessions">0</strong>
-                <p>Planned and completed sessions</p>
-            </article>
-        </section>
-
-
-        <section class="admin-summary-grid">
-            <article class="admin-panel admin-account-summary">
-                <div class="admin-panel-heading">
-                    <div>
-                        <h3>Student Accounts</h3>
-                        <p>Current account status</p>
-                    </div>
-                </div>
-
-                <div class="admin-account-stats">
-                    <div>
-                        <span class="admin-summary-dot active-dot"></span>
-                        <div>
-                            <strong id="admin-active-students">0</strong>
-                            <span>Active students</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <span class="admin-summary-dot inactive-dot"></span>
-                        <div>
-                            <strong id="admin-inactive-students">0</strong>
-                            <span>Deactivated students</span>
-                        </div>
-                    </div>
-                </div>
-            </article>
-
-            <article class="admin-panel admin-registration-summary">
-                <div class="admin-panel-heading">
-                    <div>
-                        <h3>Recent Registrations</h3>
-                        <p>Latest student accounts</p>
-                    </div>
-                </div>
-
-                <div id="admin-recent-students" class="admin-recent-list"></div>
-
-                <p id="admin-recent-empty" class="admin-empty-message" hidden>
-                    No student registrations yet.
-                </p>
-            </article>
-        </section>
-
-
-        <section class="admin-panel admin-students-panel" id="student-management">
-            <div class="admin-panel-heading admin-students-heading">
-                <div>
-                    <h3>Student Management</h3>
-                    <p>View, search, and manage student accounts.</p>
-                </div>
-
-                <span class="admin-student-count" id="admin-student-count">
-                    0 students
-                </span>
-            </div>
-
-            <div class="admin-student-controls">
-                <div class="admin-search-box">
-                    <span><i class="icon i-search" aria-hidden="true"></i></span>
-                    <input
-                        type="search"
-                        id="admin-student-search"
-                        placeholder="Search by name or email..."
-                        aria-label="Search students"
-                    >
-                </div>
-
-                <select id="admin-status-filter" aria-label="Filter students by status">
-                    <option value="all">All students</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Deactivated</option>
-                </select>
-            </div>
-
-            <div class="admin-table-wrapper">
-                <table class="admin-student-table">
-                    <thead>
-                        <tr>
-                            <th>Student</th>
-                            <th>Email address</th>
-                            <th>Registered</th>
-                            <th>Account status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="admin-student-table-body"></tbody>
-                </table>
-            </div>
-
-            <div id="admin-student-empty" class="admin-empty-state" hidden>
-                <div class="admin-empty-icon"><i class="icon i-users" aria-hidden="true"></i></div>
-                <h3>No students found</h3>
-                <p>Try changing your search or status filter.</p>
-            </div>
-
-        </section>
-
-        <footer class="admin-page-footer">
-            <span>StudyFlow Administration</span>
-            <span>Academic management prototype</span>
-        </footer>
-
-    </main>
-</div>
-    <script src="../js/storage.js" defer></script>
-    <script src="../js/admin.js" defer></script>
-
-</body>
+    </body>
 </html>
