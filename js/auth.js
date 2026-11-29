@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
+
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const message = document.getElementById("auth-message");
@@ -9,27 +10,31 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-
-function createDefaultAdmin() {
-        const users = StudyFlowStorage.getUsers();
-
-        if (!Array.isArray(users)) {
-            console.error("Invalid user storage data.");
-            return;
-        }
-
-        const existingAdmin = users.find(user =>
-            user &&
-            user.role === "admin" &&
-            (
-                user.username === "admin" ||
-                user.email === "admin@studyflow.local"
-            )
+    function isValidUser(user) {
+        return (
+            user !== null &&
+            typeof user === "object" &&
+            !Array.isArray(user) &&
+            typeof user.id === "string" &&
+            user.id.trim() !== "" &&
+            typeof user.email === "string" &&
+            user.email.trim() !== "" &&
+            typeof user.password === "string" &&
+            ["student", "admin"].includes(user.role) &&
+            typeof user.isActive === "boolean"
         );
+    }
 
-        if (existingAdmin) {
-            return;
-        }
+    function getUsers() {
+        return StudyFlowStorage.getUsers().filter(isValidUser);
+    }
+
+    function saveUsers(users) {
+        return StudyFlowStorage.saveUsers(users);
+    }
+
+    function createDefaultAdmin() {
+        const users = getUsers();
 
         const adminAccount = {
             id: "studyflow-admin",
@@ -38,69 +43,92 @@ function createDefaultAdmin() {
             email: "admin@studyflow.local",
             password: "admin1234",
             role: "admin",
+            isActive: true,
             createdAt: new Date().toISOString()
         };
 
+        const existingAccount = users.find(user =>
+            user.id === adminAccount.id ||
+            user.username === adminAccount.username ||
+            user.email.toLowerCase() === adminAccount.email
+        );
+
+        if (existingAccount) {
+            if (existingAccount.role === "admin") {
+                return;
+            }
+
+            console.error(
+                "Default administrator credentials conflict with an existing account."
+            );
+            return;
+        }
+
         users.push(adminAccount);
 
-        if (!StudyFlowStorage.saveUsers(users)) {
+        if (!saveUsers(users)) {
             console.error(
                 "Unable to create the default administrator account."
             );
         }
-}
+    }
 
-    createDefaultAdmin();
+    if (loginForm) {
+        createDefaultAdmin();
+    }
 
-
-function showMessage(text, type) {
+    function showMessage(text, type) {
         if (!message) {
             return;
         }
 
         message.textContent = text;
         message.className = `auth-message ${type}`;
-}
+    }
 
-function getUsers() {
-        const users = StudyFlowStorage.getUsers();
+    function findUserById(userId) {
+        return getUsers().find(user => user.id === userId);
+    }
 
-        return Array.isArray(users) ? users : [];
-}
-
-function redirectByRole(role) {
+    function redirectByRole(role) {
         if (role === "admin") {
             window.location.href = "admin-dashboard.html";
-        } else if (role === "student") {
-            window.location.href = "dashboard.html";
-        }
-}
-
-function redirectIfLoggedIn() {
-        const session = StudyFlowStorage.getSession();
-
-        if (!session || !session.userId) {
             return;
         }
 
-        const user = getUsers().find(
-            account => account && account.id === session.userId
-        );
+        if (role === "student") {
+            window.location.href = "dashboard.html";
+        }
+    }
+
+    function redirectIfLoggedIn() {
+        const session = StudyFlowStorage.getSession();
+
+        if (!session) {
+            return;
+        }
+
+        if (
+            typeof session.userId !== "string" ||
+            !["student", "admin"].includes(session.role)
+        ) {
+            StudyFlowStorage.clearSession();
+            return;
+        }
+
+        const user = findUserById(session.userId);
 
         if (
             !user ||
             user.isActive === false ||
-            user.role !== session.role ||
-            !["student", "admin"].includes(user.role)
+            user.role !== session.role
         ) {
             StudyFlowStorage.clearSession();
             return;
         }
 
         redirectByRole(user.role);
-}
-
-
+    }
     if (registerForm) {
         registerForm.addEventListener("submit", event => {
             event.preventDefault();
@@ -130,6 +158,14 @@ function redirectIfLoggedIn() {
                 return;
             }
 
+            if (!email) {
+                showMessage(
+                    "Please enter your email address.",
+                    "error"
+                );
+                return;
+            }
+
             if (password.length < 8) {
                 showMessage(
                     "Password must contain at least 8 characters.",
@@ -148,11 +184,8 @@ function redirectIfLoggedIn() {
 
             const users = getUsers();
 
-            const existingUser = users.find(
-                user =>
-                    user &&
-                    typeof user.email === "string" &&
-                    user.email.toLowerCase() === email
+            const existingUser = users.find(user =>
+                user.email.toLowerCase() === email
             );
 
             if (existingUser) {
@@ -164,7 +197,7 @@ function redirectIfLoggedIn() {
             }
 
             const newUser = {
-                id: `student-${Date.now()}`,
+                id: `student-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
                 fullName,
                 email,
                 password,
@@ -175,7 +208,7 @@ function redirectIfLoggedIn() {
 
             users.push(newUser);
 
-            if (!StudyFlowStorage.saveUsers(users)) {
+            if (!saveUsers(users)) {
                 showMessage(
                     "Unable to save your account. Please try again.",
                     "error"
@@ -191,7 +224,7 @@ function redirectIfLoggedIn() {
 
             if (!sessionSaved) {
                 showMessage(
-                    "Account created, but your session could not be saved. Please log in.",
+                    "Your account was created, but your session could not be started. Please log in.",
                     "error"
                 );
                 return;
@@ -206,11 +239,9 @@ function redirectIfLoggedIn() {
 
             setTimeout(() => {
                 redirectByRole(newUser.role);
-            }, 1000);
+            }, 800);
         });
     }
-
-
     if (loginForm) {
         loginForm.addEventListener("submit", event => {
             event.preventDefault();
@@ -227,37 +258,21 @@ function redirectIfLoggedIn() {
             const users = getUsers();
 
             const user = users.find(account => {
-                if (!account) {
-                    return false;
-                }
-
-                const email = typeof account.email === "string"
-                    ? account.email.toLowerCase()
-                    : "";
+                const email = account.email.toLowerCase();
 
                 const username = typeof account.username === "string"
                     ? account.username.toLowerCase()
                     : "";
 
-                const matchesIdentifier =
-                    email === identifier ||
-                    username === identifier;
-
-                return matchesIdentifier &&
-                    account.password === password;
+                return (
+                    (email === identifier || username === identifier) &&
+                    account.password === password
+                );
             });
 
             if (!user) {
                 showMessage(
                     "Incorrect username, email, or password. Please try again.",
-                    "error"
-                );
-                return;
-            }
-
-            if (!["student", "admin"].includes(user.role)) {
-                showMessage(
-                    "This account has an invalid account role.",
                     "error"
                 );
                 return;
@@ -298,9 +313,7 @@ function redirectIfLoggedIn() {
         });
     }
 
-
     if (registerForm || loginForm) {
         redirectIfLoggedIn();
     }
-
 });
