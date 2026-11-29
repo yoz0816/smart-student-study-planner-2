@@ -1,276 +1,211 @@
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
+
+    const loginPage = "login.html";
+
     if (
         typeof StudyFlowStorage === "undefined" ||
-        typeof StudyFlowStorage.getSession !== "function"
+        typeof StudyFlowStorage.getSession !== "function" ||
+        typeof StudyFlowStorage.getUsers !== "function" ||
+        typeof StudyFlowStorage.clearSession !== "function" ||
+        typeof StudyFlowStorage.saveUsers !== "function"
     ) {
-        window.location.href = "login.html";
+        window.location.replace(loginPage);
         return;
     }
 
-    const session = StudyFlowStorage.getSession();
+    let session;
+    let allUsers;
 
-    if (!session || !session.userId || session.role !== "admin") {
-        window.location.href = "login.html";
-        return;
-    }
-
-    const users = StudyFlowStorage.getUsers();
-
-    if (!Array.isArray(users)) {
+    try {
+        session = StudyFlowStorage.getSession();
+        allUsers = StudyFlowStorage.getUsers();
+    } catch (error) {
         StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
+        window.location.replace(loginPage);
         return;
     }
 
-    const currentAdmin = users.find(
-        user =>
-            user &&
-            user.id === session.userId &&
-            user.role === "admin"
+    if (
+        !session ||
+        session.userId === undefined ||
+        session.userId === null ||
+        session.role !== "admin" ||
+        !Array.isArray(allUsers)
+    ) {
+        StudyFlowStorage.clearSession();
+        window.location.replace(loginPage);
+        return;
+    }
+
+    allUsers = allUsers.filter(user =>
+        user && typeof user === "object" && !Array.isArray(user)
+    );
+
+    const currentAdmin = allUsers.find(user =>
+        String(user.id) === String(session.userId) && user.role === "admin"
     );
 
     if (!currentAdmin || currentAdmin.isActive === false) {
         StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
+        window.location.replace(loginPage);
         return;
     }
 
-
     const getElement = id => document.getElementById(id);
 
-    const setText = (id, value) => {
+    function setText(id, value) {
         const element = getElement(id);
+        if (element) element.textContent = String(value ?? "");
+    }
 
-        if (element) {
-            element.textContent = value;
-        }
-    };
-
-function escapeHTML(value) {
+    function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
         })[character]);
-}
+    }
 
-function readArray(key) {
-        const value = StudyFlowStorage.get(key, []);
-
-        return Array.isArray(value)
-            ? value.filter(item => item && typeof item === "object")
-            : [];
-}
-
-function formatDate(value) {
-        if (!value) {
-            return "Unknown";
+    function readArray(key) {
+        try {
+            if (typeof StudyFlowStorage.get !== "function") return [];
+            const value = StudyFlowStorage.get(key, []);
+            return Array.isArray(value)
+                ? value.filter(item => item && typeof item === "object" && !Array.isArray(item))
+                : [];
+        } catch (error) {
+            console.error(`Unable to read ${key}:`, error);
+            return [];
         }
+    }
 
+    function formatDate(value) {
+        if (!value) return "Unknown";
         const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Unknown";
-        }
-
+        if (Number.isNaN(date.getTime())) return "Unknown";
         return date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric"
+            month: "short", day: "numeric", year: "numeric"
         });
-}
+    }
 
-function getInitials(name) {
-        return String(name || "Student")
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(part => part.charAt(0).toUpperCase())
-            .join("");
-}
+    function getInitials(name) {
+        return String(name || "Student").trim().split(/\s+/).filter(Boolean)
+            .slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("") || "S";
+    }
 
+    function getValidTimestamp(value) {
+        if (!value) return 0;
+        const timestamp = new Date(value).getTime();
+        return Number.isFinite(timestamp) ? timestamp : 0;
+    }
 
-    const adminName = currentAdmin.fullName || "Administrator";
+    const adminName = typeof currentAdmin.fullName === "string" && currentAdmin.fullName.trim()
+        ? currentAdmin.fullName.trim()
+        : "Administrator";
+
     setText("admin-name", adminName);
     setText("admin-avatar", getInitials(adminName));
-
-    setText(
-        "admin-current-date",
-        new Date().toLocaleDateString("en-US", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-        })
-    );
-
-
-    let allUsers = users.filter(
-        user => user && typeof user === "object"
-    );
+    setText("admin-current-date", new Date().toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+    }));
 
     const courses = readArray("studyflow_courses");
     const tasks = readArray("studyflow_tasks");
-    const sessions = readArray("studyflow_schedule");
+    const studySessions = readArray("studyflow_schedule");
 
-function getStudents() {
-        return allUsers.filter(
-            user => user && user.role === "student"
+    function getStudents() {
+        return allUsers.filter(user =>
+            user.role === "student" && user.id !== undefined && user.id !== null
         );
-}
+    }
 
-function isActive(student) {
+    function isActive(student) {
         return student.isActive !== false;
-}
+    }
 
-
-
-function updatePlatformStatistics() {
+    function updatePlatformStatistics() {
         const students = getStudents();
-
         const activeStudents = students.filter(isActive).length;
-        const inactiveStudents = students.length - activeStudents;
 
         setText("admin-total-students", students.length);
         setText("admin-total-courses", courses.length);
         setText("admin-total-tasks", tasks.length);
-        setText("admin-total-sessions", sessions.length);
-
+        setText("admin-total-sessions", studySessions.length);
         setText("admin-active-students", activeStudents);
-        setText("admin-inactive-students", inactiveStudents);
-}
-
-
-function renderRecentStudents() {
+        setText("admin-inactive-students", students.length - activeStudents);
+    }
+    function renderRecentStudents() {
         const container = getElement("admin-recent-students");
         const emptyState = getElement("admin-recent-empty");
+        if (!container || !emptyState) return;
 
-        if (!container || !emptyState) {
-            return;
-        }
-
-        const recentStudents = getStudents()
-            .slice()
-            .sort((a, b) => {
-                const dateA = new Date(a.createdAt || 0).getTime();
-                const dateB = new Date(b.createdAt || 0).getTime();
-
-                return (
-                    (Number.isFinite(dateB) ? dateB : 0) -
-                    (Number.isFinite(dateA) ? dateA : 0)
-                );
-            })
+        const recentStudents = getStudents().slice()
+            .sort((a, b) => getValidTimestamp(b.createdAt) - getValidTimestamp(a.createdAt))
             .slice(0, 4);
 
-        if (recentStudents.length === 0) {
-            container.innerHTML = "";
+        if (!recentStudents.length) {
+            container.replaceChildren();
             emptyState.hidden = false;
             return;
         }
 
         emptyState.hidden = true;
-
-        container.innerHTML = recentStudents.map(student => {
-            const name = escapeHTML(student.fullName || "Student");
-            const email = escapeHTML(student.email || "");
-
-            return `
-                <div class="admin-recent-item">
-                    <div class="admin-recent-avatar">
-                        ${escapeHTML(getInitials(student.fullName))}
-                    </div>
-
-                    <div class="admin-recent-info">
-                        <strong>${name}</strong>
-                        <span>${email} · ${formatDate(student.createdAt)}</span>
-                    </div>
+        container.innerHTML = recentStudents.map(student => `
+            <div class="admin-recent-item">
+                <div class="admin-recent-avatar">${escapeHTML(getInitials(student.fullName))}</div>
+                <div class="admin-recent-info">
+                    <strong>${escapeHTML(student.fullName || "Student")}</strong>
+                    <span>${escapeHTML(student.email || "")} · ${formatDate(student.createdAt)}</span>
                 </div>
-            `;
-        }).join("");
-}
+            </div>
+        `).join("");
+    }
 
+    let searchTerm = "";
+    let statusFilter = "all";
+    const searchInput = getElement("admin-student-search");
+    const statusSelect = getElement("admin-status-filter");
 
+    function getFilteredStudents() {
+        return getStudents().filter(student => {
+            const name = String(student.fullName || "").toLowerCase();
+            const email = String(student.email || "").toLowerCase();
+            const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+            const status = isActive(student) ? "active" : "inactive";
+            const matchesStatus = statusFilter === "all" || status === statusFilter;
+            return matchesSearch && matchesStatus;
+        }).sort((a, b) =>
+            String(a.fullName || "").localeCompare(String(b.fullName || ""))
+        );
+    }
 
-let searchTerm = "";
-let statusFilter = "all";
-
-function getFilteredStudents() {
-        return getStudents()
-            .filter(student => {
-                const name = typeof student.fullName === "string"
-                    ? student.fullName.toLowerCase()
-                    : "";
-
-                const email = typeof student.email === "string"
-                    ? student.email.toLowerCase()
-                    : "";
-
-                const matchesSearch =
-                    name.includes(searchTerm) ||
-                    email.includes(searchTerm);
-
-                const status = isActive(student)
-                    ? "active"
-                    : "inactive";
-
-                const matchesStatus =
-                    statusFilter === "all" ||
-                    status === statusFilter;
-
-                return matchesSearch && matchesStatus;
-            })
-            .sort((a, b) => {
-                const nameA = typeof a.fullName === "string"
-                    ? a.fullName
-                    : "";
-
-                const nameB = typeof b.fullName === "string"
-                    ? b.fullName
-                    : "";
-
-                return nameA.localeCompare(nameB);
-            });
-}
-
-
-function renderStudents() {
+    function renderStudents() {
         const tableBody = getElement("admin-student-table-body");
         const emptyState = getElement("admin-student-empty");
         const countElement = getElement("admin-student-count");
-
-        if (!tableBody || !emptyState) {
-            return;
-        }
+        if (!tableBody || !emptyState) return;
 
         const students = getFilteredStudents();
         const totalStudents = getStudents().length;
 
         if (countElement) {
-            countElement.textContent =
-                `${totalStudents} ${totalStudents === 1 ? "student" : "students"}`;
+            countElement.textContent = `${totalStudents} ${totalStudents === 1 ? "student" : "students"}`;
         }
 
-        if (students.length === 0) {
-            tableBody.innerHTML = "";
+        if (!students.length) {
+            tableBody.replaceChildren();
             emptyState.hidden = false;
             return;
         }
 
         emptyState.hidden = true;
-
         tableBody.innerHTML = students.map(student => {
             const active = isActive(student);
-
             const name = escapeHTML(student.fullName || "Student");
             const email = escapeHTML(student.email || "");
             const id = escapeHTML(student.id);
-
+            const initials = escapeHTML(getInitials(student.fullName));
             const statusClass = active ? "active" : "inactive";
             const statusText = active ? "Active" : "Deactivated";
-
             const actionText = active ? "Deactivate" : "Activate";
             const actionClass = active ? "deactivate" : "activate";
 
@@ -278,57 +213,90 @@ function renderStudents() {
                 <tr>
                     <td>
                         <div class="admin-student-identity">
-                            <div class="admin-student-avatar">
-                                ${escapeHTML(getInitials(student.fullName))}
-                            </div>
-
+                            <div class="admin-student-avatar">${initials}</div>
                             <span class="admin-student-name">${name}</span>
                         </div>
                     </td>
-
                     <td>${email}</td>
-
                     <td>${formatDate(student.createdAt)}</td>
-
+                    <td><span class="admin-status ${statusClass}">${statusText}</span></td>
                     <td>
-                        <span class="admin-status ${statusClass}">
-                            ${statusText}
-                        </span>
-                    </td>
-
-                    <td>
-                        <button
-                            type="button"
+                        <button type="button"
                             class="admin-action-button ${actionClass}"
                             data-action="toggle-status"
                             data-id="${id}"
-                        >
+                            aria-label="${actionText} account for ${name}">
                             ${actionText}
                         </button>
                     </td>
                 </tr>
             `;
         }).join("");
-}
+    }
 
+    function restoreStudent(student, previousIsActive, previousUpdatedAt) {
+        if (previousIsActive === undefined) delete student.isActive;
+        else student.isActive = previousIsActive;
 
-function toggleStudentStatus(studentId) {
-        const student = allUsers.find(
-            user => user.id === studentId && user.role === "student"
-        );
+        if (previousUpdatedAt === undefined) delete student.updatedAt;
+        else student.updatedAt = previousUpdatedAt;
+    }
+
+    function saveStudentChanges(student, previousIsActive, previousUpdatedAt) {
+        let saveResult;
+
+        try {
+            saveResult = StudyFlowStorage.saveUsers(allUsers);
+        } catch (error) {
+            console.error("Unable to save student changes:", error);
+            saveResult = false;
+        }
+
+        if (saveResult === false) {
+            restoreStudent(student, previousIsActive, previousUpdatedAt);
+            return false;
+        }
+
+        try {
+            const savedUsers = StudyFlowStorage.getUsers();
+            if (!Array.isArray(savedUsers)) {
+                restoreStudent(student, previousIsActive, previousUpdatedAt);
+                return false;
+            }
+
+            const savedStudent = savedUsers.find(user =>
+                user && user.role === "student" && String(user.id) === String(student.id)
+            );
+
+            if (!savedStudent || savedStudent.isActive !== student.isActive) {
+                restoreStudent(student, previousIsActive, previousUpdatedAt);
+                return false;
+            }
+
+            allUsers = savedUsers.filter(user =>
+                user && typeof user === "object" && !Array.isArray(user)
+            );
+            return true;
+        } catch (error) {
+            console.error("Unable to verify saved student changes:", error);
+            restoreStudent(student, previousIsActive, previousUpdatedAt);
+            return false;
+        }
+    }
+
+    function toggleStudentStatus(studentId) {
+        const student = getStudents().find(user => String(user.id) === String(studentId));
 
         if (!student) {
+            window.alert("The selected student account could not be found.");
             return;
         }
 
         const currentlyActive = isActive(student);
         const action = currentlyActive ? "deactivate" : "activate";
+        const studentName = student.fullName || "this student";
 
-        const confirmed = window.confirm(
-            `Are you sure you want to ${action} ${student.fullName || "this student's"} account?`
-        );
-
-        if (!confirmed) {
+        if (!window.confirm(`Are you sure you want to ${action} ${studentName}'s account?`)) {
             return;
         }
 
@@ -338,30 +306,9 @@ function toggleStudentStatus(studentId) {
         student.isActive = !currentlyActive;
         student.updatedAt = new Date().toISOString();
 
-        if (!StudyFlowStorage.saveUsers(allUsers)) {
-            if (previousIsActive === undefined) {
-                delete student.isActive;
-            } else {
-                student.isActive = previousIsActive;
-            }
-
-            if (previousUpdatedAt === undefined) {
-                delete student.updatedAt;
-            } else {
-                student.updatedAt = previousUpdatedAt;
-            }
-
-            alert("Unable to update the student account. Please try again.");
+        if (!saveStudentChanges(student, previousIsActive, previousUpdatedAt)) {
+            window.alert("Unable to update the student account. Please try again.");
             return;
-        }
-
-
-        const updatedUsers = StudyFlowStorage.getUsers();
-
-        if (Array.isArray(updatedUsers)) {
-            allUsers = updatedUsers.filter(
-                user => user && typeof user === "object"
-            );
         }
 
         updatePlatformStatistics();
@@ -369,46 +316,47 @@ function toggleStudentStatus(studentId) {
         renderRecentStudents();
     }
 
-
-getElement("admin-student-search")?.addEventListener(
-        "input",
-        event => {
-            searchTerm = event.target.value.trim().toLowerCase();
+    if (searchInput) {
+        searchInput.addEventListener("input", event => {
+            searchTerm = String(event.target.value || "").trim().toLowerCase();
             renderStudents();
-        }
-    );
+        });
+    }
 
-getElement("admin-status-filter")?.addEventListener(
-        "change",
-        event => {
-            statusFilter = event.target.value;
+    if (statusSelect) {
+        statusSelect.addEventListener("change", event => {
+            const value = event.target.value;
+            statusFilter = ["all", "active", "inactive"].includes(value) ? value : "all";
             renderStudents();
-        }
-    );
+        });
+    }
 
-getElement("admin-student-table-body")?.addEventListener(
-        "click",
-        event => {
-            const button = event.target.closest(
-                '[data-action="toggle-status"]'
-            );
+    const studentTableBody = getElement("admin-student-table-body");
+    if (studentTableBody) {
+        studentTableBody.addEventListener("click", event => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
 
-            if (!button) {
-                return;
+            const button = target.closest('button[data-action="toggle-status"]');
+            if (!button || !studentTableBody.contains(button)) return;
+
+            const studentId = button.dataset.id;
+            if (studentId) toggleStudentStatus(studentId);
+        });
+    }
+
+    const logoutButton = getElement("admin-logout");
+    if (logoutButton) {
+        logoutButton.addEventListener("click", () => {
+            try {
+                StudyFlowStorage.clearSession();
+            } finally {
+                window.location.replace(loginPage);
             }
-
-            toggleStudentStatus(button.dataset.id);
-        }
-    );
-
-getElement("admin-logout")?.addEventListener("click", () => {
-        StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
-    });
-
+        });
+    }
 
     updatePlatformStatistics();
     renderRecentStudents();
     renderStudents();
-
 });
