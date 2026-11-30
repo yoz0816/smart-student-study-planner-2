@@ -1,198 +1,283 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
-    <meta name="theme-color" content="#5B4BEA">
-    <title>My Courses | StudyFlow</title>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Manage your courses and organize your academic workload with StudyFlow.">
+        <meta name="theme-color" content="#080D18">
+        <title>My Courses | StudyFlow</title>
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/courses.css">
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-    <link rel="stylesheet" href="../css/theme.css">
-    <link rel="stylesheet" href="../css/icons.css">
-    <script src="../js/theme.js"></script>
-</head>
-<body class="courses-page">
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/courses.js" defer></script>
+    </head>
 
-    <div class="dashboard-layout">
-        <aside class="sidebar" id="sidebar">
-            <a href="../index.html" class="sidebar-brand">
-                <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
-                <span>StudyFlow</span>
-            </a>
+    <body class="courses-page">
+        <div class="dashboard-layout">
+            <aside class="sidebar" id="sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg"alt=""  width="35"  height="35">
+                    <span>Study<span class="brand-accent">Flow</span></span>
+                </a>
 
-            <div class="sidebar-section-label">WORKSPACE</div>
+                <div class="sidebar-section">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <nav class="sidebar-nav" aria-label="Student navigation">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
 
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-dashboard" aria-hidden="true"></i></span>
-                    Dashboard
-                </a>
-                <a href="courses.html" class="sidebar-link active">
-                    <span class="nav-icon"><i class="icon i-book-open" aria-hidden="true"></i></span>
-                    My Courses
-                </a>
-                <a href="tasks.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-check-circle" aria-hidden="true"></i></span>
-                    Tasks
-                </a>
-                <a href="schedule.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-calendar" aria-hidden="true"></i></span>
-                    Study Schedule
-                </a>
-                <a href="progress.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-trending-up" aria-hidden="true"></i></span>
-                    Progress
-                </a>
-                <a href="reminders.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-bell" aria-hidden="true"></i></span>
-                    Reminders
-                </a>
-            </nav>
+                        <a href="courses.html" class="nav-link active" aria-current="page">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Courses</span>
+                        </a>
 
-            <div class="sidebar-bottom">
-                <div class="sidebar-user">
-                    <div class="user-avatar" id="user-avatar">S</div>
-                    <div class="sidebar-user-info">
-                        <strong id="sidebar-user-name">Student</strong>
-                        <span>Student account</span>
+                        <a href="tasks.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Tasks &amp; Deadlines</span>
+                        </a>
+
+                        <a href="schedule.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Study Schedule</span>
+                        </a>
+
+                        <a href="progress.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Progress</span>
+                        </a>
+
+                        <a href="reminders.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Reminders</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="sidebar-bottom">
+                    <div class="sidebar-help">
+                        <div class="help-icon">
+                            <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
+                        </div>
+                        <h3>Stay consistent!</h3>
+                        <p> Small study sessions can lead to big achievements.</p>
                     </div>
+                    <button class="logout-button" id="logout-button" type="button">
+                        <span class="nav-icon">
+                            <img src="../assets/icons/log-out.svg" alt="" aria-hidden="true">
+                        </span>
+                        <span>Log out</span>
+                    </button>
                 </div>
-                <button type="button" class="sidebar-logout" id="logout-button">
-                    <i class="icon i-log-out" aria-hidden="true"></i>
-                    <span>Log out</span>
-                </button>
-            </div>
-        </aside>
+            </aside>
 
-        <main class="dashboard-main">
 
-            <header class="dashboard-topbar">
-                <div>
-                    <p class="topbar-label">STUDENT WORKSPACE</p>
-                    <h1>My Courses</h1>
-                </div>
-                <button type="button" class="btn btn-primary" id="add-course-button">
-                    <i class="icon i-plus" aria-hidden="true"></i> Add course
-                </button>
-            </header>
+            <main class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                            <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                        </button>
 
-            <section class="courses-intro">
-                <div>
-                    <h2>Manage your learning</h2>
-                    <p>Organize your subjects and keep your semester on track.</p>
-                </div>
-            </section>
-
-            <section class="course-stat-grid">
-                <article class="course-stat-card">
-                    <span class="course-stat-label">TOTAL COURSES</span>
-                    <strong id="total-courses">0</strong>
-                    <span class="course-stat-note">Courses you're taking</span>
-                </article>
-
-                <article class="course-stat-card">
-                    <span class="course-stat-label">TOTAL CREDITS</span>
-                    <strong id="total-credits">0</strong>
-                    <span class="course-stat-note">Combined course credits</span>
-                </article>
-            </section>
-
-            <section class="course-form-panel" id="course-form-panel" hidden>
-                <div class="course-form-heading">
-                    <div>
-                        <h2 id="course-form-title">Add a new course</h2>
-                        <p>Enter the details of your course below.</p>
-                    </div>
-                    <button type="button" class="icon-button" id="close-course-form"
-                            aria-label="Close form"><i class="icon i-x" aria-hidden="true"></i></button>
-                </div>
-
-                <form id="course-form">
-                    <input type="hidden" id="course-id">
-
-                    <div class="course-form-grid">
-                        <div class="form-field">
-                            <label for="course-name">Course name *</label>
-                            <input type="text" id="course-name"
-                                    placeholder="e.g. Data Structures and Algorithms"
-                                    maxlength="100" required>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="course-code">Course code *</label>
-                            <input type="text" id="course-code"
-                                    placeholder="e.g. SENG 2041"
-                                    maxlength="30" required>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="course-instructor">Instructor</label>
-                            <input type="text" id="course-instructor"
-                                    placeholder="Instructor's name" maxlength="100">
-                        </div>
-
-                        <div class="form-field">
-                            <label for="course-credits">Credit hours</label>
-                            <input type="number" id="course-credits"
-                                    min="0" max="30" step="1" value="3">
-                        </div>
-
-                        <div class="form-field form-field-full">
-                            <label for="course-description">Description</label>
-                            <textarea id="course-description" rows="3"
-                                        maxlength="500"
-                                        placeholder="A short description of this course..."></textarea>
+                        <div class="topbar-heading">
+                            <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                            <p class="topbar-date" id="current-date"> Organize your academic journey </p>
                         </div>
                     </div>
 
-                    <p class="course-form-message" id="course-form-message"
-                        role="alert"></p>
+                    <div class="topbar-right">
+                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg"alt=""aria-hidden="true" >
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt=""aria-hidden="true">
+                        </button>
 
-                    <div class="course-form-actions">
-                        <button type="button" class="btn btn-ghost"
-                                id="cancel-course-form">Cancel</button>
-                        <button type="submit" class="btn btn-primary"
-                                id="save-course-button">Save course</button>
-                    </div>
-                </form>
-            </section>
+                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                            <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                        </a>
 
-            <section class="courses-list-section">
-                <div class="courses-list-heading">
-                    <div>
-                        <h2>Your courses</h2>
-                        <p id="courses-count-label">0 courses added</p>
+                        <div class="profile-mini">
+                            <div class="profile-avatar" id="profile-avatar">S</div>
+                            <div class="profile-info">
+                                <strong id="profile-name">Student</strong>
+                                <span>Student account</span>
+                            </div>
+                        </div>
                     </div>
+                </header>
 
-                    <div class="course-search">
-                        <span><i class="icon i-search" aria-hidden="true"></i></span>
-                        <input type="search" id="course-search"
-                                placeholder="Search courses..."
-                                aria-label="Search courses">
-                    </div>
+                <div class="dashboard-content">
+                    <section class="welcome-section courses-welcome">
+                        <div class="welcome-content">
+                            <p class="section-eyebrow">YOUR LEARNING SPACE</p>
+                            <h1> Manage your <span>courses</span>.</h1>
+
+                            <p class="welcome-description">
+                                Keep your subjects organized, track your credit
+                                hours, and stay in control of your academic journey.
+                            </p>
+
+                            <button type="button" class="btn btn-primary courses-hero-button"id="add-course-button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Add a course
+                            </button>
+                        </div>
+
+                        <div class="welcome-decoration" aria-hidden="true">
+                            <span class="decoration-star">
+                                <img src="../assets/icons/sparkles.svg" alt="">
+                            </span>
+                            <span class="decoration-circle"></span>
+                            <span class="decoration-line"></span>
+                        </div>
+                    </section>
+
+
+                    <section class="overview-section">
+                        <div class="course-stat-grid" aria-label="Course statistics">
+                            <article class="course-stat-card">
+                                <div class="course-stat-top">
+                                    <span class="course-stat-icon mint">
+                                        <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                                    </span>
+                                    <span class="course-stat-label">YOUR LEARNING</span>
+                                </div>
+                                <strong id="total-courses">0</strong>
+                                <p>Active Courses</p>
+                                <span class="course-stat-note">
+                                    Courses you're currently taking
+                                </span>
+                            </article>
+
+
+                            <article class="course-stat-card">
+                                <div class="course-stat-top">
+                                    <span class="course-stat-icon purple">
+                                        <img src="../assets/icons/award.svg" alt="" aria-hidden="true">
+                                    </span>
+                                    <span class="course-stat-label">ACADEMIC LOAD</span>
+                                </div>
+                                <strong id="total-credits">0</strong>
+                                <p>Total Credit Hours</p>
+                                <span class="course-stat-note">
+                                    Combined credits across your courses
+                                </span>
+                            </article>
+                        </div>
+                    </section>
+
+
+                    <section class="course-form-panel" id="course-form-panel" hidden aria-labelledby="course-form-title">
+                        <div class="course-form-heading">
+                            <div>
+                                <h2 id="course-form-title">Add a new course</h2>
+                                <p>Enter the details of your course below.</p>
+                            </div>
+
+                            <button  type="button" class="icon-button" id="close-course-form" aria-label="Close course form">
+                                Close
+                            </button>
+                        </div>
+
+
+                        <form id="course-form">
+                            <input type="hidden" id="course-id">
+                            <div class="course-form-grid">
+                                <div class="form-field">
+                                    <label for="course-name">Course name *</label>
+                                    <input type="text" id="course-name" placeholder="e.g. Data Structures and Algorithms" maxlength="100" autocomplete="off" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="course-code">Course code *</label>
+                                    <input type="text" id="course-code" placeholder="e.g. SENG 2041" maxlength="30" autocomplete="off" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="course-instructor">Instructor</label>
+                                    <input type="text" id="course-instructor"placeholder="Instructor's name"maxlength="100" autocomplete="off">
+                                </div>
+
+
+                                <div class="form-field">
+                                    <label for="course-credits">Credit hours</label>
+                                    <input type="number"  id="course-credits" min="0" max="30" step="1" value="3">
+                                </div>
+
+
+                                <div class="form-field form-field-full">
+                                    <label for="course-description">Description</label>
+                                    <textarea id="course-description" rows="3" maxlength="500" placeholder="A short description of this course..."></textarea>
+                                </div>
+                            </div>
+
+                            <p class="course-form-message"id="course-form-message"role="alert" aria-live="polite"></p>
+                            <div class="course-form-actions">
+                                <button type="button" class="btn btn-ghost" id="cancel-course-form">Cancel</button>
+                                <button  type="submit"class="btn btn-primary" id="save-course-button">Save course</button>
+                            </div>
+                        </form>
+                    </section>
+
+
+                    <section class="courses-list-section" aria-labelledby="courses-section-title">
+                        <div class="courses-list-heading">
+                            <div>
+                                <p class="section-eyebrow">YOUR SUBJECTS</p>
+                                <h2 id="courses-section-title">Your courses</h2>
+                                <p id="courses-count-label">0 courses added</p>
+                            </div>
+
+
+                            <div class="course-search">
+                                <img src="../assets/icons/search.svg" alt="" aria-hidden="true">
+                                <input type="search" id="course-search" placeholder="Search courses..." aria-label="Search courses">
+                            </div>
+                        </div>
+
+                        <div class="course-grid" id="course-grid"></div>
+                        <div class="courses-empty-state" id="courses-empty-state">
+                            <div class="empty-state-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </div>
+                            <h3>No courses yet</h3>
+                            <p>
+                                Add your first course to start organizing
+                                your studies and tracking your academic workload.
+                            </p>
+                            <button type="button" class="btn btn-primary" id="empty-add-course-button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">Add your first course
+                            </button>
+                        </div>
+                    </section>
+
+
+                    <footer class="dashboard-footer">
+                        <p>© 2026 StudyFlow. Make every study session count.</p>
+                        <span>Built for better learning.</span>
+                    </footer>
                 </div>
+            </main>
+        </div>
 
-                <div class="course-grid" id="course-grid"></div>
-
-                <div class="courses-empty-state" id="courses-empty-state">
-                    <div class="empty-state-icon"><i class="icon i-book-open" aria-hidden="true"></i></div>
-                    <h3>No courses yet</h3>
-                    <p>Add your first course to start organizing your studies.</p>
-                    <button type="button" class="btn btn-primary"
-                            id="empty-add-course-button"><i class="icon i-plus" aria-hidden="true"></i> Add your first course</button>
-                </div>
-            </section>
-
-        </main>
-    </div>
-
-    <script src="../js/storage.js" defer></script>
-    <script src="../js/courses.js" defer></script>
-</body>
+        <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+    </body>
 </html>
