@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded", () => {
+    function redirectToLogin(clearSession = true) {
+        if (
+            clearSession &&
+            typeof StudyFlowStorage !== "undefined" &&
+            typeof StudyFlowStorage.clearSession === "function"
+        ) {
+            StudyFlowStorage.clearSession();
+        }
+
+        window.location.href = "login.html";
+    }
+
+    if (
+        typeof StudyFlowStorage === "undefined" ||
+        typeof StudyFlowStorage.getSession !== "function" ||
+        typeof StudyFlowStorage.getUsers !== "function" ||
+        typeof StudyFlowStorage.get !== "function" ||
+        typeof StudyFlowStorage.clearSession !== "function"
+    ) {
+        redirectToLogin(false);
+        return;
+    }
 
     const session = StudyFlowStorage.getSession();
     const users = StudyFlowStorage.getUsers();
@@ -9,146 +31,218 @@ document.addEventListener("DOMContentLoaded", () => {
         session.role !== "student" ||
         !Array.isArray(users)
     ) {
-        StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
+        redirectToLogin();
         return;
     }
 
     const currentUser = users.find(
-        user => user && user.id === session.userId
+        user =>
+            user &&
+            typeof user === "object" &&
+            user.id === session.userId
     );
 
-    if (!currentUser || currentUser.role !== "student" ||
-        currentUser.isActive === false) {
-        StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
+    if (
+        !currentUser ||
+        currentUser.role !== "student" ||
+        currentUser.isActive === false
+    ) {
+        redirectToLogin();
         return;
     }
 
 
-    const welcomeName = document.getElementById("welcome-name");
-    const profileName = document.getElementById("profile-name");
-    const profileAvatar = document.getElementById("profile-avatar");
-    const currentDate = document.getElementById("current-date");
+    const elements = {
+        welcomeName: document.getElementById("welcome-name"),
+        profileName: document.getElementById("profile-name"),
+        profileAvatar: document.getElementById("profile-avatar"),
+        currentDate: document.getElementById("current-date"),
 
-    const totalCourses = document.getElementById("total-courses");
-    const totalTasks = document.getElementById("total-tasks");
-    const completedTasks = document.getElementById("completed-tasks");
-    const studyHours = document.getElementById("study-hours");
+        totalCourses: document.getElementById("total-courses"),
+        totalTasks: document.getElementById("total-tasks"),
+        completedTasks: document.getElementById("completed-tasks"),
+        studyHours: document.getElementById("study-hours"),
 
-    const todayEmpty = document.getElementById("today-empty");
-    const todayTaskList = document.getElementById("today-task-list");
+        todayEmpty: document.getElementById("today-empty"),
+        todayTaskList: document.getElementById("today-task-list"),
 
-    const deadlinesEmpty = document.getElementById("deadlines-empty");
-    const deadlineList = document.getElementById("deadline-list");
+        deadlinesEmpty: document.getElementById("deadlines-empty"),
+        deadlineList: document.getElementById("deadline-list"),
 
-    const weeklyHours = document.getElementById("weekly-hours");
-    const weeklyChart = document.getElementById("weekly-chart");
+        weeklyHours: document.getElementById("weekly-hours"),
+        weeklyChart: document.getElementById("weekly-chart"),
 
+        logoutButton: document.getElementById("logout-button"),
 
-
-    const fullName = currentUser.fullName || "Student";
-    const firstName = fullName.trim().split(/\s+/)[0] || "Student";
-
-    welcomeName.textContent = firstName;
-    profileName.textContent = fullName;
-    profileAvatar.textContent = firstName.charAt(0).toUpperCase();
+        sidebar: document.getElementById("sidebar"),
+        menuToggle: document.getElementById("menu-toggle"),
+        sidebarOverlay: document.getElementById("sidebar-overlay")
+    };
 
 
-function getLocalDateString(date = new Date()) {
+    const fullName =
+        typeof currentUser.fullName === "string"
+            ? currentUser.fullName.trim()
+            : "Student";
+
+    const firstName = fullName.split(/\s+/)[0] || "Student";
+
+    function setText(element, value) {
+        if (element) {
+            element.textContent = value;
+        }
+    }
+
+    setText(elements.welcomeName, firstName);
+    setText(elements.profileName, fullName || "Student");
+
+    setText(
+        elements.profileAvatar,
+        firstName.charAt(0).toUpperCase()
+    );
+
+    setText(
+        elements.currentDate,
+        new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        })
+    );
+
+
+    function getLocalDateString(date = new Date()) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
 
         return `${year}-${month}-${day}`;
-}
+    }
 
-function parseLocalDate(dateValue) {
-        if (!dateValue) return null;
+    function parseLocalDate(value) {
+        if (!value) {
+            return null;
+        }
 
-        const value = String(dateValue);
+        const dateString = String(value).trim();
 
-        if (value.length >= 10) {
-            const datePart = value.slice(0, 10);
-            const parts = datePart.split("-").map(Number);
+        if (!dateString) {
+            return null;
+        }
 
-            if (parts.length === 3 && parts.every(Number.isFinite)) {
-                const [year, month, day] = parts;
-                const date = new Date(year, month - 1, day);
+        const datePart = dateString.slice(0, 10);
+        const parts = datePart.split("-").map(Number);
 
-                if (
-                    date.getFullYear() === year &&
-                    date.getMonth() === month - 1 &&
-                    date.getDate() === day
-                ) {
-                    return date;
-                }
+        if (
+            parts.length === 3 &&
+            parts.every(Number.isInteger)
+        ) {
+            const [year, month, day] = parts;
+            const date = new Date(year, month - 1, day);
+
+            if (
+                date.getFullYear() === year &&
+                date.getMonth() === month - 1 &&
+                date.getDate() === day
+            ) {
+                return date;
             }
         }
 
-        const parsed = new Date(value);
+        const parsedDate = new Date(dateString);
 
-        return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
+        return Number.isNaN(parsedDate.getTime())
+            ? null
+            : parsedDate;
+    }
 
-function getTaskDate(task) {
-        const dateValue = task.dueDate || task.date || task.deadline;
-        return parseLocalDate(dateValue);
-}
-
-
-    currentDate.textContent = new Date().toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
+    function getTaskDate(task) {
+        return parseLocalDate(task.dueDate);
+    }
 
 
-    const courses = StudyFlowStorage.get("studyflow_courses", []);
-    const tasks = StudyFlowStorage.get("studyflow_tasks", []);
 
-    const studySessions = StudyFlowStorage.get("studyflow_schedule", []);
+    function getStudentRecords(key) {
+        const records = StudyFlowStorage.get(key, []);
 
-    const studentCourses = Array.isArray(courses)
-        ? courses.filter(course => course.userId === currentUser.id)
-        : [];
+        if (!Array.isArray(records)) {
+            return [];
+        }
 
-    const studentTasks = Array.isArray(tasks)
-        ? tasks.filter(task => task.userId === currentUser.id)
-        : [];
+        return records.filter(
+            record =>
+                record &&
+                typeof record === "object" &&
+                !Array.isArray(record) &&
+                record.userId === session.userId
+        );
+    }
 
-    const studentSessions = Array.isArray(studySessions)
-        ? studySessions.filter(item => item.userId === currentUser.id)
-        : [];
+    const studentCourses = getStudentRecords("studyflow_courses");
+    const studentTasks = getStudentRecords("studyflow_tasks");
+    const studentSessions = getStudentRecords("studyflow_schedule");
 
 
-function isTaskCompleted(task) {
-        return task.completed === true ||
-            String(task.status || "").trim().toLowerCase() === "completed";
-}
+    function getTaskStatus(task) {
+        return String(task.status || "").trim().toLowerCase();
+    }
 
-function isSessionCompleted(session) {
-        return String(session.status || "").trim().toLowerCase() === "completed";
-}
+    function isTaskCompleted(task) {
+        return (
+            task.completed === true ||
+            getTaskStatus(task) === "completed"
+        );
+    }
 
-function getTaskTitle(task) {
-        return task.title || task.name || "Untitled task";
-}
+    function isSessionCompleted(studySession) {
+        return (
+            String(studySession.status || "").trim().toLowerCase() ===
+            "completed"
+        );
+    }
 
-function getSessionDuration(session) {
-        if (!session.startTime || !session.endTime) {
+    function getTaskTitle(task) {
+        return task.title || "Untitled task";
+    }
+
+    function getSessionDuration(studySession) {
+        if (
+            !studySession.startTime ||
+            !studySession.endTime
+        ) {
             return 0;
-}
+        }
 
-        const [startHour, startMinute] = session.startTime.split(":").map(Number);
-        const [endHour, endMinute] = session.endTime.split(":").map(Number);
+        const startParts = String(studySession.startTime)
+            .split(":")
+            .map(Number);
+
+        const endParts = String(studySession.endTime)
+            .split(":")
+            .map(Number);
 
         if (
-            !Number.isFinite(startHour) ||
-            !Number.isFinite(startMinute) ||
-            !Number.isFinite(endHour) ||
-            !Number.isFinite(endMinute)
+            startParts.length !== 2 ||
+            endParts.length !== 2
+        ) {
+            return 0;
+        }
+
+        const [startHour, startMinute] = startParts;
+        const [endHour, endMinute] = endParts;
+
+        const isValidTime = (hour, minute) =>
+            Number.isInteger(hour) &&
+            Number.isInteger(minute) &&
+            hour >= 0 &&
+            hour <= 23 &&
+            minute >= 0 &&
+            minute <= 59;
+
+        if (
+            !isValidTime(startHour, startMinute) ||
+            !isValidTime(endHour, endMinute)
         ) {
             return 0;
         }
@@ -159,40 +253,62 @@ function getSessionDuration(session) {
         return end > start ? end - start : 0;
     }
 
-    const completed = studentTasks.filter(isTaskCompleted);
-
-    totalCourses.textContent = studentCourses.length;
-    totalTasks.textContent = studentTasks.length;
-    completedTasks.textContent = completed.length;
-
-    const totalMinutes = studentSessions
-        .filter(isSessionCompleted)
-        .reduce((total, session) => {
-            return total + getSessionDuration(session);
-        }, 0);
-
-    studyHours.textContent = `${(totalMinutes / 60).toFixed(1)}h`;
+    function formatHours(minutes) {
+        return `${(minutes / 60).toFixed(1)}h`;
+    }
 
 
+    function renderStatistics() {
+        const completedStudentTasks = studentTasks.filter(
+            isTaskCompleted
+        );
 
-function renderTodayTasks() {
+        setText(elements.totalCourses, studentCourses.length);
+        setText(elements.totalTasks, studentTasks.length);
+
+        setText(
+            elements.completedTasks,
+            completedStudentTasks.length
+        );
+
+        const totalMinutes = studentSessions
+            .filter(isSessionCompleted)
+            .reduce((total, studySession) => {
+                return total + getSessionDuration(studySession);
+            }, 0);
+
+        setText(
+            elements.studyHours,
+            formatHours(totalMinutes)
+        );
+    }
+
+
+
+    function renderTodayTasks() {
+        if (!elements.todayTaskList || !elements.todayEmpty) {
+            return;
+        }
+
         const today = getLocalDateString();
 
         const todaysTasks = studentTasks.filter(task => {
             const taskDate = getTaskDate(task);
 
-            return taskDate &&
-                getLocalDateString(taskDate) === today;
+            return (
+                taskDate &&
+                getLocalDateString(taskDate) === today
+            );
         });
 
-        todayTaskList.replaceChildren();
+        elements.todayTaskList.replaceChildren();
 
         if (todaysTasks.length === 0) {
-            todayEmpty.style.display = "flex";
+            elements.todayEmpty.style.display = "flex";
             return;
         }
 
-        todayEmpty.style.display = "none";
+        elements.todayEmpty.style.display = "none";
 
         todaysTasks.forEach(task => {
             const completedTask = isTaskCompleted(task);
@@ -205,6 +321,7 @@ function renderTodayTasks() {
             checkbox.className = "task-check";
             checkbox.checked = completedTask;
             checkbox.disabled = true;
+
             checkbox.setAttribute(
                 "aria-label",
                 `Task: ${getTaskTitle(task)}`
@@ -217,6 +334,7 @@ function renderTodayTasks() {
             title.textContent = getTaskTitle(task);
 
             const description = document.createElement("span");
+
             description.textContent = completedTask
                 ? "Completed"
                 : "Scheduled for today";
@@ -224,12 +342,16 @@ function renderTodayTasks() {
             info.append(title, description);
             item.append(checkbox, info);
 
-            todayTaskList.appendChild(item);
+            elements.todayTaskList.appendChild(item);
         });
     }
 
 
-function renderUpcomingDeadlines() {
+    function renderUpcomingDeadlines() {
+        if (!elements.deadlineList || !elements.deadlinesEmpty) {
+            return;
+        }
+
         const today = getLocalDateString();
 
         const upcomingTasks = studentTasks
@@ -243,19 +365,18 @@ function renderUpcomingDeadlines() {
                 return getLocalDateString(dueDate) >= today;
             })
             .sort((a, b) => {
-                return getLocalDateString(getTaskDate(a))
-                    .localeCompare(getLocalDateString(getTaskDate(b)));
+                return getTaskDate(a) - getTaskDate(b);
             })
             .slice(0, 5);
 
-        deadlineList.replaceChildren();
+        elements.deadlineList.replaceChildren();
 
         if (upcomingTasks.length === 0) {
-            deadlinesEmpty.style.display = "flex";
+            elements.deadlinesEmpty.style.display = "flex";
             return;
         }
 
-        deadlinesEmpty.style.display = "none";
+        elements.deadlinesEmpty.style.display = "none";
 
         upcomingTasks.forEach(task => {
             const item = document.createElement("div");
@@ -269,25 +390,32 @@ function renderUpcomingDeadlines() {
 
             const category = document.createElement("span");
             category.textContent =
-                task.courseName || task.category || "Study task";
+                task.courseName || "Study task";
 
             const date = document.createElement("span");
             date.className = "deadline-date";
 
-            date.textContent = getTaskDate(task).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric"
-            });
+            date.textContent = getTaskDate(task).toLocaleDateString(
+                "en-US",
+                {
+                    month: "short",
+                    day: "numeric"
+                }
+            );
 
             info.append(title, category);
             item.append(info, date);
 
-            deadlineList.appendChild(item);
+            elements.deadlineList.appendChild(item);
         });
     }
 
 
-function renderWeeklyActivity() {
+    function renderWeeklyActivity() {
+        if (!elements.weeklyChart) {
+            return;
+        }
+
         const today = new Date();
         const dayOfWeek = today.getDay();
 
@@ -299,48 +427,85 @@ function renderWeeklyActivity() {
 
         monday.setHours(0, 0, 0, 0);
 
-        const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const dayNames = [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+        ];
+
         const dailyMinutes = Array(7).fill(0);
 
-        const completedSessions = studentSessions.filter(isSessionCompleted);
+        const completedSessions = studentSessions.filter(
+            isSessionCompleted
+        );
 
-        completedSessions.forEach(session => {
-            if (!session.date) return;
+        completedSessions.forEach(studySession => {
+            if (!studySession.date) {
+                return;
+            }
 
-            const sessionDate = parseLocalDate(session.date);
+            const sessionDate = parseLocalDate(studySession.date);
 
-            if (!sessionDate) return;
+            if (!sessionDate) {
+                return;
+            }
 
-            sessionDate.setHours(0, 0, 0, 0);
+            const sessionDay = Date.UTC(
+                sessionDate.getFullYear(),
+                sessionDate.getMonth(),
+                sessionDate.getDate()
+            );
+
+            const mondayDay = Date.UTC(
+                monday.getFullYear(),
+                monday.getMonth(),
+                monday.getDate()
+            );
 
             const dayDifference = Math.round(
-                (sessionDate - monday) / (1000 * 60 * 60 * 24)
+                (sessionDay - mondayDay) / 86400000
             );
 
             if (dayDifference >= 0 && dayDifference < 7) {
-                dailyMinutes[dayDifference] += getSessionDuration(session);
+                dailyMinutes[dayDifference] +=
+                    getSessionDuration(studySession);
             }
         });
 
         const weeklyTotal = dailyMinutes.reduce(
-            (sum, minutes) => sum + minutes,
+            (total, minutes) => total + minutes,
             0
         );
 
-        weeklyHours.textContent = `${(weeklyTotal / 60).toFixed(1)}h`;
+        setText(
+            elements.weeklyHours,
+            formatHours(weeklyTotal)
+        );
 
-        const columns = weeklyChart.querySelectorAll(".chart-column");
+        const columns = elements.weeklyChart.querySelectorAll(
+            ".chart-column"
+        );
+
         const maximumMinutes = Math.max(...dailyMinutes, 1);
 
         columns.forEach((column, index) => {
-            if (index >= 7) return;
+            if (index >= 7) {
+                return;
+            }
 
             const bar = column.querySelector(".chart-track span");
             const dayLabel = column.querySelector("span:last-child");
 
             const minutes = dailyMinutes[index];
 
-            const percentage = (minutes / maximumMinutes) * 100;
+            const percentage =
+                minutes === 0
+                    ? 0
+                    : (minutes / maximumMinutes) * 100;
 
             if (bar) {
                 bar.style.height = `${percentage}%`;
@@ -351,42 +516,81 @@ function renderWeeklyActivity() {
             }
 
             column.title =
-                `${dayNames[index]}: ${(minutes / 60).toFixed(1)} hours`;
+                `${dayNames[index]}: ${formatHours(minutes)}`;
         });
-}
-
-
-    const logoutButton = document.getElementById("logout-button");
-
-    logoutButton.addEventListener("click", () => {
-        const shouldLogout = window.confirm(
-            "Are you sure you want to log out?"
-        );
-
-        if (!shouldLogout) return;
-
-        StudyFlowStorage.clearSession();
-        window.location.href = "login.html";
-    });
-
-
-    const sidebar = document.getElementById("sidebar");
-    const menuToggle = document.getElementById("menu-toggle");
-    const sidebarOverlay = document.getElementById("sidebar-overlay");
-
-    function closeSidebar() {
-        sidebar.classList.remove("sidebar-open");
-        sidebarOverlay.classList.remove("overlay-visible");
     }
 
-    menuToggle.addEventListener("click", () => {
-        sidebar.classList.toggle("sidebar-open");
-        sidebarOverlay.classList.toggle("overlay-visible");
-    });
 
-    sidebarOverlay.addEventListener("click", closeSidebar);
 
+    if (elements.logoutButton) {
+        elements.logoutButton.addEventListener("click", () => {
+            const shouldLogout = window.confirm(
+                "Are you sure you want to log out?"
+            );
+
+            if (!shouldLogout) {
+                return;
+            }
+
+            StudyFlowStorage.clearSession();
+            window.location.href = "login.html";
+        });
+    }
+
+
+    function closeSidebar() {
+        if (elements.sidebar) {
+            elements.sidebar.classList.remove("sidebar-open");
+        }
+
+        if (elements.sidebarOverlay) {
+            elements.sidebarOverlay.classList.remove("overlay-visible");
+        }
+
+        if (elements.menuToggle) {
+            elements.menuToggle.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+        }
+    }
+
+    if (elements.menuToggle && elements.sidebar) {
+        elements.menuToggle.addEventListener("click", () => {
+            const isOpen = elements.sidebar.classList.toggle(
+                "sidebar-open"
+            );
+
+            if (elements.sidebarOverlay) {
+                elements.sidebarOverlay.classList.toggle(
+                    "overlay-visible",
+                    isOpen
+                );
+            }
+
+            elements.menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
+    }
+
+    if (elements.sidebarOverlay) {
+        elements.sidebarOverlay.addEventListener(
+            "click",
+            closeSidebar
+        );
+    }
+
+    if (elements.sidebar) {
+        elements.sidebar.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", closeSidebar);
+        });
+    }
+
+    renderStatistics();
     renderTodayTasks();
     renderUpcomingDeadlines();
     renderWeeklyActivity();
+
 });
