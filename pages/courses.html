@@ -5,7 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="description" content="Manage your courses and organize your academic workload with StudyFlow.">
         <meta name="theme-color" content="#080D18">
+
         <title>My Courses | StudyFlow</title>
+
         <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
         <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
         <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
@@ -15,6 +17,7 @@
 
         <script src="../js/storage.js" defer></script>
         <script src="../js/theme.js" defer></script>
+        <script src="../js/pomodoro.js" defer></script>
         <script src="../js/courses.js" defer></script>
     </head>
 
@@ -22,7 +25,7 @@
         <div class="dashboard-layout">
             <aside class="sidebar" id="sidebar">
                 <a href="../index.html" class="sidebar-brand">
-                    <img class="brand-logo" src="../assets/logo/logo-mark.svg"alt=""  width="35"  height="35">
+                    <img class="brand-logo"  src="../assets/logo/logo-mark.svg" alt="" width="35"  height="35">
                     <span>Study<span class="brand-accent">Flow</span></span>
                 </a>
 
@@ -79,8 +82,9 @@
                             <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
                         </div>
                         <h3>Stay consistent!</h3>
-                        <p> Small study sessions can lead to big achievements.</p>
+                        <p>Small study sessions can lead to big achievements.</p>
                     </div>
+
                     <button class="logout-button" id="logout-button" type="button">
                         <span class="nav-icon">
                             <img src="../assets/icons/log-out.svg" alt="" aria-hidden="true">
@@ -94,20 +98,22 @@
             <main class="dashboard-main">
                 <header class="dashboard-topbar">
                     <div class="topbar-left">
-                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                        <button class="menu-toggle"id="menu-toggle"type="button"aria-label="Toggle navigation" aria-controls="sidebar"aria-expanded="false">
                             <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
                         </button>
 
                         <div class="topbar-heading">
                             <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
-                            <p class="topbar-date" id="current-date"> Organize your academic journey </p>
+                            <p class="topbar-date" id="current-date">
+                                Organize your academic journey
+                            </p>
                         </div>
                     </div>
 
                     <div class="topbar-right">
-                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
-                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg"alt=""aria-hidden="true" >
-                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt=""aria-hidden="true">
+                        <button class="sf-theme-toggle" id="themeToggle"type="button"aria-label="Switch theme"aria-pressed="false"title="Switch theme">
+                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
                         </button>
 
                         <a href="reminders.html" class="notification-button" aria-label="View reminders">
@@ -124,18 +130,18 @@
                     </div>
                 </header>
 
+
                 <div class="dashboard-content">
                     <section class="welcome-section courses-welcome">
                         <div class="welcome-content">
                             <p class="section-eyebrow">YOUR LEARNING SPACE</p>
-                            <h1> Manage your <span>courses</span>.</h1>
-
+                            <h1>Manage your <span>courses</span>.</h1>
                             <p class="welcome-description">
                                 Keep your subjects organized, track your credit
                                 hours, and stay in control of your academic journey.
                             </p>
 
-                            <button type="button" class="btn btn-primary courses-hero-button"id="add-course-button">
+                            <button type="button"class="btn btn-primary courses-hero-button" id="add-course-button">
                                 <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
                                 Add a course
                             </button>
@@ -149,7 +155,6 @@
                             <span class="decoration-line"></span>
                         </div>
                     </section>
-
 
                     <section class="overview-section">
                         <div class="course-stat-grid" aria-label="Course statistics">
@@ -184,58 +189,72 @@
                         </div>
                     </section>
 
+                    
+    <div class="course-modal"id="course-form-panel" aria-hidden="true" hidden>
+        <div class="course-modal-backdrop" id="course-modal-backdrop"></div>
+        <section class="course-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="course-form-title">
+            <div class="course-form-heading">
+                <div>
+                    <h2 id="course-form-title">Add a new course</h2>
+                    <p>Enter the details of your course below.</p>
+                </div>
+                <button type="button" class="icon-button course-modal-close"  id="close-course-form" aria-label="Close course form" title="Close"></button>
+            </div>
 
-                    <section class="course-form-panel" id="course-form-panel" hidden aria-labelledby="course-form-title">
-                        <div class="course-form-heading">
-                            <div>
-                                <h2 id="course-form-title">Add a new course</h2>
-                                <p>Enter the details of your course below.</p>
-                            </div>
+            <form id="course-form">
+                <input type="hidden" id="course-id">
+                <div class="course-form-grid">
+                    <div class="form-field">
+                        <label for="course-name">Course name *</label>
+                        <input type="text" id="course-name"
+                            placeholder="e.g. Data Structures and Algorithms"
+                            maxlength="100" autocomplete="off" required>
+                    </div>
 
-                            <button  type="button" class="icon-button" id="close-course-form" aria-label="Close course form">
-                                Close
-                            </button>
-                        </div>
+                    <div class="form-field">
+                        <label for="course-code">Course code *</label>
+                        <input type="text" id="course-code"
+                            placeholder="e.g. SENG 2041"
+                            maxlength="30" autocomplete="off" required>
+                    </div>
 
+                    <div class="form-field">
+                        <label for="course-instructor">Instructor</label>
+                        <input type="text" id="course-instructor"
+                            placeholder="Instructor's name" maxlength="100"
+                            autocomplete="off">
+                    </div>
 
-                        <form id="course-form">
-                            <input type="hidden" id="course-id">
-                            <div class="course-form-grid">
-                                <div class="form-field">
-                                    <label for="course-name">Course name *</label>
-                                    <input type="text" id="course-name" placeholder="e.g. Data Structures and Algorithms" maxlength="100" autocomplete="off" required>
-                                </div>
+                    <div class="form-field">
+                        <label for="course-credits">Credit hours</label>
+                        <input type="number" id="course-credits"
+                            min="0" max="30" step="1" value="3">
+                    </div>
 
-                                <div class="form-field">
-                                    <label for="course-code">Course code *</label>
-                                    <input type="text" id="course-code" placeholder="e.g. SENG 2041" maxlength="30" autocomplete="off" required>
-                                </div>
+                    <div class="form-field form-field-full">
+                        <label for="course-description">Description</label>
+                        <textarea id="course-description" rows="3"
+                            maxlength="500"
+                            placeholder="A short description of this course..."></textarea>
+                    </div>
+                </div>
 
-                                <div class="form-field">
-                                    <label for="course-instructor">Instructor</label>
-                                    <input type="text" id="course-instructor"placeholder="Instructor's name"maxlength="100" autocomplete="off">
-                                </div>
+                <p class="course-form-message" id="course-form-message"
+                    role="alert" aria-live="polite"></p>
+                <div class="course-form-actions">
+                    <button type="button" class="btn btn-ghost"
+                        id="cancel-course-form">
+                        Cancel
+                    </button>
 
-
-                                <div class="form-field">
-                                    <label for="course-credits">Credit hours</label>
-                                    <input type="number"  id="course-credits" min="0" max="30" step="1" value="3">
-                                </div>
-
-
-                                <div class="form-field form-field-full">
-                                    <label for="course-description">Description</label>
-                                    <textarea id="course-description" rows="3" maxlength="500" placeholder="A short description of this course..."></textarea>
-                                </div>
-                            </div>
-
-                            <p class="course-form-message"id="course-form-message"role="alert" aria-live="polite"></p>
-                            <div class="course-form-actions">
-                                <button type="button" class="btn btn-ghost" id="cancel-course-form">Cancel</button>
-                                <button  type="submit"class="btn btn-primary" id="save-course-button">Save course</button>
-                            </div>
-                        </form>
-                    </section>
+                    <button type="submit" class="btn btn-primary"
+                        id="save-course-button">
+                        Save course
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
 
 
                     <section class="courses-list-section" aria-labelledby="courses-section-title">
@@ -246,13 +265,11 @@
                                 <p id="courses-count-label">0 courses added</p>
                             </div>
 
-
                             <div class="course-search">
                                 <img src="../assets/icons/search.svg" alt="" aria-hidden="true">
-                                <input type="search" id="course-search" placeholder="Search courses..." aria-label="Search courses">
+                                <input  type="search" id="course-search" placeholder="Search courses..." aria-label="Search courses">
                             </div>
                         </div>
-
                         <div class="course-grid" id="course-grid"></div>
                         <div class="courses-empty-state" id="courses-empty-state">
                             <div class="empty-state-icon">
@@ -264,7 +281,8 @@
                                 your studies and tracking your academic workload.
                             </p>
                             <button type="button" class="btn btn-primary" id="empty-add-course-button">
-                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">Add your first course
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Add your first course
                             </button>
                         </div>
                     </section>
@@ -277,7 +295,6 @@
                 </div>
             </main>
         </div>
-
         <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
     </body>
 </html>
