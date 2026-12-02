@@ -1,0 +1,8 @@
+{
+    "id": "studyflow-admin",
+    "username": "admin",
+    "fullName": "Administrator",
+    "email": "admin@studyflow.local",
+    "role": "admin",
+    "isActive": true
+}
