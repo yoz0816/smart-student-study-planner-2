@@ -1,8 +1,30 @@
+
 # StudyFlow – Smart Student Study Planner
 
-**StudyFlow** is a browser-based student study planner that helps students organize courses, academic tasks, study sessions, reminders, and learning progress. It also provides an administrator dashboard for monitoring registered student accounts and platform activity.
+StudyFlow is a responsive, browser-based academic planning application designed to help university students organize courses, manage academic tasks, schedule study sessions, receive reminders, and monitor their learning progress in one centralized workspace.
 
-The project is built with HTML, CSS, and JavaScript. It uses the browser's LocalStorage API for data persistence and does not require a backend or database.
+The application also includes an administrator dashboard for monitoring registered student accounts and managing account activity.
+
+Built with **HTML5, CSS3, and Vanilla JavaScript**, StudyFlow uses the browser's **LocalStorage API** for data persistence. It runs entirely on the frontend and does not require a backend, database, frontend framework, Node.js, or npm.
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Project Objectives](#2-project-objectives)
+3. [Application Features](#3-application-features)
+4. [Technologies Used](#4-technologies-used)
+5. [Project Structure](#5-project-structure)
+6. [Design and Visual Assets](#6-design-and-visual-assets)
+7. [Installation and Setup](#7-installation-and-setup)
+8. [How to Use StudyFlow](#8-how-to-use-studyflow)
+9. [Focus Timer and Study Tracking](#9-focus-timer-and-study-tracking)
+10. [Reminder Notifications](#10-reminder-notifications)
+11. [Data Storage](#11-data-storage)
+12. [Security and Limitations](#12-security-and-limitations)
+13. [Future Improvements](#13-future-improvements)
+14. [Conclusion](#14-conclusion)
 
 ---
 
@@ -10,207 +32,235 @@ The project is built with HTML, CSS, and JavaScript. It uses the browser's Local
 
 ### Background and Problem
 
-University students juggle several courses at once, each with its own assignments, exams, and deadlines. In practice this information ends up scattered across notebooks, chat messages, and calendars. Deadlines are missed, study time is planned poorly, and students have no clear picture of how much progress they are really making.
+University students regularly manage multiple courses, assignments, examinations, deadlines, and independent study activities. When these responsibilities are organized across notebooks, calendars, and messaging applications, maintaining a clear academic plan can become difficult.
 
-### The Solution
+This can lead to missed deadlines, poorly organized study schedules, inconsistent study habits, and limited awareness of academic progress.
 
-**StudyFlow** is a browser-based Smart Student Study Planner that brings these academic activities into one organized workspace. A student can record courses, break coursework into prioritized tasks, schedule study sessions without time conflicts, receive reminders, run focus sessions with a Pomodoro-style timer, and review progress through simple visual summaries. A built-in study streak encourages consistent daily habits.
+### Proposed Solution
 
-### Scope and Users
+StudyFlow addresses these challenges by providing a centralized digital workspace for academic planning and progress monitoring.
 
-StudyFlow is a frontend application built with HTML, CSS, and vanilla JavaScript. It stores data in the browser's LocalStorage, so it runs without a backend or database. It serves two roles:
+Students can manage their courses, create and prioritize academic tasks, schedule study sessions, organize reminders, use a focus timer, and review their learning progress.
 
-- **Student:** Plans and tracks personal courses, tasks, study sessions, reminders, and progress.
-- **Administrator:** Monitors platform statistics, searches student accounts, and activates or deactivates them.
+The application also provides an administrator dashboard for managing student accounts and viewing available platform statistics.
 
-### Design Approach
+### Target Users
 
-The interface follows a consistent design system: a light and dark theme, a responsive layout for desktop and mobile, a single icon library, and original illustrations.
+StudyFlow supports two user roles:
 
----
+**Student**
 
-## 2. Main Features
+- Organize personal courses and academic tasks.
+- Manage assignments, priorities, and deadlines.
+- Schedule study sessions.
+- Create and manage academic reminders.
+- Track task completion and learning progress.
+- Use the Pomodoro focus timer.
+- View personal academic statistics.
 
-### Student Features
+**Administrator**
 
-- **Student Dashboard:** Displays an overview of academic activities and statistics.
-- **Course Management:** Create and manage personal course records.
-- **Task Management:** Create, update, delete, search, and filter academic tasks.
-- **Study Schedule:** Plan study sessions by date and time and manage their status.
-- **Progress Tracking:** View task completion, course progress, and study activity.
-- **Reminders:** Create, edit, complete, undo, and delete academic reminders.
-- **Focus Timer:** Use a 25-minute focus session and a 5-minute break timer.
-- **Study Streak:** Track consecutive calendar days on which a focus session has been completed. Focus totals and streak records are stored separately for each signed-in student.
-- **Browser Notifications:** When permission is granted, StudyFlow can display a browser notification when a reminder becomes due while the Reminders page is open.
-- **Authentication:** Register a student account, log in, and log out.
+- Access the administrator dashboard.
+- View registered student accounts.
+- Search students by name or email.
+- Activate or deactivate student accounts.
+- Review recent student registrations.
+- Monitor available platform statistics.
 
-### Administrator Features
+### Project Scope
 
-- **Administrator Dashboard:** View platform statistics.
-- **Student Management:** View registered student accounts.
-- **Student Search:** Search student accounts by name or email.
-- **Account Management:** Activate or deactivate student accounts.
-- **Recent Registrations:** View recently registered students.
-- **Platform Overview:** Monitor available student and academic activity statistics.
+StudyFlow is a frontend-only web application developed using HTML, CSS, and Vanilla JavaScript.
+
+Application data is stored locally in the browser using LocalStorage. The application does not use a centralized server or database, and data does not automatically synchronize between different browsers or devices.
 
 ---
 
-
-## 3. Project Objectives
+## 2. Project Objectives
 
 ### General Objective
 
-To design and develop a responsive, easy-to-use web application that helps university students organize their courses, manage tasks and deadlines, plan study time, and track academic progress in one place, while also giving administrators oversight of student accounts.
+To design and develop a responsive, user-friendly web application that enables university students to organize academic activities, manage study time, and monitor learning progress while providing administrators with basic student account management capabilities.
 
 ### Specific Objectives
 
-1. **Organize academic work:** Let students create and manage courses and tasks, with priorities, deadlines, search, and filtering.
-2. **Plan study time:** Provide a study schedule by date and time that prevents overlapping sessions.
-3. **Prevent missed deadlines:** Provide reminders, including optional browser notifications when a reminder becomes due.
-4. **Build consistent habits:** Provide a focus timer (25-minute focus, 5-minute break) and a daily study streak stored separately for each student.
-5. **Show progress clearly:** Present task completion, course progress, and weekly study activity through simple summaries.
-6. **Support two roles:** Implement role-based workflows for students and administrators, including account search and activation or deactivation.
-7. **Deliver a professional interface:** Provide light and dark themes, a responsive layout, and a consistent icon and illustration set kept in a dedicated `assets/` folder.
+1. **Organize academic activities:** Allow students to create and manage courses and tasks with priorities, deadlines, searching, and filtering.
+2. **Improve time management:** Provide a study scheduling system that organizes sessions by date and time and prevents overlapping sessions.
+3. **Reduce missed deadlines:** Provide a reminder management system with optional browser notifications.
+4. **Encourage consistent study habits:** Implement a Pomodoro focus timer with 25-minute focus sessions and 5-minute breaks.
+5. **Monitor academic progress:** Present task completion, course progress, and study activity through visual summaries and statistics.
+6. **Support multiple user roles:** Provide separate student and administrator workflows.
+7. **Improve usability:** Deliver a responsive interface with light and dark themes.
+8. **Demonstrate practical web development:** Apply HTML, CSS, JavaScript, DOM manipulation, event handling, form validation, and browser storage.
 
 ### Technical Learning Objectives
 
-As a Web Programming academic project, StudyFlow demonstrates practical use of:
+The project demonstrates practical implementation of:
 
-- HTML page structuring and semantic markup.
-- CSS styling, themes, and responsive web design.
+- Semantic HTML5 and page structure.
+- CSS3 styling, layouts, and responsive design.
 - JavaScript programming and DOM manipulation.
 - Event handling and form validation.
-- Browser LocalStorage for data persistence.
-- Create, read, update, and delete (CRUD) operations.
-- The browser Notification API.
-- User interface design and reusable asset management.
-- Role-based application workflows.
+- LocalStorage-based data persistence.
+- CRUD (Create, Read, Update, Delete) operations.
+- Browser Notification API.
+- Client-side authentication workflows.
+- Role-based application interfaces.
+- Web Crypto API for password hashing.
+- JSON configuration loading using Fetch API.
+- Reusable visual assets and organized project architecture.
 
 ### Expected Outcome
 
-A working, well-structured prototype that a student can use to plan a semester, and that shows how a frontend-only application can handle realistic study-management workflows.
+A functional, well-structured frontend prototype that demonstrates how standard web technologies can be used to develop an academic planning and management application without requiring a backend or database.
 
 ---
 
+## 3. Application Features
+
+### 3.1 Student Features
+
+| Feature | Description |
+|---|---|
+| Student Dashboard | Displays an overview of academic activities, statistics, and study information. |
+| Course Management | Create, view, update, and archive personal courses. |
+| Task Management | Create, edit, delete, search, and filter academic tasks. |
+| Study Schedule | Organize study sessions by date and time while preventing overlapping sessions. |
+| Progress Tracking | Monitor task completion, course progress, and study activity. |
+| Reminder Management | Create, edit, complete, undo, and delete academic reminders. |
+| Pomodoro Timer | Provides 25-minute focus sessions and 5-minute break sessions. |
+| Focus Statistics | Tracks completed focus sessions and accumulated focus time. |
+| Browser Notifications | Displays due-reminder notifications when permission is granted and the application is running. |
+| Authentication | Allows students to register, log in, and log out. |
+| Theme Selection | Supports light and dark appearance modes. |
+
+### 3.2 Administrator Features
+
+| Feature | Description |
+|---|---|
+| Administrator Dashboard | Displays an overview of platform activity and available statistics. |
+| Student Management | View registered student accounts. |
+| Student Search | Search student accounts by name or email address. |
+| Account Management | Activate or deactivate student accounts. |
+| Recent Registrations | View recently registered students. |
+| Platform Overview | Monitor available student and academic activity statistics. |
+
+---
 
 ## 4. Technologies Used
 
+StudyFlow is developed using standard frontend web technologies.
+
 | Technology | Purpose |
 |---|---|
-| HTML5 | Application structure |
-| SVG asset files | Icons, logo, and illustrations stored in `assets/` |
+| HTML5 | Application structure and semantic markup |
 | CSS3 | Styling, layouts, themes, and responsive design |
-| JavaScript | Application logic and interactions |
-| LocalStorage | Browser-based data persistence |
-| Browser Notification API | Reminder notifications |
-| Python HTTP Server | Local development server |
+| JavaScript (ES6+) | Application logic, validation, and interactions |
+| JSON | External administrator configuration |
+| SVG | External icons, logos, and illustrations |
+| LocalStorage API | Browser-based data persistence |
+| Web Crypto API | Client-side password hashing using PBKDF2-SHA-256 |
+| Fetch API | Loading the administrator configuration |
+| Web Notification API | Optional browser reminder notifications |
+| Python 3 HTTP Server | Local development server |
 
-No frontend framework, Node.js, npm, backend framework, or database server is required.
+### Development Requirements
+
+- Python 3
+- A modern web browser
+- A code editor such as Visual Studio Code
+
+No Node.js, npm, frontend framework, or database installation is required.
 
 ---
 
 ## 5. Project Structure
 
-The project contains the following files and folders:
+The project is organized into separate directories for configuration, visual assets, stylesheets, JavaScript functionality, and application pages.
 
 ```text
 smart-student-study-planner/
 │
 ├── assets/
 │   ├── icons/
-│   ├── logo/            
-│   ├── illustrations/    
-│   └── images/         
+│   ├── illustrations/
+│   ├── images/
+│   └── logo/
+│
+├── config/
+│   └── admin-config.json
 │
 ├── css/
-│   ├── style.css
+│   ├── admin.css
 │   ├── auth.css
+│   ├── courses.css
 │   ├── dashboard.css
-│   ├── components.css
-│   ├── responsive.css
-│   ├── theme.css
-│   └── icons.css
+│   ├── progress.css
+│   ├── reminders.css
+│   ├── schedule.css
+│   ├── style.css
+│   ├── tasks.css
+│   └── theme.css
 │
 ├── js/
-│   ├── storage.js
+│   ├── admin.js
 │   ├── auth.js
-│   ├── dashboard.js
 │   ├── courses.js
-│   ├── tasks.js
-│   ├── schedule.js
+│   ├── dashboard.js
+│   ├── pomodoro.js
 │   ├── progress.js
 │   ├── reminders.js
-│   ├── admin.js
+│   ├── schedule.js
+│   ├── storage.js
+│   ├── tasks.js
 │   └── theme.js
 │
 ├── pages/
-│   ├── login.html
-│   ├── register.html
-│   ├── dashboard.html
+│   ├── admin-dashboard.html
 │   ├── courses.html
-│   ├── tasks.html
-│   ├── schedule.html
+│   ├── dashboard.html
+│   ├── login.html
 │   ├── progress.html
+│   ├── register.html
 │   ├── reminders.html
-│   └── admin-dashboard.html
+│   ├── schedule.html
+│   └── tasks.html
 │
 ├── .gitignore
-├── README.md
-└── index.html
+├── index.html
+└── README.md
 ```
 
----
-
-## 6. Visual Assets and Icons
-
-All icons, logos, and illustrations are separate files in the `assets/` folder. None are written inside the HTML or JavaScript.
-
-| Folder | Contents |
-|---|---|
-| `assets/icons/` | SVG line icons that share one 24 px grid and stroke style |
-| `assets/logo/` | StudyFlow logo mark (gradient and white versions), favicons, app icons |
-| `assets/illustrations/` | Dashboard hero artwork (dark and light), three showcase scenes, login/register artwork |
-| `assets/images/` | Social preview image (`og-image.png`) |
-
-**Using an icon.** Add an element with the `icon` class and the icon name:
-
-```html
-<i class="icon i-bell" aria-hidden="true"></i>
-```
-
-`css/icons.css` draws each icon with a CSS mask, so icons automatically take the surrounding text colour, follow the light and dark themes, and react to hover and active states. Icon size follows `font-size`.
-
-**Note:** Icon masks are loaded by the browser as separate files, so run the project through a local server (see the next section) instead of opening the HTML files directly.
-
----
-
-## 7. Installation and Setup
+## 6. Installation and Setup
 
 ### Prerequisites
 
-You need:
+Before running StudyFlow, make sure you have:
 
-- A computer with a modern web browser.
-- Python 3 installed.
-- A code editor such as Visual Studio Code.
+1. Python 3 installed.
+2. A modern web browser.
+3. A code editor or terminal.
 
 ### Step 1: Get the Project
 
 Download or clone the project repository.
 
-If the project is already on your computer, open a terminal and navigate to its folder:
+If the project is already available on your computer, open a terminal and navigate to its directory:
 
 ```bash
-cd ~/Documents/smart-student-study-planner
+cd ~/Downloads/smart-student-study-planner
 ```
+
+You can use a different directory if you saved the project somewhere else.
 
 ### Step 2: Start the Local Server
 
-Run:
+Run the following command:
 
 ```bash
 python3 -m http.server 5500
 ```
+
+The server will start on port `5500`.
 
 ### Step 3: Open StudyFlow
 
@@ -222,104 +272,223 @@ http://localhost:5500
 
 The StudyFlow landing page should appear.
 
-To stop the server, return to the terminal and press:
+### Step 4: Stop the Server
+
+To stop the local server, return to the terminal and press:
 
 ```text
 Ctrl + C
 ```
 
-**Important:** Use `http://localhost:5500` rather than opening the HTML files directly. The local server also provides a secure context for browser notification permission in browsers that recognize localhost as trustworthy.
+### Important
+
+Always run StudyFlow through a local HTTP server instead of opening HTML files directly.
+
+Using `localhost` allows the browser to load external assets and JSON configuration files through HTTP and provides a secure context for browser features that recognize localhost as trustworthy.
 
 ---
 
-## 8. How to Use the Application
+## 8. How to Use StudyFlow
 
-### Student
+### 8.1 Student Workflow
 
 1. Open the StudyFlow landing page.
 2. Navigate to the registration page.
-3. Register a student account.
-4. Log in with the registered email and password.
-5. Use the dashboard to access courses, tasks, schedule, progress, and reminders.
-6. Use the focus timer on the student dashboard to complete focus sessions.
-7. Open the Reminders page and enable browser notifications if you want due reminders to appear as browser notifications.
+3. Create a student account using the registration form.
+4. Log in using the registered account credentials.
+5. Access the student dashboard.
+6. Create and manage academic courses.
+7. Add tasks and organize them according to their priorities and deadlines.
+8. Schedule study sessions and manage the study timetable.
+9. Create reminders for important academic activities.
+10. Use the Pomodoro timer to support productive study sessions.
+11. Review academic progress and study statistics.
 
-### Administrator
+### 8.2 Administrator Workflow
 
-The application initializes a default administrator account when the login page loads if a matching administrator account does not already exist.
+StudyFlow uses an external JSON configuration file to define the default administrator account.
 
-**Default administrator credentials:**
+The administrator configuration is stored in:
+
+```text
+config/admin-config.json
+```
+
+**Default administrator profile:**
 
 | Field | Value |
 |---|---|
 | Username | `admin` |
-| Password | `admin1234` |
+| Email | `admin@studyflow.local` |
+| Role | Administrator |
 
-Log in with these credentials to open the Administrator Dashboard.
+#### First-Time Administrator Setup
+
+1. Open the StudyFlow login page.
+2. Enter the configured administrator username or email.
+3. Submit the login form.
+4. If the administrator account does not exist, StudyFlow requests an initial password.
+5. Create and confirm the administrator password.
+6. The password is hashed using PBKDF2-SHA-256.
+7. The administrator account is saved in browser LocalStorage.
+8. StudyFlow automatically starts the administrator session and opens the administrator dashboard.
+
+After the initial setup, the administrator can log in using the configured username or email and the password created during setup.
+
+#### Administrator Responsibilities
+
+The administrator can:
+
+- View registered student accounts.
+- Search student accounts by name or email.
+- Activate student accounts.
+- Deactivate student accounts.
+- Review recent registrations.
+- Monitor available platform statistics.
+
+**Important:** The administrator profile configuration is publicly accessible through the frontend. The password is not stored in the JSON configuration file. This implementation is intended for an academic demonstration, not production-level authentication.
 
 ---
 
-## 9. Focus Timer and Study Streak
+## 9. Focus Timer and Study Tracking
 
-The focus timer provides:
+StudyFlow includes a Pomodoro focus timer designed to encourage productive study sessions and effective study habits.
 
-- A 25-minute focus session.
-- A 5-minute break session.
-- Start, pause, mode-switch, and reset controls.
-- A completed-focus-minutes total.
-- A consecutive-day study streak.
+### 9.1 Pomodoro Timer
 
-A completed 25-minute focus session adds 25 minutes to the student's focus total and records the current local calendar date. Break sessions do not add focus minutes or count toward the streak.
+The timer provides two modes:
 
-Focus records are stored using a user-specific LocalStorage key, so one student's focus totals and streak are not shared with another student using the same browser.
+| Mode | Duration |
+|---|---:|
+| Focus Session | 25 minutes |
+| Short Break | 5 minutes |
 
-The timer runs in the active browser page. It is not a background timer and does not continue counting after the page is closed or refreshed.
+Available timer controls include:
+
+- Start a session.
+- Pause a running session.
+- Resume a paused session.
+- Switch between focus and break modes.
+- Reset the timer.
+
+### 9.2 Timer Persistence
+
+The Pomodoro timer maintains its state when the student navigates between supported application pages or refreshes the browser.
+
+The timer uses a saved completion timestamp to calculate the remaining time rather than relying only on a running JavaScript interval.
+
+Each student's timer state is stored separately using a user-specific LocalStorage key.
+
+### 9.3 Focus Session Tracking
+
+When a 25-minute focus session is successfully completed:
+
+- The completed focus session is recorded.
+- 25 focus minutes are added to the Pomodoro focus statistics.
+- The completed session is stored in the student's focus history.
+- The timer switches to the short-break mode.
+
+Break sessions do not contribute to completed focus session totals.
+
+### 9.4 Focus Statistics
+
+The timer displays:
+
+- Total completed focus sessions.
+- Accumulated focus time.
+
+These statistics are stored separately from scheduled study-session statistics to avoid counting the same activity twice.
+
+### Important Limitations
+
+- The timer requires an open application page to update its visible countdown.
+- The saved completion timestamp allows the timer to reconcile elapsed time after navigation or refresh.
+- The timer does not execute continuously while the browser is closed.
+- Completed focus sessions are stored locally in the browser.
 
 ---
 
 ## 10. Reminder Notifications
 
-StudyFlow uses the browser's Notification API.
+StudyFlow uses the browser's Notification API to display notifications for due academic reminders.
 
-To enable notifications:
+### How to Enable Notifications
 
-1. Open the Reminders page.
-2. Select **Enable notifications**.
-3. Allow notifications when the browser asks for permission.
+1. Open the StudyFlow application.
+2. Navigate to the Reminders page.
+3. Select **Enable notifications**.
+4. Allow notifications when the browser requests permission.
 
-When permission is granted, StudyFlow checks reminders while the Reminders page is open and displays a browser notification when a reminder becomes due.
+When permission is granted, StudyFlow monitors reminders and displays a browser notification when a reminder becomes due.
 
-Important limitations:
+### Notification Requirements
 
-- Notifications require browser support and permission.
-- Notifications require a secure context, such as `http://localhost` or an HTTPS website.
-- The Reminders page must remain open for its JavaScript reminder checker to run.
-- Notifications are not delivered by a server or service worker when the browser or page is closed.
-- Browser settings may block notifications even after the application requests permission.
+- The browser must support the Notification API.
+- Notification permission must be granted.
+- The application must be accessed through a secure context, such as HTTPS or localhost.
+- StudyFlow must remain open in a browser page that loads its reminder-monitoring functionality.
+
+### Important Limitations
+
+- Notifications are handled by client-side JavaScript.
+- There is no notification server or push-notification service.
+- Notifications are not delivered when the application is closed.
+- Notifications do not continue after the browser or relevant application page is closed.
+- Browser settings may block notifications.
 
 ---
 
 ## 11. Data Storage
 
-StudyFlow uses the browser's LocalStorage API to store application data.
+StudyFlow uses the browser's LocalStorage API to store application information.
 
-Main LocalStorage keys include:
+This allows users to retain their data between browser sessions without requiring a backend or database.
+
+### Main LocalStorage Keys
 
 | Key | Description |
 |---|---|
-| `studyflow_users` | Registered student and administrator accounts |
-| `studyflow_session` | Current login session |
-| `studyflow_courses` | Course records |
-| `studyflow_tasks` | Academic task records |
-| `studyflow_schedule` | Study session records |
-| `studyflow_reminders` | Reminder records |
-| `studyflow_theme` | Selected light or dark theme |
-| `studyflow_focus_<userId>` | Focus minutes and study dates for an individual student |
-| `studyflow_notified_reminders_<userId>` | Notification history for an individual student |
+| `studyflow_users` | Stores registered student and administrator account records. |
+| `studyflow_session` | Stores the current login session. |
+| `studyflow_courses` | Stores course records. |
+| `studyflow_tasks` | Stores academic task records. |
+| `studyflow_schedule` | Stores study session records. |
+| `studyflow_reminders` | Stores academic reminder records. |
+| `studyflow_theme` | Stores the selected application theme. |
+| `studyflow_focus_<userId>` | Stores individual student focus tracking information, if used by the application. |
+| `studyflow_notified_reminders_<userId>` | Stores notification history for an individual student. |
+| `studyflow_pomodoro_state_<userId>` | Stores an individual student's Pomodoro timer state. |
+| `studyflow_pomodoro_history_<userId>` | Stores completed Pomodoro focus sessions for an individual student. |
 
-The focus and notification keys include the signed-in student's identifier.
+### External Configuration
 
-Data remains in the browser until it is cleared or removed. It does not automatically synchronize between browsers or devices.
+The default administrator profile is stored separately in:
+
+```text
+config/admin-config.json
+```
+
+This JSON file contains the administrator's profile information, including:
+
+- Administrator ID.
+- Username.
+- Full name.
+- Email address.
+- Role.
+- Account activity status.
+
+It does not contain the administrator's password.
+
+### Data Persistence
+
+- Application data is stored in the browser.
+- Data remains available after refreshing or reopening the browser, provided it has not been cleared.
+- Focus and notification records use student-specific storage keys.
+- Pomodoro state and history are stored separately for each student.
+- Student academic records are associated with their respective user identifiers.
+- Data does not automatically synchronize between different browsers or devices.
+
+**Important:** Clearing browser data or LocalStorage can permanently remove the application's saved records.
 
 ---
 
@@ -327,15 +496,35 @@ Data remains in the browser until it is cleared or removed. It does not automati
 
 StudyFlow is an academic frontend prototype developed for educational purposes.
 
-Its authentication and authorization logic runs in the browser. It is not suitable for production use because:
+Although it implements client-side authentication workflows, password hashing, and role-based application interfaces, it does not provide production-level security.
 
-- Passwords are stored in browser LocalStorage.
-- Client-side authentication can be bypassed.
-- Administrator access is implemented on the frontend.
-- There is no server-side authorization or centralized database.
-- LocalStorage data is limited to the current browser and origin.
+### Security Limitations
 
-A production version should use a secure backend, password hashing, server-side authentication, database storage, and server-side authorization.
+1. **Client-side authentication:** Authentication logic runs inside the browser and can be inspected or modified.
+2. **Local data storage:** User records and application information are stored in browser LocalStorage.
+3. **Client-side authorization:** Role checks are performed by JavaScript and are not enforced by a trusted server.
+4. **Public administrator configuration:** Administrator profile information is provided through a publicly accessible JSON configuration file.
+5. **Local password storage:** Passwords are hashed using PBKDF2-SHA-256 before being stored, but browser-based storage is not equivalent to secure server-side authentication.
+6. **No centralized database:** Application records are stored locally rather than in a protected server-side database.
+7. **No secure user isolation:** User-specific filtering in the application does not provide server-enforced data isolation.
+8. **No centralized synchronization:** Data is not shared automatically between different devices or browsers.
+
+Password hashing in the browser does not make the application equivalent to a secure server-side authentication system.
+
+### Recommended Production Improvements
+
+A production version should include:
+
+- A secure backend.
+- Server-side password hashing.
+- Secure session management.
+- Server-side authentication and authorization.
+- Database-backed data storage.
+- Server-enforced user data isolation.
+- Secure API communication.
+- Proper account recovery and administration workflows.
+
+StudyFlow should therefore be treated as an educational prototype rather than a production-ready platform.
 
 ---
 
@@ -345,19 +534,26 @@ Possible future enhancements include:
 
 - Backend integration using Python and FastAPI.
 - MySQL database integration.
-- Secure authentication and authorization.
+- Secure server-side authentication and authorization.
 - Cloud-based data synchronization.
-- Server-side or push notifications.
+- Push notifications.
 - Calendar integration.
 - Advanced academic analytics.
+- Study recommendations.
+- Exporting schedules and progress reports.
+- Enhanced study streak tracking.
 - Mobile application support.
-- Exporting academic schedules and progress reports.
+
+These improvements could transform StudyFlow from a browser-based academic prototype into a more comprehensive student management platform.
 
 ---
 
-
 ## 14. Conclusion
 
-StudyFlow provides students with a centralized environment for organizing academic activities and monitoring learning progress. By combining course management, task tracking, study scheduling, reminders, a focus timer, and progress monitoring, the application aims to make academic planning more organized and manageable.
+StudyFlow provides a centralized digital environment for organizing academic activities and monitoring learning progress.
+
+By combining course management, task tracking, study scheduling, reminders, Pomodoro focus sessions, and progress monitoring, the application aims to help university students manage their academic responsibilities more effectively.
+
+Developed using HTML5, CSS3, Vanilla JavaScript, JSON configuration, and LocalStorage, StudyFlow demonstrates how core frontend web technologies can be combined to build a functional and responsive academic planning application.
 
 **StudyFlow – Plan Smarter. Study Better. Achieve More.**
