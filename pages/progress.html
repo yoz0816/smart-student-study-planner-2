@@ -1,264 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
-    <meta name="theme-color" content="#5B4BEA">
-    <title>Progress Tracking | StudyFlow</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#080D18">
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-    <link rel="stylesheet" href="../css/theme.css">
-    <link rel="stylesheet" href="../css/icons.css">
-    <script src="../js/theme.js"></script>
-</head>
+        <title>My Progress | StudyFlow</title>
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/progress.css">
+    </head>
 
-<body class="courses-page progress-page">
-
-    <div class="dashboard-layout">
-
-        <aside class="sidebar">
-            <a href="../index.html" class="sidebar-brand">
-                <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
-                <span>StudyFlow</span>
-            </a>
-
-            <div class="sidebar-section-label">WORKSPACE</div>
-
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-dashboard" aria-hidden="true"></i></span>
-                    Dashboard
+    <body class="progress-page">
+        <div class="dashboard-layout">
+            <aside class="sidebar" id="sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg"  alt=""width="35"height="35">
+                    <span>StudyFlow</span>
                 </a>
 
-                <a href="courses.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-book-open" aria-hidden="true"></i></span>
-                    My Courses
-                </a>
+                <div class="sidebar-section">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <nav class="sidebar-nav" aria-label="Student navigation">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
 
-                <a href="tasks.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-check-circle" aria-hidden="true"></i></span>
-                    Tasks
-                </a>
+                        <a href="courses.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Courses</span>
+                        </a>
 
-                <a href="schedule.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-calendar" aria-hidden="true"></i></span>
-                    Study Schedule
-                </a>
+                        <a href="tasks.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Tasks &amp; Deadlines</span>
+                        </a>
 
-                <a href="progress.html" class="sidebar-link active">
-                    <span class="nav-icon"><i class="icon i-trending-up" aria-hidden="true"></i></span>
-                    Progress
-                </a>
+                        <a href="schedule.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Study Schedule</span>
+                        </a>
 
-                <a href="reminders.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-bell" aria-hidden="true"></i></span>
-                    Reminders
-                </a>
-            </nav>
+                        <a href="progress.html" class="nav-link active" aria-current="page">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Progress</span>
+                        </a>
 
-            <div class="sidebar-bottom">
-                <div class="sidebar-user">
-                    <div class="user-avatar" id="user-avatar">S</div>
+                        <a href="reminders.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Reminders</span>
+                        </a>
+                    </nav>
+                </div>
 
-                    <div class="sidebar-user-info">
-                        <strong id="sidebar-user-name">Student</strong>
-                        <span>Student account</span>
+                <div class="sidebar-bottom">
+                    <div class="sidebar-help">
+                        <div class="help-icon">
+                            <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
+                        </div>
+                        <h3>Keep improving!</h3>
+                        <p>
+                            Every completed task and study session
+                            brings you closer to your academic goals.
+                        </p>
                     </div>
+
+                    <button class="logout-button" id="logout-button" type="button">
+                        <span class="nav-icon">
+                            <img src="../assets/icons/log-out.svg" alt="" aria-hidden="true">
+                        </span>
+                        <span>Log out</span>
+                    </button>
                 </div>
+            </aside>
 
-                <button type="button" class="sidebar-logout" id="logout-button">
-                    <i class="icon i-log-out" aria-hidden="true"></i>
-                    <span>Log out</span>
-                </button>
-            </div>
-        </aside>
+            <main class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                            <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                        </button>
 
-        <main class="dashboard-main">
-
-            <header class="dashboard-topbar">
-                <div>
-                    <p class="topbar-label">STUDENT WORKSPACE</p>
-                    <h1>Progress Tracking</h1>
-                </div>
-            </header>
-
-            <section class="progress-intro">
-                <h2>Track your academic growth</h2>
-                <p>
-                    Understand your study habits, monitor completed tasks,
-                    and see how far you've come.
-                </p>
-            </section>
-
-            <section class="progress-summary-grid">
-
-                <article class="progress-summary-card">
-                    <span class="progress-summary-label">TOTAL COURSES</span>
-                    <strong id="progress-total-courses">0</strong>
-                    <span class="progress-summary-note">Courses you're studying</span>
-                </article>
-
-                <article class="progress-summary-card">
-                    <span class="progress-summary-label">TOTAL TASKS</span>
-                    <strong id="progress-total-tasks">0</strong>
-                    <span class="progress-summary-note">Tasks across all courses</span>
-                </article>
-
-                <article class="progress-summary-card">
-                    <span class="progress-summary-label">COMPLETED TASKS</span>
-                    <strong id="progress-completed-tasks">0</strong>
-                    <span class="progress-summary-note">Tasks marked completed</span>
-                </article>
-
-                <article class="progress-summary-card">
-                    <span class="progress-summary-label">COMPLETION RATE</span>
-                    <strong id="progress-completion-rate">0%</strong>
-                    <span class="progress-summary-note">Overall task completion</span>
-                </article>
-
-            </section>
-
-            <section class="progress-overview-grid">
-
-                <article class="progress-panel">
-                    <div class="progress-section-heading">
-                        <div>
-                            <h2>Overall Task Progress</h2>
-                            <p>Your completed work compared with all recorded tasks.</p>
+                        <div class="topbar-heading">
+                            <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                            <p class="topbar-date" id="current-date">
+                                Track your academic growth
+                            </p>
                         </div>
                     </div>
 
-                    <div class="progress-overall-content">
 
-                        <div
-                            class="progress-ring"
-                            id="overall-progress-ring"
-                            role="img"
-                            aria-label="Overall task completion: 0 percent"
-                        >
-                            <div class="progress-ring-inner">
-                                <strong id="overall-progress-percent">0%</strong>
-                                <span>Completed</span>
+                    <div class="topbar-right">
+                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img  class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
+                        </button>
+
+                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                            <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                        </a>
+
+                        <div class="profile-mini">
+                            <div class="profile-avatar" id="profile-avatar">S</div>
+                            <div class="profile-info">
+                                <strong class="profile-name" id="profile-name">
+                                    Student
+                                </strong>
+                                <span>Student account</span>
                             </div>
                         </div>
+                    </div>
+                </header>
 
-                        <div class="progress-breakdown">
 
-                            <div class="progress-breakdown-item">
-                                <span>
-                                    <i class="progress-dot completed"></i>
-                                    Completed
+                <div class="dashboard-content">
+                    <section class="welcome-section progress-welcome">
+                        <div class="welcome-content">
+                            <p class="section-eyebrow">YOUR ACADEMIC PERFORMANCE</p>
+                            <h1>
+                                See how far
+                                <span>you've come</span>.
+                            </h1>
+                            <p class="welcome-description">
+                                Review your completed tasks, measure your study time,
+                                and follow your academic progress across every course.
+                            </p>
+                            <a href="tasks.html" class="btn btn-primary progress-hero-button">
+                                <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                                View your tasks
+                            </a>
+                        </div>
+
+                        <div class="welcome-decoration" aria-hidden="true">
+                            <div class="decoration-star">
+                                <img src="../assets/icons/trending-up.svg" alt="">
+                            </div>
+                            <div class="decoration-circle"></div>
+                            <div class="decoration-line"></div>
+                        </div>
+                    </section>
+
+                    <section class="progress-summary-section" aria-label="Academic progress summary">
+                        <div class="progress-summary-grid">
+                            <article class="progress-summary-card">
+                                <div class="progress-summary-top">
+                                    <span class="progress-summary-label">
+                                        TOTAL COURSES
+                                    </span>
+                                    <span class="progress-summary-icon mint">
+                                        <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="progress-total-courses">0</strong>
+                                <span class="progress-summary-note">
+                                    Courses you're studying
                                 </span>
-                                <strong id="breakdown-completed">0</strong>
-                            </div>
+                            </article>
 
-                            <div class="progress-breakdown-item">
-                                <span>
-                                    <i class="progress-dot in-progress"></i>
-                                    In Progress
+                            <article class="progress-summary-card">
+                                <div class="progress-summary-top">
+                                    <span class="progress-summary-label">
+                                        TOTAL TASKS
+                                    </span>
+                                    <span class="progress-summary-icon blue">
+                                        <img src="../assets/icons/layers.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="progress-total-tasks">0</strong>
+                                <span class="progress-summary-note">
+                                    Tasks across your courses
                                 </span>
-                                <strong id="breakdown-in-progress">0</strong>
-                            </div>
+                            </article>
 
-                            <div class="progress-breakdown-item">
-                                <span>
-                                    <i class="progress-dot pending"></i>
-                                    Pending
+                            <article class="progress-summary-card">
+                                <div class="progress-summary-top">
+                                    <span class="progress-summary-label">
+                                        COMPLETED TASKS
+                                    </span>
+                                    <span class="progress-summary-icon purple">
+                                        <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="progress-completed-tasks">0</strong>
+                                <span class="progress-summary-note">
+                                    Tasks marked completed
                                 </span>
-                                <strong id="breakdown-pending">0</strong>
+                            </article>
+
+                            <article class="progress-summary-card">
+                                <div class="progress-summary-top">
+                                    <span class="progress-summary-label">
+                                        COMPLETION RATE
+                                    </span>
+                                    <span class="progress-summary-icon orange">
+                                        <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="progress-completion-rate">0%</strong>
+                                <span class="progress-summary-note">
+                                    Overall task completion
+                                </span>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="progress-overview-grid">
+                        <article class="progress-panel overall-progress-panel">
+                            <div class="progress-section-heading">
+                                <div>
+                                    <p class="section-eyebrow">TASK PERFORMANCE</p>
+                                    <h2>Overall Task Progress</h2>
+                                    <p>
+                                        Your completed work compared with all recorded tasks.
+                                    </p>
+                                </div>
                             </div>
 
+                            <div class="progress-overall-content">
+                                <div class="progress-ring" id="overall-progress-ring" role="img" aria-label="Overall task completion: 0 percent">
+                                    <div class="progress-ring-inner">
+                                        <strong id="overall-progress-percent">0%</strong>
+                                        <span>Completed</span>
+                                    </div>
+                                </div>
+
+                                <div class="progress-breakdown">
+                                    <div class="progress-breakdown-item">
+                                        <span>
+                                            <span class="progress-dot completed"></span>
+                                            Completed
+                                        </span>
+                                        <strong id="breakdown-completed">0</strong>
+                                    </div>
+
+                                    <div class="progress-breakdown-item">
+                                        <span>
+                                            <span class="progress-dot in-progress"></span>
+                                            In Progress
+                                        </span>
+                                        <strong id="breakdown-in-progress">0</strong>
+                                    </div>
+
+                                    <div class="progress-breakdown-item">
+                                        <span>
+                                            <span class="progress-dot pending"></span>
+                                            Pending
+                                        </span>
+                                        <strong id="breakdown-pending">0</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="progress-panel study-time-panel">
+                            <div class="progress-section-heading">
+                                <div>
+                                    <p class="section-eyebrow">STUDY CONSISTENCY</p>
+                                    <h2>Completed Study Time</h2>
+                                    <p>
+                                        Time recorded in completed study sessions.
+                                    </p>
+                                </div>
+                                <span class="progress-time-icon">
+                                    <img src="../assets/icons/clock.svg" alt="" aria-hidden="true">
+                                </span>
+                            </div>
+
+
+                            <div class="progress-time-content">
+                                <strong id="progress-study-hours">0h 0m</strong>
+                                <span id="progress-study-minutes">
+                                    0 minutes recorded
+                                </span>
+                            </div>
+                            <div class="progress-time-divider"></div>
+                            <div class="progress-time-footer">
+                                <span>Completed sessions</span>
+                                <strong id="progress-completed-sessions">0</strong>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="progress-panel progress-course-section">
+                        <div class="progress-section-heading">
+                            <div>
+                                <p class="section-eyebrow">COURSE PERFORMANCE</p>
+                                <h2>Progress by Course</h2>
+                                <p>
+                                    Monitor your task completion in each course.
+                                </p>
+                            </div>
+                            <span class="progress-section-count" id="course-progress-count">
+                                0 courses
+                            </span>
                         </div>
-                    </div>
-                </article>
 
-                <article class="progress-panel">
-                    <div class="progress-section-heading">
-                        <div>
-                            <h2>Completed Study Time</h2>
-                            <p>Time spent in completed study sessions.</p>
+                        <div id="course-progress-list" class="progress-course-list"></div>
+                        <div id="course-progress-empty" class="progress-empty-state" hidden>
+                            <div class="progress-empty-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </div>
+                            <h3>No courses yet</h3>
+                            <p>
+                                Add courses and tasks to start tracking
+                                your academic progress.
+                            </p>
+                            <a href="courses.html" class="btn btn-primary">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Add your first course
+                            </a>
                         </div>
-                        <span class="progress-time-icon"><i class="icon i-clock" aria-hidden="true"></i></span>
-                    </div>
+                    </section>
 
-                    <div class="progress-time-content">
-                        <strong id="progress-study-hours">0h 0m</strong>
-                        <span id="progress-study-minutes">0 minutes recorded</span>
-                    </div>
 
-                    <div class="progress-time-divider"></div>
+                    <section class="progress-panel progress-weekly-section">
+                        <div class="progress-section-heading">
+                            <div>
+                                <p class="section-eyebrow">STUDY CONSISTENCY</p>
+                                <h2>Weekly Study Activity</h2>
+                                <p>
+                                    Completed study time from Monday through Sunday.
+                                </p>
+                            </div>
+                            <span class="progress-section-count">
+                                THIS WEEK
+                            </span>
+                        </div>
 
-                    <div class="progress-time-footer">
-                        <span>Completed sessions</span>
-                        <strong id="progress-completed-sessions">0</strong>
-                    </div>
-                </article>
 
-            </section>
+                        <div  id="weekly-activity-chart" class="progress-weekly-chart" role="img" aria-label="Weekly completed study time chart"></div>
+                        <div class="progress-weekly-footer">
+                            <span>Completed study time this week</span>
+                            <strong id="weekly-study-total">0 minutes</strong>
+                        </div>
+                    </section>
 
-            <section class="progress-panel progress-course-section">
-
-                <div class="progress-section-heading">
-                    <div>
-                        <h2>Progress by Course</h2>
-                        <p>Monitor your task completion in each course.</p>
-                    </div>
-
-                    <span class="progress-section-count" id="course-progress-count">
-                        0 courses
-                    </span>
+                    <footer class="dashboard-footer">
+                        <p>© 2026 StudyFlow. Make every study session count.</p>
+                        <span>Built for better learning.</span>
+                    </footer>
                 </div>
+            </main>
+        </div>
 
-                <div id="course-progress-list" class="progress-course-list"></div>
-
-                <div id="course-progress-empty" class="progress-empty-state" hidden>
-                    <div class="progress-empty-icon"><i class="icon i-book-open" aria-hidden="true"></i></div>
-                    <h3>No courses yet</h3>
-                    <p>
-                        Add courses and tasks to start tracking your academic progress.
-                    </p>
-                    <a href="courses.html" class="btn btn-primary">
-                        Explore Courses
-                    </a>
-                </div>
-
-            </section>
-
-            <section class="progress-panel progress-weekly-section">
-
-                <div class="progress-section-heading">
-                    <div>
-                        <h2>Weekly Study Activity</h2>
-                        <p>Completed study time from Monday through Sunday.</p>
-                    </div>
-
-                    <span class="progress-section-count">THIS WEEK</span>
-                </div>
-
-                <div id="weekly-activity-chart" class="progress-weekly-chart"></div>
-
-                <div class="progress-weekly-footer">
-                    <span>Completed study time this week</span>
-                    <strong id="weekly-study-total">0 minutes</strong>
-                </div>
-
-            </section>
-
-            <footer class="progress-page-footer">
-                <p>Keep showing up. Every completed task is progress.</p>
-            </footer>
-
-        </main>
-    </div>
-
-    <script src="../js/storage.js" defer></script>
-    <script src="../js/progress.js" defer></script>
-
-</body>
+        <div class="sidebar-overlay"id="sidebar-overlay" aria-hidden="true"></div>
+        <script src="../js/theme.js"></script>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/pomodoro.js" defer></script>
+        <script src="../js/progress.js" defer></script>
+    </body>
 </html>
