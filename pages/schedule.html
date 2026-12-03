@@ -1,223 +1,325 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
-    <meta name="theme-color" content="#5B4BEA">
-    <title>Study Schedule | StudyFlow</title>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Plan and manage your study sessions with StudyFlow.">
+        <meta name="theme-color" content="#080D18">
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-    <link rel="stylesheet" href="../css/theme.css">
-    <link rel="stylesheet" href="../css/icons.css">
-    <script src="../js/theme.js"></script>
-</head>
-<body class="courses-page schedule-page">
+        <title>Study Schedule | StudyFlow</title>
 
-    <div class="dashboard-layout">
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/schedule.css">
 
-        <aside class="sidebar">
-            <a href="../index.html" class="sidebar-brand">
-                <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
-                <span>StudyFlow</span>
-            </a>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/pomodoro.js" defer></script>
+        <script src="../js/schedule.js" defer></script>
+    </head>
 
-            <div class="sidebar-section-label">WORKSPACE</div>
-
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-dashboard" aria-hidden="true"></i></span>
-                    Dashboard
+    <body class="schedule-page">
+        <div class="dashboard-layout">
+            <aside class="sidebar" id="sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img  class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
+                    <span>Study<span class="brand-accent">Flow</span></span>
                 </a>
-                <a href="courses.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-book-open" aria-hidden="true"></i></span>
-                    My Courses
-                </a>
-                <a href="tasks.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-check-circle" aria-hidden="true"></i></span>
-                    Tasks
-                </a>
-                <a href="schedule.html" class="sidebar-link active">
-                    <span class="nav-icon"><i class="icon i-calendar" aria-hidden="true"></i></span>
-                    Study Schedule
-                </a>
-                <a href="progress.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-trending-up" aria-hidden="true"></i></span>
-                    Progress
-                </a>
-                <a href="reminders.html" class="sidebar-link">
-                    <span class="nav-icon"><i class="icon i-bell" aria-hidden="true"></i></span>
-                    Reminders
-                </a>
-            </nav>
 
-            <div class="sidebar-bottom">
-                <div class="sidebar-user">
-                    <div class="user-avatar" id="user-avatar">S</div>
-                    <div class="sidebar-user-info">
-                        <strong id="sidebar-user-name">Student</strong>
-                        <span>Student account</span>
-                    </div>
-                </div>
-                <button type="button" class="sidebar-logout" id="logout-button">
-                    <i class="icon i-log-out" aria-hidden="true"></i>
-                    <span>Log out</span>
-                </button>
-            </div>
-        </aside>
+                <div class="sidebar-section">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <nav class="sidebar-nav" aria-label="Student navigation">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
 
-        <main class="dashboard-main">
+                        <a href="courses.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Courses</span>
+                        </a>
 
-            <header class="dashboard-topbar">
-                <div>
-                    <p class="topbar-label">STUDENT WORKSPACE</p>
-                    <h1>Study Schedule</h1>
-                </div>
-                <button type="button" class="btn btn-primary" id="add-session-button">
-                    <i class="icon i-plus" aria-hidden="true"></i> Plan a session
-                </button>
-            </header>
+                        <a href="tasks.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Tasks &amp; Deadlines</span>
+                        </a>
 
-            <section class="schedule-intro">
-                <h2>Make time for learning</h2>
-                <p>Plan focused study sessions and build a consistent study routine.</p>
-            </section>
+                        <a href="schedule.html" class="nav-link active" aria-current="page">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Study Schedule</span>
+                        </a>
 
-            <section class="schedule-summary-grid">
-                <article class="schedule-summary-card">
-                    <span class="schedule-summary-label">TOTAL SESSIONS</span>
-                    <strong id="total-sessions">0</strong>
-                    <span class="schedule-summary-note">Sessions in your schedule</span>
-                </article>
+                        <a href="progress.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Progress</span>
+                        </a>
 
-                <article class="schedule-summary-card">
-                    <span class="schedule-summary-label">PLANNED STUDY TIME</span>
-                    <strong id="total-study-hours">0h</strong>
-                    <span class="schedule-summary-note">Total scheduled duration</span>
-                </article>
-
-                <article class="schedule-summary-card">
-                    <span class="schedule-summary-label">UPCOMING</span>
-                    <strong id="upcoming-sessions">0</strong>
-                    <span class="schedule-summary-note">Sessions not yet finished</span>
-                </article>
-            </section>
-
-            <section class="schedule-form-panel" id="schedule-form-panel" hidden>
-                <div class="schedule-form-heading">
-                    <div>
-                        <h2 id="schedule-form-title">Plan a study session</h2>
-                        <p>Choose a course, date, and time for your session.</p>
-                    </div>
-                    <button type="button" class="icon-button" id="close-schedule-form"
-                            aria-label="Close form"><i class="icon i-x" aria-hidden="true"></i></button>
+                        <a href="reminders.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Reminders</span>
+                        </a>
+                    </nav>
                 </div>
 
-                <form id="schedule-form">
-                    <input type="hidden" id="session-id">
-
-                    <div class="schedule-form-grid">
-                        <div class="schedule-field">
-                            <label for="session-topic">Study topic *</label>
-                            <input type="text" id="session-topic"
-                                    placeholder="e.g. Practice linked lists"
-                                    maxlength="120" required>
+                <div class="sidebar-bottom">
+                    <div class="sidebar-help">
+                        <div class="help-icon">
+                            <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
                         </div>
-
-                        <div class="schedule-field">
-                            <label for="session-course">Course *</label>
-                            <select id="session-course" required>
-                                <option value="">Select a course</option>
-                            </select>
-                        </div>
-
-                        <div class="schedule-field">
-                            <label for="session-date">Study date *</label>
-                            <input type="date" id="session-date" required>
-                        </div>
-
-                        <div class="schedule-field">
-                            <label for="session-status">Session status</label>
-                            <select id="session-status">
-                                <option value="Planned">Planned</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Skipped">Skipped</option>
-                            </select>
-                        </div>
-
-                        <div class="schedule-field">
-                            <label for="session-start">Start time *</label>
-                            <input type="time" id="session-start" required>
-                        </div>
-
-                        <div class="schedule-field">
-                            <label for="session-end">End time *</label>
-                            <input type="time" id="session-end" required>
-                        </div>
-
-                        <div class="schedule-field schedule-field-full">
-                            <label for="session-notes">Notes</label>
-                            <textarea id="session-notes" rows="3"
-                                        maxlength="1000"
-                                        placeholder="What do you want to achieve during this session?"></textarea>
-                        </div>
+                        <h3>Stay consistent!</h3>
+                        <p>
+                            Plan your study time, stay organized,
+                            and make steady progress every day.
+                        </p>
                     </div>
-
-                    <p class="schedule-form-message" id="schedule-form-message"
-                        role="alert"></p>
-
-                    <div class="schedule-form-actions">
-                        <button type="button" class="btn btn-ghost"
-                                id="cancel-schedule-form">Cancel</button>
-                        <button type="submit" class="btn btn-primary"
-                                id="save-session-button">Save session</button>
-                    </div>
-                </form>
-            </section>
-
-            <section class="schedule-content">
-                <div class="schedule-content-heading">
-                    <div>
-                        <h2>Your study sessions</h2>
-                        <p>Choose a date to see your planned sessions.</p>
-                    </div>
-
-                    <div class="schedule-date-control">
-                        <label for="schedule-date-filter">View date</label>
-                        <input type="date" id="schedule-date-filter">
-                    </div>
+                    <button class="logout-button" id="logout-button" type="button">
+                        <span class="nav-icon">
+                            <img src="../assets/icons/log-out.svg" alt="" aria-hidden="true">
+                        </span>
+                        <span>Log out</span>
+                    </button>
                 </div>
+            </aside>
 
-                <div class="schedule-day-heading">
-                    <div>
-                        <span class="schedule-day-label">SELECTED DAY</span>
-                        <h3 id="selected-day-title">Today's sessions</h3>
+            <main class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                            <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                        </button>
+                        <div class="topbar-heading">
+                            <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                            <p class="topbar-date" id="current-date">
+                                Organize your academic journey
+                            </p>
+                        </div>
                     </div>
-                    <button type="button" class="schedule-today-button"
-                            id="today-button">Today</button>
+
+                    <div class="topbar-right">
+                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
+                        </button>
+                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                            <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                        </a>
+
+                        <div class="profile-mini">
+                            <div class="profile-avatar" id="profile-avatar">S</div>
+                            <div class="profile-info">
+                                <strong class="profile-name" id="profile-name">Student</strong>
+                                <span>Student account</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-content">
+                    <section class="welcome-section">
+                        <div class="welcome-content">
+                            <p class="section-eyebrow">YOUR STUDY PLANNER</p>
+                            <h1>
+                                Make time for
+                                <span>learning</span>.
+                            </h1>
+                            <p class="welcome-description">
+                                Organize your study sessions, manage your time,
+                                and build a consistent learning routine.
+                                Plan ahead and stay focused on your academic goals.
+                            </p>
+                            <button type="button" class="btn btn-primary schedule-hero-button" id="add-session-button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Plan a session
+                            </button>
+                        </div>
+
+                        <div class="welcome-decoration" aria-hidden="true">
+                            <div class="decoration-star">
+                                <img src="../assets/icons/calendar.svg" alt="">
+                            </div>
+                            <div class="decoration-circle"></div>
+                            <div class="decoration-line"></div>
+                        </div>
+                    </section>
+
+                    <section class="overview-section">
+                        <div class="schedule-stat-grid">
+                            <article class="schedule-stat-card">
+                                <div class="schedule-stat-top">
+                                    <span class="schedule-stat-label">TOTAL SESSIONS</span>
+                                    <div class="schedule-stat-icon mint">
+                                        <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                                    </div>
+                                </div>
+                                <strong id="total-sessions">0</strong>
+                                <span class="schedule-stat-note">Sessions in your schedule</span>
+                            </article>
+
+                            <article class="schedule-stat-card">
+                                <div class="schedule-stat-top">
+                                    <span class="schedule-stat-label">COMPLETED STUDY TIME</span>
+                                    <div class="schedule-stat-icon blue">
+                                        <img src="../assets/icons/clock.svg" alt="" aria-hidden="true">
+                                    </div>
+                                </div>
+                                <strong id="total-study-hours">0h</strong>
+                                <span class="schedule-stat-note">Time spent in completed sessions</span>
+                            </article>
+
+                            <article class="schedule-stat-card">
+                                <div class="schedule-stat-top">
+                                    <span class="schedule-stat-label">UPCOMING</span>
+                                    <div class="schedule-stat-icon purple">
+                                        <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                                    </div>
+                                </div>
+                                <strong id="upcoming-sessions">0</strong>
+                                <span class="schedule-stat-note">Sessions not yet finished</span>
+                            </article>
+                        </div>
+                    </section>
+
+                    <div  class="schedule-modal"id="schedule-form-panel"hidden aria-hidden="true">
+                        <div class="schedule-modal-backdrop" id="schedule-modal-backdrop"></div>
+                        <section  class="schedule-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="schedule-form-title" tabindex="-1">
+                            <div class="schedule-form-heading">
+                                <div>
+                                    <p class="section-eyebrow">SESSION DETAILS</p>
+                                    <h2 id="schedule-form-title">Plan a study session</h2>
+                                    <p>
+                                        Choose a course, date, and time
+                                        for your study session.
+                                    </p>
+                                </div>
+                                <button type="button" class="icon-button" id="close-schedule-form" aria-label="Close session form">
+                                    <img src="../assets/icons/x.svg" alt="" aria-hidden="true">
+                                </button>
+                            </div>
+
+                            <form id="schedule-form">
+                                <input type="hidden" id="session-id">
+                                <div class="schedule-form-grid">
+                                    <div class="schedule-field">
+                                        <label for="session-topic">Study topic *</label>
+                                        <input type="text" id="session-topic" placeholder="e.g. Practice linked lists" maxlength="120" autocomplete="off" required>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label for="session-course">Course *</label>
+                                        <select id="session-course" required>
+                                            <option value="">Select a course</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label for="session-date">Study date *</label>
+                                        <input type="date" id="session-date" required>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label for="session-status">Session status</label>
+                                        <select id="session-status">
+                                            <option value="Planned">Planned</option>
+                                            <option value="Completed">Completed</option>
+                                            <option value="Skipped">Skipped</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label for="session-start">Start time *</label>
+                                        <input type="time" id="session-start" required>
+                                    </div>
+
+                                    <div class="schedule-field">
+                                        <label for="session-end">End time *</label>
+                                        <input type="time" id="session-end" required>
+                                    </div>
+
+                                    <div class="schedule-field schedule-field-full">
+                                        <label for="session-notes">Description / Notes</label>
+                                        <textarea id="session-notes" rows="3" maxlength="1000" placeholder="What do you want to achieve during this session?"></textarea>
+                                    </div>
+                                </div>
+
+                                <p class="schedule-form-message" id="schedule-form-message" role="alert" aria-live="polite"></p>
+                                <div class="schedule-form-actions">
+                                    <button type="button" class="btn btn-ghost" id="cancel-schedule-form">
+                                        Cancel
+                                    </button>
+
+                                    <button type="submit" class="btn btn-primary" id="save-session-button">
+                                        Save session
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+
+                    <section class="schedule-list-section" aria-labelledby="schedule-section-title">
+                        <div class="schedule-list-heading">
+                            <div>
+                                <p class="section-eyebrow">YOUR ACADEMIC ROUTINE</p>
+                                <h2 id="schedule-section-title">Your study sessions</h2>
+                                <p id="schedule-count-label">0 sessions planned</p>
+                            </div>
+
+                            <div class="schedule-date-control">
+                                <label for="schedule-date-filter">Select date</label>
+                                <input type="date" id="schedule-date-filter">
+                            </div>
+                        </div>
+
+                        <div class="schedule-day-heading">
+                            <div>
+                                <span class="schedule-day-label">SELECTED DAY</span>
+                                <h3 id="selected-day-title">Today's sessions</h3>
+                            </div>
+
+                            <button type="button" class="schedule-today-button" id="today-button">
+                                Today
+                            </button>
+                        </div>
+                        <div class="schedule-session-list" id="schedule-session-list"></div>
+
+                        <div class="schedule-empty-state" id="schedule-empty-state">
+                            <div class="empty-state-icon">
+                                <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                            </div>
+                            <h3>No sessions yet</h3>
+                            <p>
+                                There are no study sessions planned for this date.
+                                Add a session to organize your learning time.
+                            </p>
+                            <button type="button"class="btn btn-primary"id="empty-add-session-button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Plan your first session
+                            </button>
+                        </div>
+                    </section>
+
+                    <footer class="dashboard-footer">
+                        <p>© 2026 StudyFlow. Make every study session count.</p>
+                        <span>Built for better learning.</span>
+                    </footer>
                 </div>
+            </main>
+        </div>
 
-                <div class="schedule-session-list" id="schedule-session-list"></div>
-
-                <div class="schedule-empty-state" id="schedule-empty-state">
-                    <div class="schedule-empty-icon"><i class="icon i-calendar" aria-hidden="true"></i></div>
-                    <h3>No sessions planned</h3>
-                    <p>There are no study sessions scheduled for this date.</p>
-                    <button type="button" class="btn btn-primary"
-                            id="empty-add-session-button"><i class="icon i-plus" aria-hidden="true"></i> Plan a session</button>
-                </div>
-            </section>
-
-        </main>
-    </div>
-
-    <script src="../js/storage.js" defer></script>
-    <script src="../js/schedule.js" defer></script>
-</body>
+        <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+    </body>
 </html>
