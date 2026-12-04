@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
 
-    function getLocalDateString(date = new Date()) {
+function getLocalDateString(date = new Date()) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${year}-${month}-${day}`;
     }
 
-    function parseLocalDate(value) {
+function parseLocalDate(value) {
         if (!value) {
             return null;
         }
@@ -157,13 +157,13 @@ document.addEventListener("DOMContentLoaded", () => {
             : parsedDate;
     }
 
-    function getTaskDate(task) {
+function getTaskDate(task) {
         return parseLocalDate(task.dueDate);
     }
 
 
 
-    function getStudentRecords(key) {
+function getStudentRecords(key) {
         const records = StudyFlowStorage.get(key, []);
 
         if (!Array.isArray(records)) {
@@ -179,34 +179,34 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    const studentCourses = getStudentRecords("studyflow_courses");
-    const studentTasks = getStudentRecords("studyflow_tasks");
-    const studentSessions = getStudentRecords("studyflow_schedule");
+    let studentCourses = getStudentRecords("studyflow_courses");
+    let studentTasks = getStudentRecords("studyflow_tasks");
+    let studentSessions = getStudentRecords("studyflow_schedule");
 
 
-    function getTaskStatus(task) {
+function getTaskStatus(task) {
         return String(task.status || "").trim().toLowerCase();
     }
 
-    function isTaskCompleted(task) {
+function isTaskCompleted(task) {
         return (
             task.completed === true ||
             getTaskStatus(task) === "completed"
         );
     }
 
-    function isSessionCompleted(studySession) {
+function isSessionCompleted(studySession) {
         return (
             String(studySession.status || "").trim().toLowerCase() ===
             "completed"
         );
     }
 
-    function getTaskTitle(task) {
+function getTaskTitle(task) {
         return task.title || "Untitled task";
     }
 
-    function getSessionDuration(studySession) {
+function getSessionDuration(studySession) {
         if (
             !studySession.startTime ||
             !studySession.endTime
@@ -253,17 +253,20 @@ document.addEventListener("DOMContentLoaded", () => {
         return end > start ? end - start : 0;
     }
 
-    function formatHours(minutes) {
+function formatHours(minutes) {
         return `${(minutes / 60).toFixed(1)}h`;
     }
 
 
-    function renderStatistics() {
+function renderStatistics() {
         const completedStudentTasks = studentTasks.filter(
             isTaskCompleted
         );
 
-        setText(elements.totalCourses, studentCourses.length);
+        setText(
+            elements.totalCourses,
+            studentCourses.filter(course => course.isArchived !== true).length
+        );
         setText(elements.totalTasks, studentTasks.length);
 
         setText(
@@ -285,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-    function renderTodayTasks() {
+function renderTodayTasks() {
         if (!elements.todayTaskList || !elements.todayEmpty) {
             return;
         }
@@ -347,7 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function renderUpcomingDeadlines() {
+function renderUpcomingDeadlines() {
         if (!elements.deadlineList || !elements.deadlinesEmpty) {
             return;
         }
@@ -411,7 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function renderWeeklyActivity() {
+function renderWeeklyActivity() {
         if (!elements.weeklyChart) {
             return;
         }
@@ -538,7 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    function closeSidebar() {
+function closeSidebar() {
         if (elements.sidebar) {
             elements.sidebar.classList.remove("sidebar-open");
         }
@@ -588,9 +591,35 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    renderStatistics();
-    renderTodayTasks();
-    renderUpcomingDeadlines();
-    renderWeeklyActivity();
+    function renderDashboard() {
+        renderStatistics();
+        renderTodayTasks();
+        renderUpcomingDeadlines();
+        renderWeeklyActivity();
+    }
+
+    window.addEventListener("storage", event => {
+        const recordKeys = {
+            "studyflow_courses": "courses",
+            "studyflow_tasks": "tasks",
+            "studyflow_schedule": "sessions"
+        };
+
+        if (!Object.prototype.hasOwnProperty.call(recordKeys, event.key)) {
+            return;
+        }
+
+        if (event.key === "studyflow_courses") {
+            studentCourses = getStudentRecords("studyflow_courses");
+        } else if (event.key === "studyflow_tasks") {
+            studentTasks = getStudentRecords("studyflow_tasks");
+        } else if (event.key === "studyflow_schedule") {
+            studentSessions = getStudentRecords("studyflow_schedule");
+        }
+
+        renderDashboard();
+    });
+
+    renderDashboard();
 
 });
