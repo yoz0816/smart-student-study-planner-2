@@ -1,4 +1,16 @@
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+
+    if (
+        typeof StudyFlowStorage === "undefined" ||
+        typeof StudyFlowStorage.getSession !== "function" ||
+        typeof StudyFlowStorage.getUsers !== "function" ||
+        typeof StudyFlowStorage.get !== "function" ||
+        typeof StudyFlowStorage.set !== "function"
+    ) {
+        console.error("StudyFlow: Storage system is unavailable.");
+        return;
+    }
 
     const session = StudyFlowStorage.getSession();
 
@@ -25,40 +37,98 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    const getElement = id => document.getElementById(id);
 
     const elements = {
-        form: document.getElementById("course-form"),
-        formPanel: document.getElementById("course-form-panel"),
-        formTitle: document.getElementById("course-form-title"),
-        formMessage: document.getElementById("course-form-message"),
-        courseId: document.getElementById("course-id"),
-        name: document.getElementById("course-name"),
-        code: document.getElementById("course-code"),
-        instructor: document.getElementById("course-instructor"),
-        credits: document.getElementById("course-credits"),
-        description: document.getElementById("course-description"),
-        grid: document.getElementById("course-grid"),
-        emptyState: document.getElementById("courses-empty-state"),
-        search: document.getElementById("course-search"),
-        totalCourses: document.getElementById("total-courses"),
-        totalCredits: document.getElementById("total-credits"),
-        countLabel: document.getElementById("courses-count-label"),
-        addButton: document.getElementById("add-course-button"),
-        emptyAddButton: document.getElementById("empty-add-course-button"),
-        closeButton: document.getElementById("close-course-form"),
-        cancelButton: document.getElementById("cancel-course-form"),
-        saveButton: document.getElementById("save-course-button"),
-        logoutButton: document.getElementById("logout-button"),
-        userName: document.getElementById("sidebar-user-name"),
-        userAvatar: document.getElementById("user-avatar")
+        sidebar: getElement("sidebar"),
+        menuToggle: getElement("menu-toggle"),
+        sidebarOverlay: getElement("sidebar-overlay"),
+
+        currentDate: getElement("current-date"),
+        profileName: getElement("profile-name"),
+        profileAvatar: getElement("profile-avatar"),
+
+        form: getElement("course-form"),
+        formPanel: getElement("course-form-panel"),
+        formTitle: getElement("course-form-title"),
+        formMessage: getElement("course-form-message"),
+
+        courseId: getElement("course-id"),
+        name: getElement("course-name"),
+        code: getElement("course-code"),
+        instructor: getElement("course-instructor"),
+        credits: getElement("course-credits"),
+        description: getElement("course-description"),
+
+        grid: getElement("course-grid"),
+        emptyState: getElement("courses-empty-state"),
+        search: getElement("course-search"),
+
+        totalCourses: getElement("total-courses"),
+        totalCredits: getElement("total-credits"),
+        countLabel: getElement("courses-count-label"),
+
+        addButton: getElement("add-course-button"),
+        emptyAddButton: getElement("empty-add-course-button"),
+        closeButton: getElement("close-course-form"),
+        cancelButton: getElement("cancel-course-form"),
+        saveButton: getElement("save-course-button"),
+
+        logoutButton: getElement("logout-button")
     };
 
+    const requiredElements = [
+        elements.form,
+        elements.formPanel,
+        elements.formTitle,
+        elements.courseId,
+        elements.name,
+        elements.code,
+        elements.instructor,
+        elements.credits,
+        elements.description,
+        elements.grid,
+        elements.emptyState,
+        elements.search,
+        elements.totalCourses,
+        elements.totalCredits,
+        elements.countLabel,
+        elements.addButton,
+        elements.emptyAddButton,
+        elements.closeButton,
+        elements.cancelButton,
+        elements.saveButton,
+        elements.logoutButton
+    ];
 
+    if (requiredElements.some(element => !element)) {
+        console.error(
+            "StudyFlow Courses: One or more required HTML elements are missing."
+        );
+        return;
+    }
 
     const userName = currentUser.fullName || "Student";
 
-    elements.userName.textContent = userName;
-    elements.userAvatar.textContent = userName.charAt(0).toUpperCase();
+    if (elements.profileName) {
+        elements.profileName.textContent = userName;
+    }
+
+    if (elements.profileAvatar) {
+        elements.profileAvatar.textContent =
+            userName.charAt(0).toUpperCase();
+    }
+
+    if (elements.currentDate) {
+        elements.currentDate.textContent =
+            new Intl.DateTimeFormat("en", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric"
+            }).format(new Date());
+    }
+
 
 
     const STORAGE_KEY = "studyflow_courses";
@@ -69,70 +139,196 @@ document.addEventListener("DOMContentLoaded", () => {
         allCourses = [];
     }
 
+    let baselineCourses = allCourses.map(course => ({ ...course }));
 
-function getMyCourses() {
-        return allCourses.filter(
-            course => course && course.userId === session.userId
+function getMyCourses(includeArchived = true) {
+        return allCourses.filter(course =>
+            course &&
+            course.userId === session.userId &&
+            (includeArchived || course.isArchived !== true)
         );
-}
+    }
+
+function coursesEqual(first, second) {
+        return JSON.stringify(first) === JSON.stringify(second);
+    }
 
 function saveCourses() {
-        const saved = StudyFlowStorage.set(STORAGE_KEY, allCourses);
+        const latestCourses = StudyFlowStorage.get(STORAGE_KEY, []);
+
+        const mergedCourses = Array.isArray(latestCourses)
+            ? [...latestCourses]
+            : [];
+
+        const baselineById = new Map(
+            baselineCourses
+                .filter(course =>
+                    course &&
+                    course.userId === session.userId &&
+                    course.id != null
+                )
+                .map(course => [String(course.id), course])
+        );
+
+        const localById = new Map(
+            allCourses
+                .filter(course =>
+                    course &&
+                    course.userId === session.userId &&
+                    course.id != null
+                )
+                .map(course => [String(course.id), course])
+        );
+
+        baselineById.forEach((baselineCourse, courseId) => {
+            const localCourse = localById.get(courseId);
+
+            if (
+                localCourse &&
+                coursesEqual(baselineCourse, localCourse)
+            ) {
+                return;
+            }
+
+            const index = mergedCourses.findIndex(course =>
+                course &&
+                course.userId === session.userId &&
+                String(course.id) === courseId
+            );
+
+            if (index !== -1) {
+                mergedCourses.splice(index, 1);
+            }
+
+            if (localCourse) {
+                mergedCourses.push(localCourse);
+            }
+        });
+
+        localById.forEach((localCourse, courseId) => {
+            if (baselineById.has(courseId)) {
+                return;
+            }
+
+            const index = mergedCourses.findIndex(course =>
+                course &&
+                course.userId === session.userId &&
+                String(course.id) === courseId
+            );
+
+            if (index !== -1) {
+                mergedCourses.splice(index, 1);
+            }
+
+            mergedCourses.push(localCourse);
+        });
+
+        const saved = StudyFlowStorage.set(
+            STORAGE_KEY,
+            mergedCourses
+        );
 
         if (!saved) {
             showMessage(
                 "Could not save your course. Check your browser storage.",
                 "error"
             );
+
+            return false;
         }
 
-        return saved;
-}
+        allCourses = mergedCourses;
+        baselineCourses = mergedCourses.map(course => ({ ...course }));
+
+        return true;
+    }
+
+    window.addEventListener("storage", event => {
+        if (event.key !== STORAGE_KEY) {
+            return;
+        }
+
+        try {
+            const updatedCourses = event.newValue
+                ? JSON.parse(event.newValue)
+                : [];
+
+            allCourses = Array.isArray(updatedCourses)
+                ? updatedCourses
+                : [];
+
+            baselineCourses = allCourses.map(course => ({ ...course }));
+
+            renderCourses();
+
+        } catch (error) {
+            console.error("Could not synchronize courses:", error);
+        }
+    });
+
+
 
 function showMessage(message, type = "") {
         elements.formMessage.textContent = message;
-        elements.formMessage.className = `course-form-message ${type}`;
-}
+        elements.formMessage.className =
+            `course-form-message ${type}`.trim();
+    }
 
+
+let lastFocusedElement = null;
 
 function openForm(course = null) {
-        elements.form.reset();
-        elements.courseId.value = "";
-        elements.credits.value = 3;
+    lastFocusedElement = document.activeElement;
 
-        showMessage("");
+    elements.form.reset();
+    elements.courseId.value = "";
+    elements.credits.value = 3;
 
-        if (course) {
-            elements.formTitle.textContent = "Edit course";
-            elements.saveButton.textContent = "Update course";
+    showMessage("");
 
-            elements.courseId.value = course.id;
-            elements.name.value = course.name || "";
-            elements.code.value = course.code || "";
-            elements.instructor.value = course.instructor || "";
-            elements.credits.value = course.credits ?? 3;
-            elements.description.value = course.description || "";
-        } else {
-            elements.formTitle.textContent = "Add a new course";
-            elements.saveButton.textContent = "Save course";
-        }
+    if (course) {
+        elements.formTitle.textContent = "Edit course";
+        elements.saveButton.textContent = "Update course";
 
-        elements.formPanel.hidden = false;
+        elements.courseId.value = course.id;
+        elements.name.value = course.name || "";
+        elements.code.value = course.code || "";
+        elements.instructor.value = course.instructor || "";
+        elements.credits.value = course.credits ?? 3;
+        elements.description.value = course.description || "";
+    } else {
+        elements.formTitle.textContent = "Add a new course";
+        elements.saveButton.textContent = "Save course";
+    }
 
-        elements.formPanel.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+    elements.formPanel.hidden = false;
+    elements.formPanel.setAttribute("aria-hidden", "false");
+    elements.formPanel.classList.add("open");
 
+    document.body.classList.add("modal-open");
+
+    window.requestAnimationFrame(() => {
         elements.name.focus();
+    });
 }
 
 function closeForm() {
-        elements.formPanel.hidden = true;
-        elements.form.reset();
-        elements.courseId.value = "";
+    elements.formPanel.classList.remove("open");
+    elements.formPanel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
 
-        showMessage("");
+    elements.formPanel.hidden = true;
+
+    elements.form.reset();
+    elements.courseId.value = "";
+
+    showMessage("");
+
+    if (lastFocusedElement && document.contains(lastFocusedElement)) {
+        lastFocusedElement.focus();
+    }
+
+    lastFocusedElement = null;
 }
 
 
@@ -182,21 +378,25 @@ function createCourseCard(course) {
 
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
-        deleteButton.className = "course-action delete";
+        deleteButton.className = "course-action";
         deleteButton.textContent = "Delete";
         deleteButton.dataset.action = "delete";
         deleteButton.dataset.id = course.id;
 
         actions.append(editButton, deleteButton);
 
-        card.append(top, title, description, meta, actions);
+        card.append(
+            top,
+            title,
+            description,
+            meta,
+            actions
+        );
 
         return card;
-}
-
-
+    }
 function renderCourses() {
-        const myCourses = getMyCourses();
+        const myCourses = getMyCourses(false);
 
         const searchTerm = elements.search.value
             .trim()
@@ -205,7 +405,9 @@ function renderCourses() {
         const filteredCourses = myCourses.filter(course => {
             const name = String(course.name || "").toLowerCase();
             const code = String(course.code || "").toLowerCase();
-            const instructor = String(course.instructor || "").toLowerCase();
+            const instructor = String(
+                course.instructor || ""
+            ).toLowerCase();
 
             return (
                 name.includes(searchTerm) ||
@@ -217,27 +419,42 @@ function renderCourses() {
         elements.grid.replaceChildren();
 
         filteredCourses.forEach(course => {
-            elements.grid.appendChild(createCourseCard(course));
+            elements.grid.appendChild(
+                createCourseCard(course)
+            );
         });
+
 
         elements.totalCourses.textContent = myCourses.length;
 
         const totalCredits = myCourses.reduce(
-            (total, course) => total + (Number(course.credits) || 0),
+            (total, course) =>
+                total + (Number(course.credits) || 0),
             0
         );
 
         elements.totalCredits.textContent = totalCredits;
 
         elements.countLabel.textContent =
-            `${myCourses.length} ${myCourses.length === 1 ? "course" : "courses"} added`;
+            `${myCourses.length} ${
+                myCourses.length === 1 ? "course" : "courses"
+            } added`;
 
-        elements.emptyState.hidden = filteredCourses.length > 0;
-        elements.grid.hidden = filteredCourses.length === 0;
 
-        const emptyTitle = elements.emptyState.querySelector("h3");
-        const emptyText = elements.emptyState.querySelector("p");
-        const emptyButton = elements.emptyState.querySelector("button");
+        elements.emptyState.hidden =
+            filteredCourses.length > 0;
+
+        elements.grid.hidden =
+            filteredCourses.length === 0;
+
+        const emptyTitle =
+            elements.emptyState.querySelector("h3");
+
+        const emptyText =
+            elements.emptyState.querySelector("p");
+
+        const emptyButton =
+            elements.emptyState.querySelector("button");
 
         if (myCourses.length === 0) {
             emptyTitle.textContent = "No courses yet";
@@ -246,6 +463,7 @@ function renderCourses() {
                 "Add your first course to start organizing your studies.";
 
             emptyButton.hidden = false;
+
         } else if (filteredCourses.length === 0) {
             emptyTitle.textContent = "No matching courses";
 
@@ -254,12 +472,10 @@ function renderCourses() {
 
             emptyButton.hidden = true;
         }
-}
+    }
 
-function handleCourseSubmit(event) {
-        event.preventDefault();
 
-        const id = elements.courseId.value;
+function getCourseFormData() {
         const name = elements.name.value.trim();
         const code = elements.code.value.trim().toUpperCase();
         const instructor = elements.instructor.value.trim();
@@ -271,10 +487,26 @@ function handleCourseSubmit(event) {
                 "Course name and course code are required.",
                 "error"
             );
-            return;
+            return null;
+        }
+
+        if (name.length > 100 || code.length > 30) {
+            showMessage("Please check the course name and code length.", "error");
+            return null;
+        }
+
+        if (instructor.length > 100) {
+            showMessage("Instructor name cannot exceed 100 characters.", "error");
+            return null;
+        }
+
+        if (description.length > 500) {
+            showMessage("Description cannot exceed 500 characters.", "error");
+            return null;
         }
 
         if (
+            elements.credits.value.trim() === "" ||
             !Number.isInteger(credits) ||
             credits < 0 ||
             credits > 30
@@ -283,11 +515,32 @@ function handleCourseSubmit(event) {
                 "Credit hours must be a whole number between 0 and 30.",
                 "error"
             );
-            return;
+            return null;
         }
 
+        return {
+            name,
+            code,
+            instructor,
+            credits,
+            description
+        };
+    }
+
+function handleCourseSubmit(event) {
+        event.preventDefault();
+
+        showMessage("");
+
+        const formData = getCourseFormData();
+
+        if (!formData) return;
+
+        const id = elements.courseId.value;
+
         const duplicateCode = getMyCourses().some(course =>
-            String(course.code || "").toLowerCase() === code.toLowerCase() &&
+            String(course.code || "").toLowerCase() ===
+                formData.code.toLowerCase() &&
             course.id !== id
         );
 
@@ -298,6 +551,7 @@ function handleCourseSubmit(event) {
             );
             return;
         }
+
 
         if (id) {
             const courseIndex = allCourses.findIndex(course =>
@@ -318,11 +572,7 @@ function handleCourseSubmit(event) {
 
             allCourses[courseIndex] = {
                 ...originalCourse,
-                name,
-                code,
-                instructor,
-                credits,
-                description,
+                ...formData,
                 updatedAt: new Date().toISOString()
             };
 
@@ -337,14 +587,16 @@ function handleCourseSubmit(event) {
             return;
         }
 
+
         const newCourse = {
-            id: `course-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            id: `course-${Date.now()}-${Math.random()
+                .toString(36)
+                .slice(2, 8)}`,
+
             userId: session.userId,
-            name,
-            code,
-            instructor,
-            credits,
-            description,
+
+            ...formData,
+
             createdAt: new Date().toISOString()
         };
 
@@ -360,12 +612,14 @@ function handleCourseSubmit(event) {
         elements.search.value = "";
 
         renderCourses();
-}
+    }
 
 function handleCourseAction(event) {
-        const button = event.target.closest("button[data-action]");
+        const button = event.target.closest(
+            "button[data-action]"
+        );
 
-        if (!button) return;
+        if (!button || !elements.grid.contains(button)) return;
 
         const course = getMyCourses().find(
             item => item.id === button.dataset.id
@@ -385,18 +639,24 @@ function handleCourseAction(event) {
 
             if (!confirmed) return;
 
-            const originalCourses = allCourses;
-
-            allCourses = allCourses.filter(
-                item => !(
-                    item &&
-                    item.id === course.id &&
-                    item.userId === session.userId
-                )
+            const courseIndex = allCourses.findIndex(item =>
+                item &&
+                item.id === course.id &&
+                item.userId === session.userId
             );
 
+            if (courseIndex === -1) return;
+
+            const originalCourse = allCourses[courseIndex];
+            allCourses[courseIndex] = {
+                ...originalCourse,
+                isArchived: true,
+                archivedAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
             if (!saveCourses()) {
-                allCourses = originalCourses;
+                allCourses[courseIndex] = originalCourse;
                 return;
             }
 
@@ -405,13 +665,103 @@ function handleCourseAction(event) {
     }
 
 
-    elements.addButton.addEventListener("click", () => openForm());
-    elements.emptyAddButton.addEventListener("click", () => openForm());
+function openSidebar() {
+        if (!elements.sidebar || !elements.sidebarOverlay) return;
+
+        elements.sidebar.classList.add("open");
+        elements.sidebarOverlay.classList.add("active");
+
+        elements.menuToggle?.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+    }
+
+function closeSidebar() {
+        if (!elements.sidebar || !elements.sidebarOverlay) return;
+
+        elements.sidebar.classList.remove("open");
+        elements.sidebarOverlay.classList.remove("active");
+
+        elements.menuToggle?.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
+
+    if (elements.menuToggle) {
+        elements.menuToggle.addEventListener("click", () => {
+            const isOpen =
+                elements.sidebar.classList.contains("open");
+
+            if (isOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+    }
+
+    elements.sidebarOverlay?.addEventListener(
+        "click",
+        closeSidebar
+    );
+
+    elements.sidebar?.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeSidebar();
+
+            if (!elements.formPanel.hidden) {
+                closeForm();
+            }
+        }
+    });
+
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 850) {
+            closeSidebar();
+        }
+    });
+
+    elements.addButton.addEventListener("click", () => {
+        openForm();
+    });
+
+    elements.emptyAddButton.addEventListener("click", () => {
+        openForm();
+    });
+
     elements.closeButton.addEventListener("click", closeForm);
+
     elements.cancelButton.addEventListener("click", closeForm);
-    elements.form.addEventListener("submit", handleCourseSubmit);
-    elements.grid.addEventListener("click", handleCourseAction);
-    elements.search.addEventListener("input", renderCourses);
+
+    elements.form.addEventListener(
+        "submit",
+        handleCourseSubmit
+    );
+
+    elements.grid.addEventListener(
+        "click",
+        handleCourseAction
+    );
+
+    elements.search.addEventListener(
+        "input",
+        renderCourses
+    );
+
+    elements.formPanel.addEventListener("click", event => {
+        if (event.target.id === "course-modal-backdrop") {
+            closeForm();
+        }
+    });
+
 
     elements.logoutButton.addEventListener("click", () => {
         const confirmed = window.confirm(
@@ -426,4 +776,5 @@ function handleCourseAction(event) {
     });
 
     renderCourses();
+
 });
