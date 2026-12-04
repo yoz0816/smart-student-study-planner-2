@@ -455,7 +455,6 @@ This allows users to retain their data between browser sessions without requirin
 | `studyflow_schedule` | Stores study session records. |
 | `studyflow_reminders` | Stores academic reminder records. |
 | `studyflow_theme` | Stores the selected application theme. |
-| `studyflow_focus_<userId>` | Stores individual student focus tracking information, if used by the application. |
 | `studyflow_notified_reminders_<userId>` | Stores notification history for an individual student. |
 | `studyflow_pomodoro_state_<userId>` | Stores an individual student's Pomodoro timer state. |
 | `studyflow_pomodoro_history_<userId>` | Stores completed Pomodoro focus sessions for an individual student. |
