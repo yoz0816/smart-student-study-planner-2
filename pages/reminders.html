@@ -1,248 +1,362 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manage your StudyFlow study reminders.">
-    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
-    <meta name="theme-color" content="#5B4BEA">
-    <title>Reminders | StudyFlow</title>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Manage your StudyFlow study reminders.">
+        <meta name="theme-color" content="#080D18">
+        <title>Reminders | StudyFlow</title>
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <link rel="stylesheet" href="../css/responsive.css">
-    <link rel="stylesheet" href="../css/theme.css">
-    <link rel="stylesheet" href="../css/icons.css">
-    <script src="../js/theme.js"></script>
-</head>
-<body class="courses-page reminders-page">
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/promodoro.css">
+        <link rel="stylesheet" href="../css/reminders.css">
 
-<div class="dashboard-layout">
-    <aside class="sidebar">
-        <a href="../index.html" class="sidebar-brand">
-            <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
-            <span>StudyFlow</span>
-        </a>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/pomodoro.js" defer></script>
+        <script src="../js/reminders.js" defer></script>
+    </head>
 
-        <div class="sidebar-section-label">WORKSPACE</div>
+    <body class="reminders-page">
+        <div class="dashboard-layout">
+            <aside class="sidebar" id="sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
+                    <span>StudyFlow</span>
+                </a>
+                <div class="sidebar-section">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <nav class="sidebar-nav" aria-label="Student navigation">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Dashboard</span>
+                        </a>
 
-        <nav class="sidebar-nav">
-            <a href="dashboard.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-dashboard" aria-hidden="true"></i></span>Dashboard
-            </a>
-            <a href="courses.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-book-open" aria-hidden="true"></i></span>My Courses
-            </a>
-            <a href="tasks.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-check-circle" aria-hidden="true"></i></span>Tasks
-            </a>
-            <a href="schedule.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-calendar" aria-hidden="true"></i></span>Study Schedule
-            </a>
-            <a href="progress.html" class="sidebar-link">
-                <span class="nav-icon"><i class="icon i-trending-up" aria-hidden="true"></i></span>Progress
-            </a>
-            <a href="reminders.html" class="sidebar-link active">
-                <span class="nav-icon"><i class="icon i-bell" aria-hidden="true"></i></span>Reminders
-            </a>
-        </nav>
+                        <a href="courses.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Courses</span>
+                        </a>
 
-        <div class="sidebar-bottom">
-            <div class="sidebar-user">
-                <div class="user-avatar" id="user-avatar">S</div>
-                <div class="sidebar-user-info">
-                    <strong id="sidebar-user-name">Student</strong>
-                    <span>Student account</span>
+                        <a href="tasks.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Tasks &amp; Deadlines</span>
+                        </a>
+
+                        <a href="schedule.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Study Schedule</span>
+                        </a>
+
+                        <a href="progress.html" class="nav-link">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>My Progress</span>
+                        </a>
+
+                        <a href="reminders.html" class="nav-link active" aria-current="page">
+                            <span class="nav-icon">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            </span>
+                            <span>Reminders</span>
+                        </a>
+                    </nav>
                 </div>
-            </div>
 
-            <button type="button" class="sidebar-logout" id="logout-button">
-                <i class="icon i-log-out" aria-hidden="true"></i>
-                    <span>Log out</span>
-            </button>
-        </div>
-    </aside>
+                <div class="sidebar-bottom">
+                    <div class="sidebar-help">
+                        <div class="help-icon">
+                            <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
+                        </div>
+                        <h3>Stay on track!</h3>
+                        <p>
+                            Keep important deadlines and study sessions
+                            in sight with timely reminders.
+                        </p>
+                    </div>
+                    <button class="logout-button" id="logout-button" type="button">
+                        <span class="nav-icon">
+                            <img src="../assets/icons/log-out.svg" alt="" aria-hidden="true">
+                        </span>
+                        <span>Log out</span>
+                    </button>
+                </div>
+            </aside>
 
-    <main class="dashboard-main">
-        <header class="dashboard-topbar">
-            <div>
-                <p class="topbar-label">STUDENT WORKSPACE</p>
-                <h1>Reminders</h1>
-            </div>
-
-            <button type="button" class="btn btn-primary" id="add-reminder-button">
-                <i class="icon i-plus" aria-hidden="true"></i> New Reminder
-            </button>
-        </header>
-
-        <section class="reminders-intro">
-            <h2>Stay on top of your plans</h2>
-            <p>Keep important deadlines and study activities in sight.</p>
-        </section>
-
-        <section class="reminder-stat-grid">
-            <article class="reminder-stat-card">
-                <span class="reminder-stat-label">Total Reminders</span>
-                <strong id="reminder-total-count">0</strong>
-                <span class="reminder-stat-note">All your reminders</span>
-            </article>
-
-            <article class="reminder-stat-card">
-                <span class="reminder-stat-label">Upcoming</span>
-                <strong id="reminder-upcoming-count">0</strong>
-                <span class="reminder-stat-note">Still waiting</span>
-            </article>
-
-            <article class="reminder-stat-card">
-                <span class="reminder-stat-label">Overdue</span>
-                <strong id="reminder-overdue-count">0</strong>
-                <span class="reminder-stat-note">Need your attention</span>
-            </article>
-
-            <article class="reminder-stat-card">
-                <span class="reminder-stat-label">Completed</span>
-                <strong id="reminder-completed-count">0</strong>
-                <span class="reminder-stat-note">Successfully finished</span>
-            </article>
-        </section>
-
-        <section class="reminders-workspace">
-            <div class="reminders-list-panel">
-                <div class="reminders-list-heading">
-                    <div>
-                        <h2>Your reminders</h2>
-                        <p>Manage your upcoming activities and deadlines.</p>
+            <main class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                            <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                        </button>
+                        <div class="topbar-heading">
+                            <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                            <p class="topbar-date" id="current-date">
+                                Manage your study reminders
+                            </p>
+                        </div>
                     </div>
 
-                    <button type="button" class="reminder-notification-button"
-                            id="notification-permission-button">
-                        <i class="icon i-bell" aria-hidden="true"></i>
-                        <span id="notification-button-label">Enable notifications</span>
-                    </button>
+                    <div class="topbar-right">
+                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg"  alt="" aria-hidden="true">
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg"   alt="" aria-hidden="true">
+                        </button>
+
+                        <button class="notification-button reminder-notification-button" id="notification-permission-button" type="button" aria-label="Manage browser notifications" >
+                            <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            <span id="notification-button-label">Notifications</span>
+                        </button>
+
+                        <div class="profile-mini">
+                            <div class="profile-avatar" id="user-avatar">S</div>
+                            <div class="profile-info">
+                                <strong class="profile-name" id="sidebar-user-name">
+                                    Student
+                                </strong>
+                                <span>Student account</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="dashboard-content">
+                    <section class="welcome-section reminders-welcome">
+                        <div class="welcome-content">
+                            <p class="section-eyebrow">STAY ORGANIZED</p>
+                            <h1>
+                                Never miss
+                                <span>what matters</span>.
+                            </h1>
+                            <p class="welcome-description">
+                                Keep track of important deadlines, study sessions,
+                                and academic activities with your personal reminders.
+                            </p>
+
+                            <button class="btn btn-primary reminders-hero-button" id="add-reminder-button" type="button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Create a reminder
+                            </button>
+                        </div>
+                        <div class="welcome-decoration" aria-hidden="true">
+                            <div class="decoration-star">
+                                <img src="../assets/icons/bell.svg" alt="">
+                            </div>
+                            <div class="decoration-circle"></div>
+                            <div class="decoration-line"></div>
+                        </div>
+                    </section>
+
+
+                    <section class="reminder-summary-section" aria-label="Reminder summary">
+                        <div class="reminder-summary-grid">
+                            <article class="reminder-summary-card">
+                                <div class="reminder-summary-top">
+                                    <span class="reminder-summary-label">TOTAL REMINDERS</span>
+
+                                    <span class="reminder-summary-icon mint">
+                                        <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="reminder-total-count">0</strong>
+                                <span class="reminder-summary-note">
+                                    All your saved reminders
+                                </span>
+                            </article>
+
+                            <article class="reminder-summary-card">
+                                <div class="reminder-summary-top">
+                                    <span class="reminder-summary-label">UPCOMING</span>
+                                    <span class="reminder-summary-icon blue">
+                                        <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="reminder-upcoming-count">0</strong>
+                                <span class="reminder-summary-note">
+                                    Reminders coming up
+                                </span>
+                            </article>
+
+                            <article class="reminder-summary-card">
+                                <div class="reminder-summary-top">
+                                    <span class="reminder-summary-label">OVERDUE</span>
+                                    <span class="reminder-summary-icon orange">
+                                        <img src="../assets/icons/clock.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="reminder-overdue-count">0</strong>
+                                <span class="reminder-summary-note">
+                                    Reminders past their time
+                                </span>
+                            </article>
+
+                            <article class="reminder-summary-card">
+                                <div class="reminder-summary-top">
+                                    <span class="reminder-summary-label">COMPLETED</span>
+                                    <span class="reminder-summary-icon purple">
+                                        <img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true">
+                                    </span>
+                                </div>
+                                <strong id="reminder-completed-count">0</strong>
+                                <span class="reminder-summary-note">
+                                    Reminders you've finished
+                                </span>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="reminder-panel">
+                        <div class="reminder-section-heading">
+                            <div>
+                                <p class="section-eyebrow">YOUR PERSONAL PLANNER</p>
+                                <h2>My Reminders</h2>
+                                <p>
+                                    Organize and manage your upcoming academic activities.
+                                </p>
+                            </div>
+                            <button class="btn btn-primary reminder-heading-button" id="heading-add-reminder-button" type="button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Add reminder
+                            </button>
+                        </div>
+
+                        <div class="reminder-toolbar">
+                            <div class="reminder-filters" role="group" aria-label="Filter reminders">
+                                <button  class="reminder-filter active" type="button" data-filter="all" aria-pressed="true">
+                                    All reminders
+                                </button>
+
+                                <button class="reminder-filter" type="button" data-filter="upcoming" aria-pressed="false">
+                                    Upcoming
+                                </button>
+
+                                <button class="reminder-filter" type="button" data-filter="overdue" aria-pressed="false">
+                                    Overdue
+                                </button>
+
+                                <button class="reminder-filter" type="button" data-filter="completed" aria-pressed="false">
+                                    Completed
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <div class="reminder-list" id="reminder-list"></div>
+                        <div class="reminder-empty-state" id="reminder-empty-state" hidden >
+                            <div class="reminder-empty-icon">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            </div>
+                            <h3>No reminders yet</h3>
+                            <p>
+                                Create your first reminder to stay organized
+                                and keep important study activities on track.
+                            </p>
+                            <button class="btn btn-primary" id="empty-add-reminder-button" type="button">
+                                <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                Create your first reminder
+                            </button>
+                        </div>
+                    </section>
+
+                    <footer class="dashboard-footer">
+                        <p>© 2026 StudyFlow. Make every study session count.</p>
+                        <span>Built for better learning.</span>
+                    </footer>
                 </div>
-
-                <div class="reminder-filter-bar">
-                    <button type="button" class="reminder-filter active"
-                            data-filter="all">All</button>
-                    <button type="button" class="reminder-filter"
-                            data-filter="upcoming">Upcoming</button>
-                    <button type="button" class="reminder-filter"
-                            data-filter="overdue">Overdue</button>
-                    <button type="button" class="reminder-filter"
-                            data-filter="completed">Completed</button>
-                </div>
-
-                <div class="reminder-list" id="reminder-list"></div>
-
-                <div class="reminder-empty-state" id="reminder-empty-state" hidden>
-                    <div class="reminder-empty-icon"><i class="icon i-bell" aria-hidden="true"></i></div>
-                    <h3>No reminders here yet</h3>
-                    <p>Create a reminder to keep track of important study activities.</p>
-                    <button type="button" class="btn btn-primary"
-                            id="empty-add-reminder-button">
-                        Create a reminder
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <footer class="reminders-page-footer">
-            <span>StudyFlow</span>
-            <span>Plan your time. Stay consistent. Keep progressing.</span>
-        </footer>
-    </main>
-</div>
-
-<div class="reminder-modal" id="reminder-modal" hidden>
-    <div class="reminder-modal-backdrop" id="reminder-modal-backdrop"></div>
-
-    <section class="reminder-modal-content"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="reminder-form-title">
-
-        <div class="reminder-form-heading">
-            <div>
-                <p class="topbar-label">REMINDER DETAILS</p>
-                <h2 id="reminder-form-title">Create reminder</h2>
-                <p>Add an activity you don't want to forget.</p>
-            </div>
-
-            <button type="button" class="reminder-modal-close"
-                    id="close-reminder-modal" aria-label="Close">
-                <i class="icon i-x" aria-hidden="true"></i>
-            </button>
+            </main>
         </div>
 
-        <form id="reminder-form">
-            <input type="hidden" id="reminder-id">
+        <div class="reminder-modal" id="reminder-modal" aria-hidden="true" hidden>
+            <div class="reminder-modal-backdrop" id="reminder-modal-backdrop"></div>
+            <section class="reminder-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="reminder-form-title">
+                <div class="reminder-modal-header">
+                    <div>
+                        <p class="section-eyebrow">REMINDER DETAILS</p>
+                        <h2 id="reminder-form-title">Create a reminder</h2>
+                        <p>Enter the details for your study reminder.</p>
+                    </div>
 
-            <div class="reminder-form-group">
-                <label for="reminder-title">Reminder title</label>
-                <input type="text" id="reminder-title"
-                        placeholder="e.g. Review database notes"
-                        maxlength="100" required>
-            </div>
-
-            <div class="reminder-form-row">
-                <div class="reminder-form-group">
-                    <label for="reminder-type">Reminder type</label>
-                    <select id="reminder-type" required>
-                        <option value="Study">Study session</option>
-                        <option value="Assignment">Assignment</option>
-                        <option value="Exam">Exam</option>
-                        <option value="Deadline">Deadline</option>
-                        <option value="Personal">Personal</option>
-                        <option value="Other">Other</option>
-                    </select>
+                    <button class="reminder-modal-close" id="close-reminder-modal" type="button" aria-label="Close reminder form">
+                        <span></span>
+                        <span></span>
+                    </button>
                 </div>
 
-                <div class="reminder-form-group">
-                    <label for="reminder-date">Date</label>
-                    <input type="date" id="reminder-date" required>
-                </div>
-            </div>
+                <form id="reminder-form" class="reminder-form">
+                    <input type="hidden" id="reminder-id" name="reminder-id">
+                    <div class="reminder-form-field">
+                        <label for="reminder-title">Reminder title</label>
+                        <input type="text" id="reminder-title" name="title" placeholder="e.g. Prepare for database exam" maxlength="100" required>
+                    </div>
 
-            <div class="reminder-form-row">
-                <div class="reminder-form-group">
-                    <label for="reminder-time">Time</label>
-                    <input type="time" id="reminder-time" required>
-                </div>
 
-                <div class="reminder-form-group">
-                    <label for="reminder-priority">Priority</label>
-                    <select id="reminder-priority" required>
-                        <option value="Normal">Normal</option>
-                        <option value="High">High</option>
-                        <option value="Low">Low</option>
-                    </select>
-                </div>
-            </div>
+                    <div class="reminder-form-row">
+                        <div class="reminder-form-field">
+                            <label for="reminder-type">Reminder type</label>
+                            <select  id="reminder-type" name="type" required>
+                                <option value="study">Study session</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="exam">Exam</option>
+                                <option value="class">Class</option>
+                                <option value="personal">Personal</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
 
-            <div class="reminder-form-group">
-                <label for="reminder-description">Description (optional)</label>
-                <textarea id="reminder-description" rows="3"
-                            maxlength="500"
-                            placeholder="Add a few details..."></textarea>
-            </div>
+                        <div class="reminder-form-field">
+                            <label for="reminder-priority">Priority</label>
+                            <select id="reminder-priority"name="priority"required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
 
-            <p class="reminder-form-error" id="reminder-form-error"
-                role="alert" hidden></p>
+                    <div class="reminder-form-row">
+                        <div class="reminder-form-field">
+                            <label for="reminder-date">Date</label>
+                            <input type="date"id="reminder-date"name="date"required>
+                        </div>
 
-            <div class="reminder-form-actions">
-                <button type="button" class="btn btn-secondary"
-                        id="cancel-reminder-button">Cancel</button>
-                <button type="submit" class="btn btn-primary"
-                        id="save-reminder-button">Save Reminder</button>
-            </div>
-        </form>
-    </section>
-</div>
+                        <div class="reminder-form-field">
+                            <label for="reminder-time">Time</label>
+                            <input type="time"id="reminder-time" name="time" required>
+                        </div>
+                    </div>
 
-<script src="../js/storage.js" defer></script>
-<script src="../js/reminders.js" defer></script>
-</body>
+                    <div class="reminder-form-field">
+                        <label for="reminder-description">
+                            Description <span>(Optional)</span>
+                        </label>
+                        <textarea id="reminder-description" name="description"  maxlength="500" rows="3" placeholder="Add any extra details..."></textarea>
+                    </div>
+
+                    <p class="reminder-form-error" id="reminder-form-error" role="alert" hidden></p>
+                    <div class="reminder-form-actions">
+                        <button class="reminder-cancel-button"id="cancel-reminder-button"type="button">
+                            Cancel
+                        </button>
+
+                        <button  class="btn btn-primary reminder-save-button"id="save-reminder-button" type="submit">
+                            Save reminder
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+        <div class="sidebar-overlay"id="sidebar-overlay"aria-hidden="true"></div>
+    </body>
 </html>
