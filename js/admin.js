@@ -54,18 +54,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const getElement = id => document.getElementById(id);
 
-    function setText(id, value) {
+function setText(id, value) {
         const element = getElement(id);
         if (element) element.textContent = String(value ?? "");
     }
 
-    function escapeHTML(value) {
+function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
         })[character]);
     }
 
-    function readArray(key) {
+function readArray(key) {
         try {
             if (typeof StudyFlowStorage.get !== "function") return [];
             const value = StudyFlowStorage.get(key, []);
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function formatDate(value) {
+function formatDate(value) {
         if (!value) return "Unknown";
         const date = new Date(value);
         if (Number.isNaN(date.getTime())) return "Unknown";
@@ -87,12 +87,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function getInitials(name) {
+function getInitials(name) {
         return String(name || "Student").trim().split(/\s+/).filter(Boolean)
             .slice(0, 2).map(part => part.charAt(0).toUpperCase()).join("") || "S";
     }
 
-    function getValidTimestamp(value) {
+function getValidTimestamp(value) {
         if (!value) return 0;
         const timestamp = new Date(value).getTime();
         return Number.isFinite(timestamp) ? timestamp : 0;
@@ -108,21 +108,21 @@ document.addEventListener("DOMContentLoaded", () => {
         weekday: "long", month: "long", day: "numeric", year: "numeric"
     }));
 
-    const courses = readArray("studyflow_courses");
-    const tasks = readArray("studyflow_tasks");
-    const studySessions = readArray("studyflow_schedule");
+    let courses = readArray("studyflow_courses");
+    let tasks = readArray("studyflow_tasks");
+    let studySessions = readArray("studyflow_schedule");
 
-    function getStudents() {
+function getStudents() {
         return allUsers.filter(user =>
             user.role === "student" && user.id !== undefined && user.id !== null
         );
     }
 
-    function isActive(student) {
+function isActive(student) {
         return student.isActive !== false;
     }
 
-    function updatePlatformStatistics() {
+function updatePlatformStatistics() {
         const students = getStudents();
         const activeStudents = students.filter(isActive).length;
 
@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setText("admin-active-students", activeStudents);
         setText("admin-inactive-students", students.length - activeStudents);
     }
-    function renderRecentStudents() {
+function renderRecentStudents() {
         const container = getElement("admin-recent-students");
         const emptyState = getElement("admin-recent-empty");
         if (!container || !emptyState) return;
@@ -165,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchInput = getElement("admin-student-search");
     const statusSelect = getElement("admin-status-filter");
 
-    function getFilteredStudents() {
+function getFilteredStudents() {
         return getStudents().filter(student => {
             const name = String(student.fullName || "").toLowerCase();
             const email = String(student.email || "").toLowerCase();
@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    function renderStudents() {
+function renderStudents() {
         const tableBody = getElement("admin-student-table-body");
         const emptyState = getElement("admin-student-empty");
         const countElement = getElement("admin-student-count");
@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("");
     }
 
-    function restoreStudent(student, previousIsActive, previousUpdatedAt) {
+function restoreStudent(student, previousIsActive, previousUpdatedAt) {
         if (previousIsActive === undefined) delete student.isActive;
         else student.isActive = previousIsActive;
 
@@ -242,49 +242,64 @@ document.addEventListener("DOMContentLoaded", () => {
         else student.updatedAt = previousUpdatedAt;
     }
 
-    function saveStudentChanges(student, previousIsActive, previousUpdatedAt) {
-        let saveResult;
-
+function saveStudentChanges(student, previousIsActive, previousUpdatedAt) {
         try {
-            saveResult = StudyFlowStorage.saveUsers(allUsers);
-        } catch (error) {
-            console.error("Unable to save student changes:", error);
-            saveResult = false;
-        }
+            const latestUsers = StudyFlowStorage.getUsers();
 
-        if (saveResult === false) {
-            restoreStudent(student, previousIsActive, previousUpdatedAt);
-            return false;
-        }
-
-        try {
-            const savedUsers = StudyFlowStorage.getUsers();
-            if (!Array.isArray(savedUsers)) {
+            if (!Array.isArray(latestUsers)) {
                 restoreStudent(student, previousIsActive, previousUpdatedAt);
                 return false;
             }
 
-            const savedStudent = savedUsers.find(user =>
-                user && user.role === "student" && String(user.id) === String(student.id)
+            const latestStudent = latestUsers.find(user =>
+                user &&
+                user.role === "student" &&
+                String(user.id) === String(student.id)
             );
 
-            if (!savedStudent || savedStudent.isActive !== student.isActive) {
+            if (!latestStudent) {
+                restoreStudent(student, previousIsActive, previousUpdatedAt);
+                return false;
+            }
+
+            latestStudent.isActive = student.isActive;
+            latestStudent.updatedAt = student.updatedAt;
+
+            if (StudyFlowStorage.saveUsers(latestUsers) === false) {
+                restoreStudent(student, previousIsActive, previousUpdatedAt);
+                return false;
+            }
+
+            const savedUsers = StudyFlowStorage.getUsers();
+
+            const savedStudent = savedUsers.find(user =>
+                user &&
+                user.role === "student" &&
+                String(user.id) === String(student.id)
+            );
+
+            if (!savedStudent ||
+                savedStudent.isActive !== student.isActive) {
                 restoreStudent(student, previousIsActive, previousUpdatedAt);
                 return false;
             }
 
             allUsers = savedUsers.filter(user =>
-                user && typeof user === "object" && !Array.isArray(user)
+                user &&
+                typeof user === "object" &&
+                !Array.isArray(user)
             );
+
             return true;
+
         } catch (error) {
-            console.error("Unable to verify saved student changes:", error);
+            console.error("Unable to save student changes:", error);
             restoreStudent(student, previousIsActive, previousUpdatedAt);
             return false;
         }
     }
 
-    function toggleStudentStatus(studentId) {
+function toggleStudentStatus(studentId) {
         const student = getStudents().find(user => String(user.id) === String(studentId));
 
         if (!student) {
@@ -355,6 +370,45 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    window.addEventListener("storage", event => {
+        if (!event.key) return;
+
+        if (event.key === "studyflow_users") {
+            const latestUsers = StudyFlowStorage.getUsers();
+
+            if (!Array.isArray(latestUsers)) return;
+
+            allUsers = latestUsers.filter(user =>
+                user &&
+                typeof user === "object" &&
+                !Array.isArray(user)
+            );
+
+            const updatedAdmin = allUsers.find(user =>
+                String(user.id) === String(session.userId) &&
+                user.role === "admin"
+            );
+
+            if (!updatedAdmin || updatedAdmin.isActive === false) {
+                StudyFlowStorage.clearSession();
+                window.location.replace(loginPage);
+                return;
+            }
+        } else if (event.key === "studyflow_courses") {
+            courses = readArray("studyflow_courses");
+        } else if (event.key === "studyflow_tasks") {
+            tasks = readArray("studyflow_tasks");
+        } else if (event.key === "studyflow_schedule") {
+            studySessions = readArray("studyflow_schedule");
+        } else {
+            return;
+        }
+
+        updatePlatformStatistics();
+        renderRecentStudents();
+        renderStudents();
+    });
 
     updatePlatformStatistics();
     renderRecentStudents();
