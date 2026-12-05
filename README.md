@@ -5,7 +5,7 @@ StudyFlow is a responsive, browser-based academic planning application designed 
 
 The application also includes an administrator dashboard for monitoring registered student accounts and managing account activity.
 
-Built with **HTML5, CSS3, and Vanilla JavaScript**, StudyFlow uses the browser's **LocalStorage API** for data persistence. It runs entirely on the frontend and does not require a backend, database, frontend framework, Node.js, or npm.
+Built with **HTML5, CSS3, and JavaScript**, StudyFlow uses the browser's **LocalStorage API** for data persistence. It runs entirely on the frontend and does not require a backend, database, frontend framework, Node.js, or npm.
 
 ---
 
