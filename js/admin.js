@@ -126,10 +126,38 @@ function updatePlatformStatistics() {
         const students = getStudents();
         const activeStudents = students.filter(isActive).length;
 
+        const activeStudentIds = new Set(
+            students
+                .filter(student => student && isActive(student))
+                .map(student => String(student.id))
+        );
+
+        const activeCourses = courses.filter(course =>
+            course &&
+            course.isArchived !== true &&
+            activeStudentIds.has(String(course.userId))
+        );
+
+        const activeCourseIds = new Set(
+            activeCourses.map(course => String(course.id))
+        );
+
+        const activeTasks = tasks.filter(task =>
+            task &&
+            activeStudentIds.has(String(task.userId)) &&
+            activeCourseIds.has(String(task.courseId))
+        );
+
+        const activeSessions = studySessions.filter(item =>
+            item &&
+            activeStudentIds.has(String(item.userId)) &&
+            activeCourseIds.has(String(item.courseId))
+        );
+
         setText("admin-total-students", students.length);
-        setText("admin-total-courses", courses.length);
-        setText("admin-total-tasks", tasks.length);
-        setText("admin-total-sessions", studySessions.length);
+        setText("admin-total-courses", activeCourses.length);
+        setText("admin-total-tasks", activeTasks.length);
+        setText("admin-total-sessions", activeSessions.length);
         setText("admin-active-students", activeStudents);
         setText("admin-inactive-students", students.length - activeStudents);
     }
