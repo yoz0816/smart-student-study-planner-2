@@ -45,7 +45,7 @@
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 34px 40px 24px;
+    padding: 34px 40px 92px;
 }
 
 .tasks-page .sidebar {
@@ -447,6 +447,16 @@ html[data-theme="light"] .tasks-page .sf-theme-toggle .theme-icon-light {
 .tasks-page .btn-ghost:hover {
     background: var(--surface-hover);
     color: var(--text-primary);
+}
+
+.tasks-page .btn:disabled,
+.tasks-page .task-field input:disabled,
+.tasks-page .task-field select:disabled,
+.tasks-page .task-field textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .tasks-page button:focus-visible,
@@ -1270,7 +1280,7 @@ body.tasks-page.modal-open {
     }
 
     .tasks-page .dashboard-content {
-        padding: 28px 24px 20px;
+        padding: 28px 24px 86px;
     }
 
     .tasks-page .welcome-section {
@@ -1291,7 +1301,7 @@ body.tasks-page.modal-open {
     }
 
     .tasks-page .dashboard-content {
-        padding: 23px 18px 18px;
+        padding: 23px 18px 86px;
     }
 
     .tasks-page .topbar-right {
@@ -1369,7 +1379,7 @@ body.tasks-page.modal-open {
     }
 
     .tasks-page .dashboard-content {
-        padding: 20px 14px;
+        padding: 20px 14px 86px;
     }
 
     .tasks-page .topbar-date {

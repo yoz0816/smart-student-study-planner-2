@@ -45,7 +45,7 @@
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 34px 40px 24px;
+    padding: 34px 40px 92px;
 }
 
 .schedule-page .sidebar {
@@ -470,7 +470,10 @@ html[data-theme="light"] .schedule-page .sf-theme-toggle .theme-icon-light {
     transform: translateY(-1px);
 }
 
-.schedule-page .btn:disabled {
+.schedule-page .btn:disabled,
+.schedule-page .schedule-field input:disabled,
+.schedule-page .schedule-field select:disabled,
+.schedule-page .schedule-field textarea:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     transform: none;
@@ -813,9 +816,6 @@ body.schedule-page.modal-open {
     height: 16px;
 }
 
-
-/* FORM GRID */
-
 .schedule-page .schedule-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1061,7 +1061,7 @@ body.schedule-page.modal-open {
     margin-bottom: 9px;
 }
 
-.schedule-page .session-card h3 {
+.schedule-page .schedule-session-card h3 {
     margin: 0 0 8px;
     color: var(--text-primary);
     font-size: 15px;
@@ -1069,7 +1069,7 @@ body.schedule-page.modal-open {
     overflow-wrap: anywhere;
 }
 
-.schedule-page .session-card p {
+.schedule-page .schedule-session-card p {
     margin: 0;
     color: var(--text-secondary);
     font-size: 11px;
@@ -1277,7 +1277,7 @@ body.schedule-page.modal-open {
     }
 
     .schedule-page .dashboard-content {
-        padding: 28px 24px 20px;
+        padding: 28px 24px 86px;
     }
 
     .schedule-page .welcome-section {
@@ -1299,7 +1299,7 @@ body.schedule-page.modal-open {
     }
 
     .schedule-page .dashboard-content {
-        padding: 23px 18px 18px;
+        padding: 23px 18px 86px;
     }
 
     .schedule-page .topbar-right {
@@ -1357,7 +1357,7 @@ body.schedule-page.modal-open {
     }
 
     .schedule-page .dashboard-content {
-        padding: 20px 14px;
+        padding: 20px 14px 86px;
     }
 
     .schedule-page .topbar-date {

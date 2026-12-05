@@ -430,6 +430,101 @@ html[data-theme="light"] .theme-icon-light {
             hue-rotate(190deg) brightness(90%);
 }
 
+html[data-theme="dark"] .back-link img,
+html[data-theme="dark"] .nav-icon img,
+html[data-theme="dark"] .menu-toggle img,
+html[data-theme="dark"] .notification-button img,
+html[data-theme="dark"] .logout-button img,
+html[data-theme="dark"] .course-search img,
+html[data-theme="dark"] .task-search img,
+html[data-theme="dark"] .task-modal-close img,
+html[data-theme="dark"] .schedule-page .icon-button img,
+html[data-theme="dark"] .admin-page .admin-panel-icon img,
+html[data-theme="dark"] .admin-page .admin-search-box img,
+html[data-theme="dark"] .admin-page .admin-empty-icon img {
+    filter: brightness(0) invert(0.92);
+}
+
+html[data-theme="dark"] .nav-link.active .nav-icon img,
+html[data-theme="dark"] .help-icon img,
+html[data-theme="dark"] .decoration-star img,
+html[data-theme="dark"] .empty-state-icon img,
+html[data-theme="dark"] .progress-empty-icon img,
+html[data-theme="dark"] .reminder-empty-icon img,
+html[data-theme="dark"] .progress-time-icon img,
+html[data-theme="dark"] .reminder-item-marker img,
+html[data-theme="dark"] .panel-link img,
+html[data-theme="dark"] .quick-arrow img,
+html[data-theme="dark"] .admin-page .admin-date-icon img,
+html[data-theme="dark"] .admin-page .admin-text-link img,
+html[data-theme="dark"] .stat-icon.mint img,
+html[data-theme="dark"] .quick-action-icon.mint img,
+html[data-theme="dark"] .course-stat-icon.mint img,
+html[data-theme="dark"] .task-stat-icon.mint img,
+html[data-theme="dark"] .schedule-stat-icon.mint img,
+html[data-theme="dark"] .progress-summary-icon.mint img,
+html[data-theme="dark"] .reminder-summary-icon.mint img {
+    filter: brightness(0) saturate(100%)
+            invert(84%) sepia(26%) saturate(583%)
+            hue-rotate(101deg) brightness(101%);
+}
+
+html[data-theme="dark"] .stat-icon.purple img,
+html[data-theme="dark"] .quick-action-icon.purple img,
+html[data-theme="dark"] .course-stat-icon.purple img,
+html[data-theme="dark"] .task-stat-icon.purple img,
+html[data-theme="dark"] .schedule-stat-icon.purple img,
+html[data-theme="dark"] .progress-summary-icon.purple img,
+html[data-theme="dark"] .reminder-summary-icon.purple img {
+    filter: brightness(0) saturate(100%)
+            invert(72%) sepia(13%) saturate(1536%)
+            hue-rotate(212deg) brightness(101%);
+}
+
+html[data-theme="dark"] .stat-icon.orange img,
+html[data-theme="dark"] .quick-action-icon.orange img,
+html[data-theme="dark"] .course-stat-icon.orange img,
+html[data-theme="dark"] .task-stat-icon.orange img,
+html[data-theme="dark"] .progress-summary-icon.orange img,
+html[data-theme="dark"] .reminder-summary-icon.orange img {
+    filter: brightness(0) saturate(100%)
+            invert(79%) sepia(37%) saturate(515%)
+            hue-rotate(328deg) brightness(102%);
+}
+
+html[data-theme="dark"] .stat-icon.blue img,
+html[data-theme="dark"] .course-stat-icon.blue img,
+html[data-theme="dark"] .task-stat-icon.blue img,
+html[data-theme="dark"] .schedule-stat-icon.blue img,
+html[data-theme="dark"] .progress-summary-icon.blue img,
+html[data-theme="dark"] .reminder-summary-icon.blue img {
+    filter: brightness(0) saturate(100%)
+            invert(84%) sepia(26%) saturate(1000%)
+            hue-rotate(165deg) brightness(101%);
+}
+
+html[data-theme="light"] .nav-link.active .nav-icon img,
+html[data-theme="light"] .help-icon img,
+html[data-theme="light"] .decoration-star img,
+html[data-theme="light"] .empty-state-icon img,
+html[data-theme="light"] .progress-empty-icon img,
+html[data-theme="light"] .reminder-empty-icon img,
+html[data-theme="light"] .progress-time-icon img,
+html[data-theme="light"] .reminder-item-marker img,
+html[data-theme="light"] .panel-link img,
+html[data-theme="light"] .admin-page .admin-date-icon img,
+html[data-theme="light"] .admin-page .admin-text-link img {
+    filter: brightness(0) saturate(100%)
+            invert(34%) sepia(83%) saturate(750%)
+            hue-rotate(134deg) brightness(88%) contrast(95%);
+}
+
+html[data-theme="dark"] .logout-button:hover img {
+    filter: brightness(0) saturate(100%)
+            invert(75%) sepia(28%) saturate(1050%)
+            hue-rotate(308deg) brightness(102%);
+}
+
 @media (max-width: 540px) {
     .sf-theme-toggle {
         width: 38px;

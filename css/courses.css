@@ -49,7 +49,7 @@
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 34px 42px 28px;
+    padding: 34px 42px 92px;
 }
 
 
@@ -836,6 +836,15 @@
     transform: translateY(-2px);
 }
 
+.courses-page .btn:disabled,
+.courses-page .form-field input:disabled,
+.courses-page .form-field textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .courses-page .btn-primary {
     background: var(--accent);
     color: #071A16;
@@ -1190,7 +1199,7 @@ body.courses-page.modal-open {
 @media (max-width: 650px) {
 
     .courses-page .dashboard-content {
-        padding: 25px 22px;
+        padding: 25px 22px 86px;
     }
 
     .courses-page .dashboard-topbar {
@@ -1267,7 +1276,7 @@ body.courses-page.modal-open {
     }
 
     .courses-page .dashboard-content {
-        padding: 21px 16px;
+        padding: 21px 16px 86px;
     }
 
     .courses-page .welcome-section {

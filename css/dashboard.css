@@ -17,7 +17,7 @@
 .dashboard-content {
     width: 100%;
     max-width: 1600px;
-    padding: 34px 42px 25px;
+    padding: 34px 42px 92px;
     margin: 0 auto;
 }
 
@@ -686,6 +686,10 @@
     cursor: pointer;
 }
 
+.task-check:disabled {
+    cursor: default;
+}
+
 .task-item-info,
 .deadline-item-info {
     min-width: 0;
@@ -958,7 +962,7 @@
     }
 
     .dashboard-content {
-        padding: 22px 15px;
+        padding: 22px 15px 86px;
     }
 
     .welcome-section {

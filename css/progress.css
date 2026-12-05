@@ -44,7 +44,7 @@
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 34px 40px 24px;
+    padding: 34px 40px 92px;
 }
 
 .progress-page .sidebar {
@@ -463,6 +463,12 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     background: var(--accent-hover);
     border-color: var(--accent-hover);
     transform: translateY(-1px);
+}
+
+.progress-page .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .progress-page button:focus-visible,
@@ -1235,7 +1241,7 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     }
 
     .progress-page .dashboard-content {
-        padding: 28px 24px 20px;
+        padding: 28px 24px 86px;
     }
 
     .progress-page .welcome-section {
@@ -1262,7 +1268,7 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     }
 
     .progress-page .dashboard-content {
-        padding: 23px 18px 18px;
+        padding: 23px 18px 86px;
     }
 
     .progress-page .topbar-right {
@@ -1325,7 +1331,7 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     }
 
     .progress-page .dashboard-content {
-        padding: 20px 14px;
+        padding: 20px 14px 86px;
     }
 
     .progress-page .topbar-date {
