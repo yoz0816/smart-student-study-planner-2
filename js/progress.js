@@ -1,44 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const session = StudyFlowStorage.getSession();
 
-    const SESSION_KEY = "studyflow_session";
-    const USERS_KEY = "studyflow_users";
-    const COURSES_KEY = "studyflow_courses";
-    const TASKS_KEY = "studyflow_tasks";
-    const SCHEDULE_KEY = "studyflow_schedule";
-
-
-function readArray(key) {
-        const data = StudyFlowStorage.get(key, []);
-
-        return Array.isArray(data) ? data : [];
-}
-
-function getCurrentSession() {
-        return StudyFlowStorage.getSession();
-}
-
-function getCurrentUser(session) {
-        const users = readArray(USERS_KEY);
-
-        return users.find(
-            user => user && user.id === session.userId
-        ) || null;
-}
-
-
-    const currentSession = getCurrentSession();
-
-    if (
-        !currentSession ||
-        !currentSession.userId ||
-        currentSession.role !== "student"
-    ) {
+    if (!session || !session.userId || session.role !== "student") {
         StudyFlowStorage.clearSession();
         window.location.href = "login.html";
         return;
     }
 
-    const currentUser = getCurrentUser(currentSession);
+    const users = StudyFlowStorage.getUsers();
+
+    const currentUser = Array.isArray(users)
+        ? users.find(user => user && user.id === session.userId)
+        : null;
 
     if (
         !currentUser ||
@@ -50,451 +23,506 @@ function getCurrentUser(session) {
         return;
     }
 
-    const userId = currentSession.userId;
+
+    const elements = {
+        sidebar: document.getElementById("sidebar"),
+        menuToggle: document.getElementById("menu-toggle"),
+        sidebarOverlay: document.getElementById("sidebar-overlay"),
+
+        currentDate: document.getElementById("current-date"),
+        profileName: document.getElementById("profile-name"),
+        profileAvatar: document.getElementById("profile-avatar"),
+
+        logoutButton: document.getElementById("logout-button"),
+
+        totalCourses: document.getElementById("progress-total-courses"),
+        totalTasks: document.getElementById("progress-total-tasks"),
+        completedTasks: document.getElementById("progress-completed-tasks"),
+        completionRate: document.getElementById("progress-completion-rate"),
+
+        progressRing: document.getElementById("overall-progress-ring"),
+        progressPercent: document.getElementById("overall-progress-percent"),
+
+        breakdownCompleted: document.getElementById("breakdown-completed"),
+        breakdownInProgress: document.getElementById("breakdown-in-progress"),
+        breakdownPending: document.getElementById("breakdown-pending"),
+
+        studyHours: document.getElementById("progress-study-hours"),
+        studyMinutes: document.getElementById("progress-study-minutes"),
+        completedSessions: document.getElementById("progress-completed-sessions"),
+
+        courseProgressCount: document.getElementById("course-progress-count"),
+        courseProgressList: document.getElementById("course-progress-list"),
+        courseProgressEmpty: document.getElementById("course-progress-empty"),
+
+        weeklyChart: document.getElementById("weekly-activity-chart"),
+        weeklyStudyTotal: document.getElementById("weekly-study-total")
+    };
 
 
-    const courses = readArray(COURSES_KEY).filter(
-        course => course && course.userId === userId
-    );
-
-    const tasks = readArray(TASKS_KEY).filter(
-        task => task && task.userId === userId
-    );
-
-    const sessions = readArray(SCHEDULE_KEY).filter(
-        session => session && session.userId === userId
-    );
+    const userName = currentUser.fullName || "Student";
+    elements.profileName.textContent = userName;
+    elements.profileAvatar.textContent =
+        userName.charAt(0).toUpperCase();
 
 
-function getElement(id) {
-        return document.getElementById(id);
-}
+function updateCurrentDate() {
+        const today = new Date();
 
-function setText(id, value) {
-        const element = getElement(id);
+        elements.currentDate.textContent =
+            today.toLocaleDateString(undefined, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+    }
 
-        if (element) {
-            element.textContent = value;
-        }
-}
-
-function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-}
-
-function getFirstName(name) {
-        return String(name || "Student")
-            .trim()
-            .split(/\s+/)[0] || "Student";
-}
+    updateCurrentDate();
 
 
-function renderUserInformation() {
-        const name = currentUser.fullName || "Student";
-        const firstName = getFirstName(name);
+    const COURSES_KEY = "studyflow_courses";
+    const TASKS_KEY = "studyflow_tasks";
+    const SESSIONS_KEY = "studyflow_schedule";
 
-        setText("sidebar-user-name", firstName);
+    const coursesData = StudyFlowStorage.get(COURSES_KEY, []);
+    const tasksData = StudyFlowStorage.get(TASKS_KEY, []);
+    const sessionsData = StudyFlowStorage.get(SESSIONS_KEY, []);
 
-        const avatar = getElement("user-avatar");
-
-        if (avatar) {
-            avatar.textContent = firstName.charAt(0).toUpperCase();
-        }
-}
+    let courses = Array.isArray(coursesData) ? coursesData : [];
+    let tasks = Array.isArray(tasksData) ? tasksData : [];
+    let sessions = Array.isArray(sessionsData) ? sessionsData : [];
 
 
-function getLocalDateString(date) {
+function getMyCourses() {
+        return courses.filter(course =>
+            course &&
+            course.userId === session.userId &&
+            course.isArchived !== true
+        );
+    }
+
+
+function getMyTasks() {
+        return tasks.filter(task =>
+            task &&
+            task.userId === session.userId
+        );
+    }
+
+
+function getMySessions() {
+        return sessions.filter(item =>
+            item &&
+            item.userId === session.userId
+        );
+    }
+
+
+function getLocalDateString(date = new Date()) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
 
         return `${year}-${month}-${day}`;
-}
+    }
 
-function isValidDateString(dateString) {
-        if (typeof dateString !== "string") {
-            return false;
-        }
 
-        const parts = dateString.split("-");
-
-        if (parts.length !== 3) {
-            return false;
-        }
-
-        const [year, month, day] = parts.map(Number);
-
-        if (
-            !Number.isInteger(year) ||
-            !Number.isInteger(month) ||
-            !Number.isInteger(day)
-        ) {
-            return false;
-        }
-
-        const date = new Date(year, month - 1, day);
-
-        return (
-            date.getFullYear() === year &&
-            date.getMonth() === month - 1 &&
-            date.getDate() === day
-        );
-}
-
-function parseTimeToMinutes(time) {
-        if (typeof time !== "string") {
-            return null;
-        }
-
-        const parts = time.split(":");
-
-        if (parts.length !== 2) {
-            return null;
-        }
-
-        const [hours, minutes] = parts.map(Number);
-
-        if (
-            !Number.isInteger(hours) ||
-            !Number.isInteger(minutes) ||
-            hours < 0 ||
-            hours > 23 ||
-            minutes < 0 ||
-            minutes > 59 ||
-            parts[0].length !== 2 ||
-            parts[1].length !== 2
-        ) {
-            return null;
-        }
-
-        return hours * 60 + minutes;
-}
-
-function getSessionDuration(session) {
-        const start = parseTimeToMinutes(session.startTime);
-        const end = parseTimeToMinutes(session.endTime);
-
-        if (start === null || end === null || end <= start) {
+function getDuration(startTime, endTime) {
+        if (!startTime || !endTime) {
             return 0;
         }
 
-        return end - start;
-}
+        const startParts = startTime.split(":").map(Number);
+        const endParts = endTime.split(":").map(Number);
 
-function formatStudyTime(minutes) {
-        const safeMinutes = Math.max(0, Number(minutes) || 0);
-
-        const hours = Math.floor(safeMinutes / 60);
-        const remainingMinutes = safeMinutes % 60;
-
-        if (hours === 0) {
-            return `${remainingMinutes} minutes`;
+        if (
+            startParts.length !== 2 ||
+            endParts.length !== 2 ||
+            startParts.some(value => Number.isNaN(value)) ||
+            endParts.some(value => Number.isNaN(value))
+        ) {
+            return 0;
         }
 
-        if (remainingMinutes === 0) {
-            return `${hours}h`;
-        }
+        const startMinutes =
+            startParts[0] * 60 + startParts[1];
+
+        const endMinutes =
+            endParts[0] * 60 + endParts[1];
+
+        const duration = endMinutes - startMinutes;
+
+        return duration > 0 ? duration : 0;
+    }
+
+
+function formatDuration(minutes) {
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
 
         return `${hours}h ${remainingMinutes}m`;
     }
 
 
+function formatShortDuration(minutes) {
+        if (minutes === 0) {
+            return "0m";
+        }
+
+        if (minutes < 60) {
+            return `${minutes}m`;
+        }
+
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+
+        return remainingMinutes
+            ? `${hours}h ${remainingMinutes}m`
+            : `${hours}h`;
+    }
+
+
+function getStartOfWeek(date = new Date()) {
+        const start = new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate()
+        );
+
+        const day = start.getDay();
+        const difference = day === 0 ? -6 : 1 - day;
+        start.setDate(start.getDate() + difference);
+        return start;
+    }
+
+
+function getDateFromOffset(startDate, offset) {
+        const date = new Date(startDate);
+        date.setDate(date.getDate() + offset);
+        return date;
+    }
+
+
 function getTaskStatus(task) {
-        const status = String(
-            task.status || "Pending"
-        ).toLowerCase().trim();
+        const status = String(task.status || "Pending")
+            .trim()
+            .toLowerCase();
 
         if (status === "completed") {
-            return "completed";
+            return "Completed";
         }
 
-        if (status === "in progress") {
-            return "in-progress";
+        if (
+            status === "in progress" ||
+            status === "in-progress" ||
+            status === "in_progress"
+        ) {
+            return "In Progress";
         }
 
-        return "pending";
-}
-
-function getTaskCounts(taskList) {
-        const counts = {
-            completed: 0,
-            inProgress: 0,
-            pending: 0
-        };
-
-        taskList.forEach(task => {
-            const status = getTaskStatus(task);
-
-            if (status === "completed") {
-                counts.completed++;
-            } else if (status === "in-progress") {
-                counts.inProgress++;
-            } else {
-                counts.pending++;
-            }
-        });
-
-        return counts;
-}
+        return "Pending";
+    }
 
 
+function renderSummary(myCourses, myTasks) {
+        const totalTasks = myTasks.length;
 
-function renderOverview() {
-        const totalCourses = courses.length;
-        const totalTasks = tasks.length;
+        const completed = myTasks.filter(task =>
+            getTaskStatus(task) === "Completed"
+        ).length;
 
-        const counts = getTaskCounts(tasks);
+        const inProgress = myTasks.filter(task =>
+            getTaskStatus(task) === "In Progress"
+        ).length;
+
+        const pending = myTasks.filter(task =>
+            getTaskStatus(task) === "Pending"
+        ).length;
 
         const completionRate = totalTasks > 0
-            ? Math.round(
-                (counts.completed / totalTasks) * 100
-            )
+            ? Math.round((completed / totalTasks) * 100)
             : 0;
 
-        setText("progress-total-courses", totalCourses);
-        setText("progress-total-tasks", totalTasks);
-        setText("progress-completed-tasks", counts.completed);
-        setText("progress-completion-rate", `${completionRate}%`);
 
-        setText("overall-progress-percent", `${completionRate}%`);
+        elements.totalCourses.textContent = myCourses.length;
+        elements.totalTasks.textContent = totalTasks;
+        elements.completedTasks.textContent = completed;
 
-        setText("breakdown-completed", counts.completed);
-        setText("breakdown-in-progress", counts.inProgress);
-        setText("breakdown-pending", counts.pending);
+        elements.completionRate.textContent =
+            `${completionRate}%`;
 
-        const ring = getElement("overall-progress-ring");
+        elements.progressPercent.textContent =
+            `${completionRate}%`;
 
-        if (ring) {
-            ring.style.setProperty(
-                "--progress-value",
-                `${completionRate}%`
-            );
+        elements.progressRing.style.background = `
+            conic-gradient(
+                var(--accent) 0deg ${completionRate * 3.6}deg,
+                var(--bg-elevated) ${completionRate * 3.6}deg 360deg
+            )
+        `;
 
-            ring.setAttribute(
-                "aria-label",
-                `Overall task completion: ${completionRate} percent`
-            );
-        }
-}
+        elements.progressRing.setAttribute(
+            "aria-label",
+            `Overall task completion: ${completionRate} percent`
+        );
+
+        elements.breakdownCompleted.textContent = completed;
+        elements.breakdownInProgress.textContent = inProgress;
+        elements.breakdownPending.textContent = pending;
+    }
 
 
-function renderStudyTime() {
-        const completedSessions = sessions.filter(
-            session =>
-                String(session.status || "").toLowerCase() === "completed"
+function renderStudyTime(mySessions) {
+        const completedSessions = mySessions.filter(item =>
+            String(item.status || "").toLowerCase() === "completed"
         );
 
         const totalMinutes = completedSessions.reduce(
-            (total, session) => {
-                return total + getSessionDuration(session);
+            (total, item) => {
+                return total + getDuration(
+                    item.startTime,
+                    item.endTime
+                );
             },
             0
         );
 
-        setText(
-            "progress-study-hours",
-            formatStudyTime(totalMinutes)
+        elements.studyHours.textContent =
+            formatDuration(totalMinutes);
+
+        elements.studyMinutes.textContent =
+            `${totalMinutes} minutes recorded`;
+
+        elements.completedSessions.textContent =
+            completedSessions.length;
+    }
+
+
+function createCourseProgressItem(course, courseTasks) {
+        const completedTasks = courseTasks.filter(task =>
+            getTaskStatus(task) === "Completed"
+        ).length;
+
+        const totalTasks = courseTasks.length;
+
+        const percentage = totalTasks > 0
+            ? Math.round((completedTasks / totalTasks) * 100)
+            : 0;
+
+
+        const item = document.createElement("article");
+
+        item.className = "course-progress-item";
+        const top = document.createElement("div");
+        top.className = "course-progress-top";
+        const info = document.createElement("div");
+        info.className = "course-progress-info";
+        const code = document.createElement("span");
+        code.className = "course-progress-code";
+        code.textContent = course.code || "COURSE";
+        const title = document.createElement("h3");
+        title.textContent = course.name || "Untitled course";
+        info.append(code, title);
+        const percentageLabel = document.createElement("strong");
+        percentageLabel.className = "course-progress-percentage";
+        percentageLabel.textContent = `${percentage}%`;
+        top.append(info, percentageLabel);
+
+        const track = document.createElement("div");
+        track.className = "course-progress-track";
+        track.setAttribute("role", "progressbar");
+        track.setAttribute("aria-valuemin", "0");
+        track.setAttribute("aria-valuemax", "100");
+        track.setAttribute("aria-valuenow", percentage);
+        track.setAttribute(
+            "aria-label",
+            `${course.name || "Course"} task completion`
         );
 
-        setText(
-            "progress-study-minutes",
-            `${totalMinutes} minutes recorded`
-        );
+        const fill = document.createElement("div");
+        fill.className = "course-progress-fill";
+        fill.style.width = `${percentage}%`;
+        track.appendChild(fill);
+        const bottom = document.createElement("div");
+        bottom.className = "course-progress-bottom";
+        const completedLabel = document.createElement("span");
+        completedLabel.textContent =
+            `${completedTasks} of ${totalTasks} tasks completed`;
+        const remainingLabel = document.createElement("span");
+        remainingLabel.textContent =
+            `${totalTasks - completedTasks} remaining`;
+        bottom.append(completedLabel, remainingLabel);
+        item.append(top, track, bottom);
+        return item;
+    }
 
-        setText(
-            "progress-completed-sessions",
-            completedSessions.length
-        );
-}
 
+function renderCourseProgress(myCourses, myTasks) {
+        elements.courseProgressList.replaceChildren();
 
-function renderCourseProgress() {
-        const container = getElement("course-progress-list");
-        const emptyState = getElement("course-progress-empty");
+        elements.courseProgressCount.textContent =
+            `${myCourses.length} ${myCourses.length === 1 ? "course" : "courses"}`;
 
-        if (!container || !emptyState) {
+        elements.courseProgressEmpty.hidden =
+            myCourses.length > 0;
+
+        if (myCourses.length === 0) {
             return;
         }
 
-        setText(
-            "course-progress-count",
-            `${courses.length} ${courses.length === 1 ? "course" : "courses"}`
-        );
-
-        if (courses.length === 0) {
-            container.replaceChildren();
-            emptyState.hidden = false;
-            return;
-        }
-
-        emptyState.hidden = true;
-
-        container.innerHTML = courses.map(course => {
-            const courseTasks = tasks.filter(
-                task => task.courseId === course.id
+        myCourses.forEach(course => {
+            const courseTasks = myTasks.filter(task =>
+                task.courseId === course.id
             );
 
-            const completedCount = courseTasks.filter(
-                task => getTaskStatus(task) === "completed"
-            ).length;
-
-            const totalCount = courseTasks.length;
-
-            const percentage = totalCount > 0
-                ? Math.round(
-                    (completedCount / totalCount) * 100
-                )
-                : 0;
-
-            const courseName = escapeHTML(
-                course.name || "Untitled Course"
-            );
-
-            const courseCode = escapeHTML(
-                course.code || "Course"
-            );
-
-            return `
-                <div class="progress-course-item">
-                    <div class="progress-course-info">
-                        <div class="progress-course-name">
-                            <strong>${courseName}</strong>
-                            <span>${courseCode} · ${completedCount} of ${totalCount} tasks completed</span>
-                        </div>
-
-                        <span class="progress-course-percentage">
-                            ${percentage}%
-                        </span>
-                    </div>
-
-                    <div
-                        class="progress-course-track"
-                        role="progressbar"
-                        aria-valuenow="${percentage}"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        aria-label="${courseName} task completion"
-                    >
-                        <div
-                            class="progress-course-fill"
-                            style="width: ${percentage}%"
-                        ></div>
-                    </div>
-                </div>
-            `;
-        }).join("");
-}
-
-
-function renderWeeklyActivity() {
-        const container = getElement("weekly-activity-chart");
-
-        if (!container) {
-            return;
-        }
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const todayString = getLocalDateString(today);
-        const monday = new Date(today);
-        const daysSinceMonday = (today.getDay() + 6) % 7;
-        monday.setDate(today.getDate() - daysSinceMonday);
-
-        const completedSessions = sessions.filter(session => {
-            return (
-                String(session.status || "").toLowerCase() === "completed" &&
-                isValidDateString(session.date)
+            elements.courseProgressList.appendChild(
+                createCourseProgressItem(course, courseTasks)
             );
         });
+    }
+
+function getWeeklyActivity(mySessions) {
+        const weekStart = getStartOfWeek();
 
         const days = [];
 
-        for (let offset = 0; offset < 7; offset++) {
-            const date = new Date(monday);
-
-            date.setDate(monday.getDate() + offset);
+        for (let index = 0; index < 7; index++) {
+            const date = getDateFromOffset(weekStart, index);
 
             const dateString = getLocalDateString(date);
 
-            const minutes = completedSessions
-                .filter(session => session.date === dateString)
-                .reduce(
-                    (total, session) => {
-                        return total + getSessionDuration(session);
-                    },
-                    0
-                );
+            const daySessions = mySessions.filter(item =>
+                item.date === dateString &&
+                String(item.status || "").toLowerCase() === "completed"
+            );
+
+            const totalMinutes = daySessions.reduce(
+                (total, item) => {
+                    return total + getDuration(
+                        item.startTime,
+                        item.endTime
+                    );
+                },
+                0
+            );
 
             days.push({
-                dateString,
-                label: date.toLocaleDateString("en-US", {
+                date: dateString,
+                label: date.toLocaleDateString(undefined, {
                     weekday: "short"
                 }),
-                minutes,
-                isToday: dateString === todayString
+                minutes: totalMinutes
             });
         }
 
+        return days;
+    }
+
+function createWeeklyDay(day, maxMinutes, today) {
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "weekly-chart-day";
+
+        if (day.date === today) {
+            wrapper.classList.add("today");
+        }
+
+        const value = document.createElement("span");
+        value.className = "weekly-chart-value";
+        value.textContent = formatShortDuration(day.minutes);
+        const track = document.createElement("div");
+        track.className = "weekly-chart-track";
+        const bar = document.createElement("div");
+        bar.className = "weekly-chart-bar";
+        const height = maxMinutes > 0
+            ? (day.minutes / maxMinutes) * 100
+            : 0;
+        bar.style.height = `${height}%`;
+        track.appendChild(bar);
+        const label = document.createElement("span");
+        label.className = "weekly-chart-label";
+        label.textContent = day.label;
+        wrapper.append(value, track, label);
+        return wrapper;
+    }
+
+
+function renderWeeklyActivity(mySessions) {
+        const days = getWeeklyActivity(mySessions);
+
+        const today = getLocalDateString();
+
         const maxMinutes = Math.max(
             ...days.map(day => day.minutes),
-            60
+            0
         );
 
-        const weeklyTotal = days.reduce(
+        const totalMinutes = days.reduce(
             (total, day) => total + day.minutes,
             0
         );
 
-        container.innerHTML = days.map(day => {
-            const height = day.minutes > 0
-                ? Math.max(
-                    (day.minutes / maxMinutes) * 100,
-                    5
-                )
-                : 3;
+        elements.weeklyChart.replaceChildren();
 
-            const barClass = day.isToday
-                ? "weekly-day-bar today"
-                : "weekly-day-bar";
+        days.forEach(day => {
+            elements.weeklyChart.appendChild(
+                createWeeklyDay(day, maxMinutes, today)
+            );
+        });
 
-            return `
-                <div class="weekly-day-column">
-                    <span class="weekly-day-value">
-                        ${day.minutes > 0
-                            ? escapeHTML(formatStudyTime(day.minutes))
-                            : "—"}
-                    </span>
+        elements.weeklyStudyTotal.textContent =
+            `${totalMinutes} minutes`;
+    }
 
-                    <div class="weekly-day-bar-area">
-                        <div
-                            class="${barClass}"
-                            style="height: ${height}%"
-                            role="img"
-                            aria-label="${day.label}: ${day.minutes} minutes"
-                            title="${day.minutes} minutes"
-                        ></div>
-                    </div>
+function openSidebar() {
+        elements.sidebar.classList.add("open");
+        elements.sidebarOverlay.classList.add("active");
 
-                    <span class="weekly-day-label">
-                        ${day.label}
-                    </span>
-                </div>
-            `;
-        }).join("");
-
-        setText(
-            "weekly-study-total",
-            formatStudyTime(weeklyTotal)
+        elements.menuToggle.setAttribute(
+            "aria-expanded",
+            "true"
         );
-}
 
+        elements.sidebarOverlay.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+    }
+
+
+function closeSidebar() {
+        elements.sidebar.classList.remove("open");
+        elements.sidebarOverlay.classList.remove("active");
+
+        elements.menuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        elements.sidebarOverlay.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+    }
+
+
+    elements.menuToggle.addEventListener("click", () => {
+        if (elements.sidebar.classList.contains("open")) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    elements.sidebarOverlay.addEventListener(
+        "click",
+        closeSidebar
+    );
+
+    elements.sidebar.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
 
 function handleLogout() {
         const confirmed = window.confirm(
@@ -508,25 +536,71 @@ function handleLogout() {
         StudyFlowStorage.clearSession();
 
         window.location.href = "login.html";
-}
+    }
 
+    elements.logoutButton.addEventListener(
+        "click",
+        handleLogout
+    );
 
-function initializeProgressPage() {
-        renderUserInformation();
-        renderOverview();
-        renderStudyTime();
-        renderCourseProgress();
-        renderWeeklyActivity();
-
-        const logoutButton = getElement("logout-button");
-
-        if (logoutButton) {
-            logoutButton.addEventListener(
-                "click",
-                handleLogout
-            );
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeSidebar();
         }
-}
+    });
 
-    initializeProgressPage();
+function initializeProgress() {
+        const myCourses = getMyCourses();
+        const myTasks = getMyTasks();
+        const mySessions = getMySessions();
+
+        renderSummary(myCourses, myTasks);
+        renderStudyTime(mySessions);
+        renderCourseProgress(myCourses, myTasks);
+        renderWeeklyActivity(mySessions);
+    }
+
+    window.addEventListener("storage", event => {
+        const keys = [
+            COURSES_KEY,
+            TASKS_KEY,
+            SESSIONS_KEY
+        ];
+
+        if (!keys.includes(event.key)) return;
+
+        try {
+            if (event.key === COURSES_KEY) {
+                const updated = event.newValue
+                    ? JSON.parse(event.newValue)
+                    : [];
+
+                courses = Array.isArray(updated) ? updated : [];
+            }
+
+            if (event.key === TASKS_KEY) {
+                const updated = event.newValue
+                    ? JSON.parse(event.newValue)
+                    : [];
+
+                tasks = Array.isArray(updated) ? updated : [];
+            }
+
+            if (event.key === SESSIONS_KEY) {
+                const updated = event.newValue
+                    ? JSON.parse(event.newValue)
+                    : [];
+
+                sessions = Array.isArray(updated) ? updated : [];
+            }
+
+            initializeProgress();
+
+        } catch (error) {
+            console.error("Could not synchronize progress:", error);
+        }
+    });
+
+    initializeProgress();
+
 });
