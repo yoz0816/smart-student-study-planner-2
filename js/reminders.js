@@ -37,8 +37,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-
-
     const getElement = id => document.getElementById(id);
 
     const elements = {
@@ -55,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
         emptyState: getElement("reminder-empty-state"),
 
         addButton: getElement("add-reminder-button"),
+        headingAddButton: getElement("heading-add-reminder-button"),
         emptyAddButton: getElement("empty-add-reminder-button"),
 
         modal: getElement("reminder-modal"),
@@ -82,17 +81,22 @@ document.addEventListener("DOMContentLoaded", () => {
         notificationButton: getElement(
             "notification-permission-button"
         ),
+
         notificationLabel: getElement(
             "notification-button-label"
-        )
-    };
+        ),
 
+        menuToggle: getElement("menu-toggle"),
+        sidebar: getElement("sidebar"),
+        sidebarOverlay: getElement("sidebar-overlay")
+    };
 
     const requiredElements = [
         elements.list,
         elements.emptyState,
-        elements.form,
         elements.modal,
+        elements.modalTitle,
+        elements.form,
         elements.title,
         elements.type,
         elements.date,
@@ -104,13 +108,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (requiredElements.some(element => !element)) {
         console.error(
-            "StudyFlow Reminders: One or more required HTML elements are missing."
+            "StudyFlow Reminders: Required HTML elements are missing."
         );
         return;
     }
 
-
     const fullName = currentUser.fullName || "Student";
+
     if (elements.userName) {
         elements.userName.textContent = fullName;
     }
@@ -119,7 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.userAvatar.textContent =
             fullName.charAt(0).toUpperCase();
     }
-
 
     const STORAGE_KEY = "studyflow_reminders";
 
@@ -132,40 +135,122 @@ document.addEventListener("DOMContentLoaded", () => {
         allReminders = [];
     }
 
-    let reminders = allReminders.filter(
-        reminder =>
-            reminder &&
-            reminder.userId === currentUser.id
+function normalizeReminder(reminder) {
+        let categoryValue = String(
+            reminder.category || reminder.type || "other"
+        ).toLowerCase();
+
+        if (categoryValue === "deadline") {
+            categoryValue = "other";
+        }
+
+        const priorityValue = String(
+            reminder.priority || "medium"
+        ).toLowerCase();
+
+        return {
+            ...reminder,
+            category: categoryValue,
+            priority: priorityValue === "normal"
+                ? "medium"
+                : priorityValue
+        };
+    }
+
+    let reminders = allReminders
+        .filter(
+            reminder =>
+                reminder &&
+                typeof reminder === "object" &&
+                reminder.userId === currentUser.id
+        )
+        .map(normalizeReminder);
+    let baselineReminders = reminders.map(
+        reminder => ({ ...reminder })
     );
 
     let editingReminderId = null;
     let activeFilter = "all";
+    let lastFocusedElement = null;
 
 
-function showError(message) {
-        if (!elements.error) return;
+function remindersEqual(first, second) {
+        if (first === undefined || second === undefined) {
+            return first === second;
+        }
 
-        elements.error.textContent = message;
-        elements.error.hidden = false;
-}
-
-function clearError() {
-        if (!elements.error) return;
-
-        elements.error.textContent = "";
-        elements.error.hidden = true;
-}
+        return JSON.stringify(first) === JSON.stringify(second);
+    }
 
 function saveReminders() {
-        const otherUsersReminders = allReminders.filter(
+        const latestData = StudyFlowStorage.get(
+            STORAGE_KEY,
+            []
+        );
+
+        const latestReminders = Array.isArray(latestData)
+            ? latestData
+            : [];
+
+        const otherUsersReminders = latestReminders.filter(
             reminder =>
-                reminder &&
+                !reminder ||
                 reminder.userId !== currentUser.id
+        );
+
+        const latestUserReminders = latestReminders
+            .filter(
+                reminder =>
+                    reminder &&
+                    typeof reminder === "object" &&
+                    reminder.userId === currentUser.id
+            )
+            .map(normalizeReminder);
+
+        const baselineById = new Map(
+            baselineReminders.map(
+                reminder => [String(reminder.id), reminder]
+            )
+        );
+
+        const localById = new Map(
+            reminders.map(
+                reminder => [String(reminder.id), reminder]
+            )
+        );
+
+        const latestById = new Map(
+            latestUserReminders.map(
+                reminder => [String(reminder.id), reminder]
+            )
+        );
+
+        const mergedById = new Map(latestById);
+        baselineById.forEach((baselineReminder, id) => {
+            const localReminder = localById.get(id);
+
+            if (!remindersEqual(localReminder, baselineReminder)) {
+                if (localReminder) {
+                    mergedById.set(id, localReminder);
+                } else {
+                    mergedById.delete(id);
+                }
+            }
+        });
+
+        localById.forEach((localReminder, id) => {
+            if (!baselineById.has(id)) {
+                mergedById.set(id, localReminder);
+            }
+        });
+
+        const mergedUserReminders = Array.from(
+            mergedById.values()
         );
 
         const updatedReminders = [
             ...otherUsersReminders,
-            ...reminders
+            ...mergedUserReminders
         ];
 
         const saved = StudyFlowStorage.set(
@@ -181,10 +266,52 @@ function saveReminders() {
             return false;
         }
 
+        reminders = mergedUserReminders;
+        baselineReminders = reminders.map(
+            reminder => ({ ...reminder })
+        );
         allReminders = updatedReminders;
 
         return true;
-}
+    }
+
+
+    window.addEventListener("storage", event => {
+        if (event.key !== STORAGE_KEY && event.key !== null) {
+            return;
+        }
+
+        try {
+            const updatedData = event.newValue
+                ? JSON.parse(event.newValue)
+                : [];
+
+            allReminders = Array.isArray(updatedData)
+                ? updatedData
+                : [];
+
+            reminders = allReminders
+                .filter(
+                    reminder =>
+                        reminder &&
+                        typeof reminder === "object" &&
+                        String(reminder.userId) === String(currentUser.id)
+                )
+                .map(normalizeReminder);
+
+            baselineReminders = reminders.map(
+                reminder => ({ ...reminder })
+            );
+
+            renderReminders();
+        } catch (error) {
+            console.error(
+                "Could not synchronize reminders:",
+                error
+            );
+        }
+    });
+
 
 function createReminderId() {
         if (
@@ -197,8 +324,7 @@ function createReminderId() {
         return `reminder-${Date.now()}-${Math.random()
             .toString(36)
             .slice(2, 9)}`;
-}
-
+    }
 
 function isValidDate(dateString) {
         if (typeof dateString !== "string") {
@@ -228,7 +354,8 @@ function isValidDate(dateString) {
             date.getMonth() === month - 1 &&
             date.getDate() === day
         );
-}
+    }
+
 
 function isValidTime(timeString) {
         if (typeof timeString !== "string") {
@@ -251,7 +378,8 @@ function isValidTime(timeString) {
             minutes >= 0 &&
             minutes <= 59
         );
-}
+    }
+
 
 function getReminderDateTime(reminder) {
         if (
@@ -277,22 +405,8 @@ function getReminderDateTime(reminder) {
             0,
             0
         );
-}
+    }
 
-function getLocalDateString() {
-        const now = new Date();
-
-        const year = now.getFullYear();
-        const month = String(
-            now.getMonth() + 1
-        ).padStart(2, "0");
-
-        const day = String(
-            now.getDate()
-        ).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-}
 
 function formatDate(dateString) {
         if (!isValidDate(dateString)) {
@@ -309,7 +423,8 @@ function formatDate(dateString) {
             day: "numeric",
             year: "numeric"
         });
-}
+    }
+
 
 function formatTime(timeString) {
         if (!isValidTime(timeString)) {
@@ -327,7 +442,7 @@ function formatTime(timeString) {
             hour: "numeric",
             minute: "2-digit"
         });
-}
+    }
 
 function getReminderStatus(reminder) {
         if (
@@ -346,8 +461,7 @@ function getReminderStatus(reminder) {
         return reminderDate < new Date()
             ? "overdue"
             : "upcoming";
-}
-
+    }
 
 function updateStatistics() {
         const upcoming = reminders.filter(
@@ -382,8 +496,6 @@ function updateStatistics() {
         }
     }
 
-
-
 function getFilteredReminders() {
         return reminders
             .filter(reminder => {
@@ -404,7 +516,8 @@ function getFilteredReminders() {
                     (dateB?.getTime() ?? Infinity)
                 );
             });
-}
+    }
+
 
 function updateFilterButtons() {
         elements.filterButtons.forEach(button => {
@@ -418,8 +531,7 @@ function updateFilterButtons() {
                 String(isActive)
             );
         });
-}
-
+    }
 
 function createReminderCard(reminder) {
         const status = getReminderStatus(reminder);
@@ -434,11 +546,6 @@ function createReminderCard(reminder) {
         const marker = document.createElement("div");
         marker.className = "reminder-item-marker";
         marker.setAttribute("aria-hidden", "true");
-
-        const markerIcon = document.createElement("i");
-        markerIcon.className = "icon i-bell";
-        markerIcon.setAttribute("aria-hidden", "true");
-        marker.appendChild(markerIcon);
 
         const content = document.createElement("div");
         content.className = "reminder-item-content";
@@ -470,10 +577,21 @@ function createReminderCard(reminder) {
 
         const typeTag = document.createElement("span");
         typeTag.className = "reminder-tag";
-        typeTag.textContent = reminder.category || "Other";
+        const categoryLabels = {
+            study: "Study session",
+            assignment: "Assignment",
+            exam: "Exam",
+            class: "Class",
+            personal: "Personal",
+            other: "Other"
+        };
+
+        typeTag.textContent =
+            categoryLabels[String(reminder.category || "other").toLowerCase()] ||
+            "Other";
 
         const priority = String(
-            reminder.priority || "Normal"
+            reminder.priority || "medium"
         ).toLowerCase();
 
         const priorityTag = document.createElement("span");
@@ -481,7 +599,7 @@ function createReminderCard(reminder) {
             `reminder-tag reminder-priority-${priority}`;
 
         priorityTag.textContent =
-            `${reminder.priority || "Normal"} priority`;
+            `${priority.charAt(0).toUpperCase() + priority.slice(1)} priority`;
 
         const dateLabel = document.createElement("span");
         dateLabel.textContent = formatDate(reminder.date);
@@ -560,9 +678,6 @@ function createReminderCard(reminder) {
 
         return card;
     }
-
-
-
 function renderReminders() {
         const filteredReminders = getFilteredReminders();
 
@@ -610,16 +725,39 @@ function renderReminders() {
     }
 
 
+function showError(message) {
+        if (!elements.error) return;
+
+        elements.error.textContent = message;
+        elements.error.hidden = false;
+    }
+
+
+function clearError() {
+        if (!elements.error) return;
+
+        elements.error.textContent = "";
+        elements.error.hidden = true;
+    }
+
+
 function openModal() {
+        lastFocusedElement = document.activeElement;
+
         elements.modal.hidden = false;
+        elements.modal.classList.add("open");
+        elements.modal.setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-open");
 
         clearError();
 
-        elements.title.focus();
-}
+        window.requestAnimationFrame(() => elements.title.focus());
+    }
+
 
 function closeModal() {
+        elements.modal.classList.remove("open");
+        elements.modal.setAttribute("aria-hidden", "true");
         elements.modal.hidden = true;
         document.body.classList.remove("modal-open");
 
@@ -635,7 +773,17 @@ function closeModal() {
         elements.saveButton.textContent = "Save Reminder";
 
         clearError();
-}
+
+        if (
+            lastFocusedElement &&
+            typeof lastFocusedElement.focus === "function"
+        ) {
+            lastFocusedElement.focus();
+        }
+
+        lastFocusedElement = null;
+    }
+
 
 function resetCreateForm() {
         editingReminderId = null;
@@ -652,7 +800,8 @@ function resetCreateForm() {
         clearError();
 
         openModal();
-}
+    }
+
 
 function getFormData() {
         const title = elements.title.value.trim();
@@ -670,6 +819,20 @@ function getFormData() {
             return null;
         }
 
+        if (title.length > 100) {
+            showError(
+                "Reminder title cannot exceed 100 characters."
+            );
+            return null;
+        }
+
+        if (description.length > 500) {
+            showError(
+                "Description cannot exceed 500 characters."
+            );
+            return null;
+        }
+
         if (!isValidDate(date)) {
             showError("Please select a valid date.");
             return null;
@@ -681,18 +844,18 @@ function getFormData() {
         }
 
         const validCategories = [
-            "Study",
-            "Assignment",
-            "Exam",
-            "Deadline",
-            "Personal",
-            "Other"
+            "study",
+            "assignment",
+            "exam",
+            "class",
+            "personal",
+            "other"
         ];
 
         const validPriorities = [
-            "Normal",
-            "High",
-            "Low"
+            "low",
+            "medium",
+            "high"
         ];
 
         if (!validCategories.includes(category)) {
@@ -713,8 +876,7 @@ function getFormData() {
             time,
             priority
         };
-}
-
+    }
 
 function handleFormSubmit(event) {
         event.preventDefault();
@@ -784,7 +946,7 @@ function handleFormSubmit(event) {
 
         closeModal();
         renderReminders();
-}
+    }
 
 
 function editReminder(id) {
@@ -800,10 +962,17 @@ function editReminder(id) {
 
         elements.reminderId.value = reminder.id;
         elements.title.value = reminder.title || "";
-        elements.type.value = reminder.category || "Other";
+        elements.type.value = String(
+            reminder.category || "other"
+        ).toLowerCase();
         elements.date.value = reminder.date || "";
         elements.time.value = reminder.time || "";
-        elements.priority.value = reminder.priority || "Normal";
+        const savedPriority = String(
+            reminder.priority || "medium"
+        ).toLowerCase();
+
+        elements.priority.value =
+            savedPriority === "normal" ? "medium" : savedPriority;
         elements.description.value =
             reminder.description || "";
 
@@ -813,7 +982,7 @@ function editReminder(id) {
         clearError();
 
         openModal();
-}
+    }
 
 
 function completeReminder(id) {
@@ -843,7 +1012,8 @@ function completeReminder(id) {
         }
 
         renderReminders();
-}
+    }
+
 
 function undoReminder(id) {
         const reminder = reminders.find(
@@ -870,8 +1040,7 @@ function undoReminder(id) {
         }
 
         renderReminders();
-}
-
+    }
 
 function deleteReminder(id) {
         const reminder = reminders.find(
@@ -902,17 +1071,21 @@ function deleteReminder(id) {
         }
 
         renderReminders();
-}
+    }
 
 
 function updateNotificationButton() {
-        if (!elements.notificationButton || !elements.notificationLabel) {
+        if (
+            !elements.notificationButton ||
+            !elements.notificationLabel
+        ) {
             return;
         }
 
         if (!window.isSecureContext) {
             elements.notificationLabel.textContent =
                 "Use localhost or HTTPS for notifications";
+
             elements.notificationButton.disabled = true;
             return;
         }
@@ -920,6 +1093,7 @@ function updateNotificationButton() {
         if (!("Notification" in window)) {
             elements.notificationLabel.textContent =
                 "Notifications unavailable";
+
             elements.notificationButton.disabled = true;
             return;
         }
@@ -927,36 +1101,43 @@ function updateNotificationButton() {
         if (Notification.permission === "granted") {
             elements.notificationLabel.textContent =
                 "Notifications enabled";
+
             elements.notificationButton.disabled = true;
         } else if (Notification.permission === "denied") {
             elements.notificationLabel.textContent =
                 "Notifications blocked";
+
             elements.notificationButton.disabled = true;
         } else {
             elements.notificationLabel.textContent =
                 "Enable notifications";
+
             elements.notificationButton.disabled = false;
         }
-}
+    }
+
 
 async function requestNotificationPermission() {
         if (!window.isSecureContext) {
             alert(
                 "Browser notifications require HTTPS or localhost. Open StudyFlow using http://localhost:5500."
             );
+
             updateNotificationButton();
             return;
         }
 
         if (!("Notification" in window)) {
-            alert("Your browser does not support notifications.");
+            alert(
+                "Your browser does not support notifications."
+            );
+
             updateNotificationButton();
             return;
         }
 
         if (Notification.permission === "granted") {
             updateNotificationButton();
-            checkDueNotifications();
             return;
         }
 
@@ -964,119 +1145,91 @@ async function requestNotificationPermission() {
             alert(
                 "Notifications are blocked. Allow them for this site in your browser settings."
             );
+
             updateNotificationButton();
             return;
         }
 
         try {
-            const permission = await Notification.requestPermission();
+            const permission =
+                await Notification.requestPermission();
 
             if (permission === "granted") {
                 alert(
                     "Notifications are enabled. StudyFlow will notify you when your reminders become due while this page is open."
                 );
-                checkDueNotifications();
-            } else {
-                alert("Notification permission was not granted.");
+
+                } else {
+                alert(
+                    "Notification permission was not granted."
+                );
             }
         } catch (error) {
             console.error(
                 "Unable to request notification permission:",
                 error
             );
-            alert("Unable to enable browser notifications.");
+
+            alert(
+                "Unable to enable browser notifications."
+            );
         }
 
         updateNotificationButton();
-}
-
-
-    const NOTIFIED_KEY =
-        `studyflow_notified_reminders_${encodeURIComponent(String(currentUser.id))}`;
-
-    function getNotifiedReminders() {
-        const saved = StudyFlowStorage.get(NOTIFIED_KEY, {});
-        return saved && typeof saved === "object" && !Array.isArray(saved)
-            ? saved
-            : {};
     }
 
-    function checkDueNotifications() {
-        if (
-            !window.isSecureContext ||
-            !("Notification" in window) ||
-            Notification.permission !== "granted"
-        ) {
-            return;
-        }
 
-        const now = Date.now();
-        const notified = getNotifiedReminders();
-        let changed = false;
-
-        reminders.forEach(reminder => {
-            if (
-                !reminder ||
-                String(reminder.status || "").toLowerCase() === "completed"
-            ) {
-                return;
-            }
-
-            const dueDate = getReminderDateTime(reminder);
-
-            if (!dueDate) {
-                return;
-            }
-
-            const dueTime = dueDate.getTime();
-            if (dueTime > now || now - dueTime > 24 * 60 * 60 * 1000) {
-                return;
-            }
-
-            const fingerprint = dueDate.toISOString();
-
-            if (notified[reminder.id] === fingerprint) {
-                return;
-            }
-
-            try {
-                const notification = new Notification(
-                    `StudyFlow reminder: ${reminder.title || "Study reminder"}`,
-                    {
-                        body: reminder.description ||
-                            `${reminder.type || "Reminder"} · ${formatDate(reminder.date)} at ${formatTime(reminder.time)}`,
-                        tag: `studyflow-reminder-${reminder.id}`,
-                        timestamp: dueTime
-                    }
-                );
-
-                notification.onclick = () => {
-                    window.focus();
-                    notification.close();
-                };
-
-                notified[reminder.id] = fingerprint;
-                changed = true;
-            } catch (error) {
-                console.error(
-                    "StudyFlow: unable to display a reminder notification.",
-                    error
-                );
-            }
-        });
-
-        if (changed) {
-            const saved = StudyFlowStorage.set(NOTIFIED_KEY, notified);
-
-            if (!saved) {
-                console.error(
-                    "StudyFlow: unable to save notification history."
-                );
-            }
-        }
+function closeSidebar() {
+        elements.sidebar?.classList.remove("open");
+        elements.sidebarOverlay?.classList.remove("active");
+        elements.menuToggle?.setAttribute("aria-expanded", "false");
+        elements.sidebarOverlay?.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("sidebar-open");
     }
+
+function toggleSidebar() {
+        const isOpen =
+            elements.sidebar?.classList.toggle("open") || false;
+
+        elements.sidebarOverlay?.classList.toggle("active", isOpen);
+        elements.menuToggle?.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+        elements.sidebarOverlay?.setAttribute(
+            "aria-hidden",
+            String(!isOpen)
+        );
+        document.body.classList.toggle("sidebar-open", isOpen);
+    }
+
+
+    elements.menuToggle?.addEventListener(
+        "click",
+        toggleSidebar
+    );
+
+    elements.sidebarOverlay?.addEventListener(
+        "click",
+        closeSidebar
+    );
+
+    elements.sidebar?.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 850) {
+            closeSidebar();
+        }
+    });
 
     elements.addButton?.addEventListener(
+        "click",
+        resetCreateForm
+    );
+
+    elements.headingAddButton?.addEventListener(
         "click",
         resetCreateForm
     );
@@ -1107,13 +1260,15 @@ async function requestNotificationPermission() {
     );
 
     document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            !elements.modal.hidden
-        ) {
-            closeModal();
+        if (event.key === "Escape") {
+            if (!elements.modal.hidden) {
+                closeModal();
+            }
+
+            closeSidebar();
         }
     });
+
 
     elements.list.addEventListener("click", event => {
         const button = event.target.closest(
@@ -1150,6 +1305,7 @@ async function requestNotificationPermission() {
         }
     });
 
+
     elements.filterButtons.forEach(button => {
         button.addEventListener("click", () => {
             activeFilter = button.dataset.filter || "all";
@@ -1158,10 +1314,13 @@ async function requestNotificationPermission() {
         });
     });
 
+
     elements.notificationButton?.addEventListener(
         "click",
         requestNotificationPermission
     );
+
+
 
     elements.logoutButton?.addEventListener(
         "click",
@@ -1182,21 +1341,15 @@ async function requestNotificationPermission() {
 
     updateNotificationButton();
     renderReminders();
-    checkDueNotifications();
 
-    const notificationCheckInterval = window.setInterval(
-        checkDueNotifications,
-        15000
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+            if (!document.hidden) {
+                    updateStatistics();
+                updateNotificationButton();
+            }
+        }
     );
 
-    document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) {
-            checkDueNotifications();
-            updateStatistics();
-        }
-    });
-
-    window.addEventListener("beforeunload", () => {
-        window.clearInterval(notificationCheckInterval);
-    });
 });
