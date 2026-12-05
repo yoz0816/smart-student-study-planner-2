@@ -797,10 +797,22 @@ function handleTaskSubmit(event) {
 
         const id = elements.taskId.value;
         const title = elements.title.value.trim();
-        const courseId = elements.course.value;
+        const selectedCourseId = elements.course.value;
+        const editingExistingTask = Boolean(id);
+
+        const existingTask = editingExistingTask
+            ? allTasks.find(task =>
+                task &&
+                task.id === id &&
+                task.userId === session.userId
+            )
+            : null;
+
+        const courseId = selectedCourseId ||
+            (existingTask ? String(existingTask.courseId || "") : "");
 
         const course = getMyCourses().find(
-            item => String(item.id) === courseId
+            item => String(item.id) === String(courseId)
         );
 
         const type = elements.type.value;
@@ -808,8 +820,6 @@ function handleTaskSubmit(event) {
         const dueDate = elements.dueDate.value;
         const status = elements.status.value;
         const description = elements.description.value.trim();
-
-        const editingExistingTask = Boolean(id);
         if (
             !title ||
             !courseId ||
