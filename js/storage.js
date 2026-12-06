@@ -6,7 +6,7 @@ const StudyFlowStorage = (() => {
         SESSION: "studyflow_session"
     };
 
-    function get(key, fallback = null) {
+function get(key, fallback = null) {
         try {
             const data = localStorage.getItem(key);
 
@@ -21,7 +21,7 @@ const StudyFlowStorage = (() => {
         }
     }
 
-    function set(key, value) {
+function set(key, value) {
         try {
             const data = JSON.stringify(value);
 
@@ -37,7 +37,7 @@ const StudyFlowStorage = (() => {
         }
     }
 
-    function remove(key) {
+function remove(key) {
         try {
             localStorage.removeItem(key);
             return true;
@@ -47,13 +47,13 @@ const StudyFlowStorage = (() => {
         }
     }
 
-    function getUsers() {
+function getUsers() {
         const users = get(KEYS.USERS, []);
 
         return Array.isArray(users) ? users : [];
     }
 
-    function saveUsers(users) {
+function saveUsers(users) {
         if (!Array.isArray(users)) {
             console.error("Invalid users data.");
             return false;
@@ -62,11 +62,11 @@ const StudyFlowStorage = (() => {
         return set(KEYS.USERS, users);
     }
 
-    function getSession() {
+function getSession() {
         return get(KEYS.SESSION, null);
     }
 
-    function saveSession(session) {
+function saveSession(session) {
         if (
             !session ||
             typeof session.userId !== "string" ||
@@ -79,7 +79,7 @@ const StudyFlowStorage = (() => {
         return set(KEYS.SESSION, session);
     }
 
-    function clearSession() {
+function clearSession() {
         return remove(KEYS.SESSION);
     }
 
@@ -108,16 +108,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let redirectingToLogin = false;
 
-    function isProtectedPage() {
-        const currentPage = window.location.pathname
-            .split("/")
-            .pop()
-            .toLowerCase();
+function isProtectedPage() {
+    const currentPage = window.location.pathname
+        .split("/")
+        .pop()
+        .toLowerCase();
 
-        return !["login.html", "register.html"].includes(currentPage);
-    }
+    return ![
+        "",
+        "index.html",
+        "login.html",
+        "register.html"
+    ].includes(currentPage);
+}
 
-    function redirectToLogin() {
+function redirectToLogin() {
         if (redirectingToLogin) return;
 
         redirectingToLogin = true;
@@ -131,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.replace(loginPage);
     }
 
-    function enforceActiveSession() {
+function enforceActiveSession() {
         if (!isProtectedPage() || redirectingToLogin) {
             return true;
         }
@@ -166,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return true;
     }
 
-    function getActiveStudentSession() {
+function getActiveStudentSession() {
         const session = StudyFlowStorage.getSession();
 
         if (!session || session.role !== "student" || !session.userId) {
@@ -183,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return user ? { session, user } : null;
     }
 
-    function parseReminderDateTime(reminder) {
+function parseReminderDateTime(reminder) {
         if (
             !reminder ||
             typeof reminder.date !== "string" ||
@@ -221,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return date;
     }
 
-    function checkStudentReminders() {
+function checkStudentReminders() {
         if (
             !window.isSecureContext ||
             !("Notification" in window) ||
