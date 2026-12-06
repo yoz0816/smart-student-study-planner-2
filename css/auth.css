@@ -283,17 +283,16 @@ html[data-theme="light"] .auth-page {
 }
 
 html[data-theme="light"] .auth-card {
-    background: #FFFFFF;
-    border-color: #E0E6EF;
-    box-shadow: 0 20px 60px rgba(35, 51, 75, .08);
+    background: var(--bg-card);
+    border-color: var(--border);
+    box-shadow: var(--card-shadow);
 }
 
 html[data-theme="light"] .form-group input {
-    background: #F7F9FC;
-    border-color: #DCE3EF;
-    color: #172235;
+    background: var(--bg-secondary);
+    border-color: var(--border);
+    color: var(--text-primary);
 }
-
 
 
 @media (max-width: 600px) {
