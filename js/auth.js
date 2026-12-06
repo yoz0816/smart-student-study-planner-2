@@ -422,6 +422,15 @@ function redirectIfLoggedIn() {
 
                 const hashed = await hashPassword(password);
                 const latestUsers = getUsers();
+                const adminConfig = await loadAdminConfig();
+
+                if (email === adminConfig.email) {
+                    showMessage(
+                        "This email address is reserved for the administrator.",
+                        "error"
+                    );
+                    return;
+                }
 
                 if (latestUsers.some(user =>
                     user.email.toLowerCase() === email
