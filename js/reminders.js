@@ -125,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const STORAGE_KEY = "studyflow_reminders";
+    const NOTIFICATION_CHECK_INTERVAL = 15000;
 
     let allReminders = StudyFlowStorage.get(
         STORAGE_KEY,
@@ -135,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
         allReminders = [];
     }
 
-function normalizeReminder(reminder) {
+    function normalizeReminder(reminder) {
         let categoryValue = String(
             reminder.category || reminder.type || "other"
         ).toLowerCase();
@@ -165,6 +166,7 @@ function normalizeReminder(reminder) {
                 reminder.userId === currentUser.id
         )
         .map(normalizeReminder);
+
     let baselineReminders = reminders.map(
         reminder => ({ ...reminder })
     );
@@ -172,7 +174,6 @@ function normalizeReminder(reminder) {
     let editingReminderId = null;
     let activeFilter = "all";
     let lastFocusedElement = null;
-
 
 function remindersEqual(first, second) {
         if (first === undefined || second === undefined) {
@@ -226,6 +227,7 @@ function saveReminders() {
         );
 
         const mergedById = new Map(latestById);
+
         baselineById.forEach((baselineReminder, id) => {
             const localReminder = localById.get(id);
 
@@ -275,7 +277,6 @@ function saveReminders() {
         return true;
     }
 
-
     window.addEventListener("storage", event => {
         if (event.key !== STORAGE_KEY && event.key !== null) {
             return;
@@ -311,7 +312,6 @@ function saveReminders() {
             );
         }
     });
-
 
 function createReminderId() {
         if (
@@ -356,7 +356,6 @@ function isValidDate(dateString) {
         );
     }
 
-
 function isValidTime(timeString) {
         if (typeof timeString !== "string") {
             return false;
@@ -379,7 +378,6 @@ function isValidTime(timeString) {
             minutes <= 59
         );
     }
-
 
 function getReminderDateTime(reminder) {
         if (
@@ -407,7 +405,6 @@ function getReminderDateTime(reminder) {
         );
     }
 
-
 function formatDate(dateString) {
         if (!isValidDate(dateString)) {
             return "Invalid date";
@@ -424,7 +421,6 @@ function formatDate(dateString) {
             year: "numeric"
         });
     }
-
 
 function formatTime(timeString) {
         if (!isValidTime(timeString)) {
@@ -518,7 +514,6 @@ function getFilteredReminders() {
             });
     }
 
-
 function updateFilterButtons() {
         elements.filterButtons.forEach(button => {
             const isActive =
@@ -577,6 +572,7 @@ function createReminderCard(reminder) {
 
         const typeTag = document.createElement("span");
         typeTag.className = "reminder-tag";
+
         const categoryLabels = {
             study: "Study session",
             assignment: "Assignment",
@@ -678,6 +674,7 @@ function createReminderCard(reminder) {
 
         return card;
     }
+
 function renderReminders() {
         const filteredReminders = getFilteredReminders();
 
@@ -724,14 +721,12 @@ function renderReminders() {
         updateFilterButtons();
     }
 
-
 function showError(message) {
         if (!elements.error) return;
 
         elements.error.textContent = message;
         elements.error.hidden = false;
     }
-
 
 function clearError() {
         if (!elements.error) return;
@@ -740,6 +735,58 @@ function clearError() {
         elements.error.hidden = true;
     }
 
+function getModalFocusableElements() {
+        return Array.from(
+            elements.modal.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+        ).filter(element => {
+            return (
+                !element.hidden &&
+                element.getAttribute("aria-hidden") !== "true" &&
+                element.getClientRects().length > 0
+            );
+        });
+    }
+
+function trapModalFocus(event) {
+        if (
+            elements.modal.hidden ||
+            !elements.modal.classList.contains("open") ||
+            event.key !== "Tab"
+        ) {
+            return;
+        }
+
+        const focusableElements = getModalFocusableElements();
+
+        if (focusableElements.length === 0) {
+            event.preventDefault();
+            return;
+        }
+
+        const firstElement = focusableElements[0];
+        const lastElement =
+            focusableElements[focusableElements.length - 1];
+
+        if (event.shiftKey) {
+            if (
+                document.activeElement === firstElement ||
+                !elements.modal.contains(document.activeElement)
+            ) {
+                event.preventDefault();
+                lastElement.focus();
+            }
+        } else {
+            if (
+                document.activeElement === lastElement ||
+                !elements.modal.contains(document.activeElement)
+            ) {
+                event.preventDefault();
+                firstElement.focus();
+            }
+        }
+    }
 
 function openModal() {
         lastFocusedElement = document.activeElement;
@@ -747,18 +794,21 @@ function openModal() {
         elements.modal.hidden = false;
         elements.modal.classList.add("open");
         elements.modal.setAttribute("aria-hidden", "false");
+
         document.body.classList.add("modal-open");
 
         clearError();
 
-        window.requestAnimationFrame(() => elements.title.focus());
+        window.requestAnimationFrame(() => {
+            elements.title.focus();
+        });
     }
-
 
 function closeModal() {
         elements.modal.classList.remove("open");
         elements.modal.setAttribute("aria-hidden", "true");
         elements.modal.hidden = true;
+
         document.body.classList.remove("modal-open");
 
         editingReminderId = null;
@@ -784,7 +834,6 @@ function closeModal() {
         lastFocusedElement = null;
     }
 
-
 function resetCreateForm() {
         editingReminderId = null;
 
@@ -801,7 +850,6 @@ function resetCreateForm() {
 
         openModal();
     }
-
 
 function getFormData() {
         const title = elements.title.value.trim();
@@ -913,6 +961,13 @@ function handleFormSubmit(event) {
                 updatedAt: now
             });
 
+            if (
+                previousReminder.date !== formData.date ||
+                previousReminder.time !== formData.time
+            ) {
+                delete existingReminder.notificationSentAt;
+            }
+
             if (!saveReminders()) {
                 Object.assign(
                     existingReminder,
@@ -930,7 +985,8 @@ function handleFormSubmit(event) {
                 status: "pending",
                 completedAt: null,
                 createdAt: now,
-                updatedAt: now
+                updatedAt: now,
+                notificationSentAt: null
             };
 
             reminders.push(newReminder);
@@ -946,8 +1002,8 @@ function handleFormSubmit(event) {
 
         closeModal();
         renderReminders();
+        checkDueReminders();
     }
-
 
 function editReminder(id) {
         const reminder = reminders.find(
@@ -962,17 +1018,21 @@ function editReminder(id) {
 
         elements.reminderId.value = reminder.id;
         elements.title.value = reminder.title || "";
+
         elements.type.value = String(
             reminder.category || "other"
         ).toLowerCase();
+
         elements.date.value = reminder.date || "";
         elements.time.value = reminder.time || "";
+
         const savedPriority = String(
             reminder.priority || "medium"
         ).toLowerCase();
 
         elements.priority.value =
             savedPriority === "normal" ? "medium" : savedPriority;
+
         elements.description.value =
             reminder.description || "";
 
@@ -983,7 +1043,6 @@ function editReminder(id) {
 
         openModal();
     }
-
 
 function completeReminder(id) {
         const reminder = reminders.find(
@@ -1013,7 +1072,6 @@ function completeReminder(id) {
 
         renderReminders();
     }
-
 
 function undoReminder(id) {
         const reminder = reminders.find(
@@ -1073,7 +1131,6 @@ function deleteReminder(id) {
         renderReminders();
     }
 
-
 function updateNotificationButton() {
         if (
             !elements.notificationButton ||
@@ -1116,7 +1173,6 @@ function updateNotificationButton() {
         }
     }
 
-
 async function requestNotificationPermission() {
         if (!window.isSecureContext) {
             alert(
@@ -1138,6 +1194,7 @@ async function requestNotificationPermission() {
 
         if (Notification.permission === "granted") {
             updateNotificationButton();
+            checkDueReminders();
             return;
         }
 
@@ -1159,7 +1216,8 @@ async function requestNotificationPermission() {
                     "Notifications are enabled. StudyFlow will notify you when your reminders become due while this page is open."
                 );
 
-                } else {
+                checkDueReminders();
+            } else {
                 alert(
                     "Notification permission was not granted."
                 );
@@ -1178,12 +1236,97 @@ async function requestNotificationPermission() {
         updateNotificationButton();
     }
 
+function sendReminderNotification(reminder) {
+        if (
+            !("Notification" in window) ||
+            Notification.permission !== "granted"
+        ) {
+            return false;
+        }
+
+        try {
+            const notification = new Notification(
+                "StudyFlow Reminder",
+                {
+                    body: `${reminder.title} — ${formatTime(reminder.time)}`,
+                    tag: `studyflow-reminder-${reminder.id}`,
+                    icon: "../assets/images/favicon.png"
+                }
+            );
+
+            notification.onclick = () => {
+                window.focus();
+                notification.close();
+            };
+
+            return true;
+        } catch (error) {
+            console.error(
+                "Could not display reminder notification:",
+                error
+            );
+
+            return false;
+        }
+    }
+
+function checkDueReminders() {
+        if (
+            !window.isSecureContext ||
+            !("Notification" in window) ||
+            Notification.permission !== "granted"
+        ) {
+            return;
+        }
+
+        const now = new Date();
+
+        let changed = false;
+
+        reminders.forEach(reminder => {
+            if (
+                getReminderStatus(reminder) === "completed" ||
+                reminder.notificationSentAt
+            ) {
+                return;
+            }
+
+            const reminderDate = getReminderDateTime(reminder);
+
+            if (!reminderDate || reminderDate > now) {
+                return;
+            }
+
+            const sent = sendReminderNotification(reminder);
+
+            if (sent) {
+                reminder.notificationSentAt =
+                    new Date().toISOString();
+
+                changed = true;
+            }
+        });
+
+        if (changed) {
+            saveReminders();
+        }
+    }
+
 
 function closeSidebar() {
         elements.sidebar?.classList.remove("open");
         elements.sidebarOverlay?.classList.remove("active");
-        elements.menuToggle?.setAttribute("aria-expanded", "false");
-        elements.sidebarOverlay?.setAttribute("aria-hidden", "true");
+
+        elements.menuToggle?.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        elements.sidebarOverlay?.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
         document.body.classList.remove("sidebar-open");
     }
 
@@ -1191,18 +1334,26 @@ function toggleSidebar() {
         const isOpen =
             elements.sidebar?.classList.toggle("open") || false;
 
-        elements.sidebarOverlay?.classList.toggle("active", isOpen);
+        elements.sidebarOverlay?.classList.toggle(
+            "active",
+            isOpen
+        );
+
         elements.menuToggle?.setAttribute(
             "aria-expanded",
             String(isOpen)
         );
+
         elements.sidebarOverlay?.setAttribute(
             "aria-hidden",
             String(!isOpen)
         );
-        document.body.classList.toggle("sidebar-open", isOpen);
-    }
 
+        document.body.classList.toggle(
+            "sidebar-open",
+            isOpen
+        );
+    }
 
     elements.menuToggle?.addEventListener(
         "click",
@@ -1223,6 +1374,7 @@ function toggleSidebar() {
             closeSidebar();
         }
     });
+
 
     elements.addButton?.addEventListener(
         "click",
@@ -1260,15 +1412,19 @@ function toggleSidebar() {
     );
 
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            if (!elements.modal.hidden) {
+        if (!elements.modal.hidden) {
+            if (event.key === "Escape") {
                 closeModal();
+                return;
             }
 
+            trapModalFocus(event);
+        }
+
+        if (event.key === "Escape") {
             closeSidebar();
         }
     });
-
 
     elements.list.addEventListener("click", event => {
         const button = event.target.closest(
@@ -1314,13 +1470,10 @@ function toggleSidebar() {
         });
     });
 
-
     elements.notificationButton?.addEventListener(
         "click",
         requestNotificationPermission
     );
-
-
 
     elements.logoutButton?.addEventListener(
         "click",
@@ -1341,15 +1494,25 @@ function toggleSidebar() {
 
     updateNotificationButton();
     renderReminders();
+    checkDueReminders();
+
+    const notificationInterval = window.setInterval(
+        checkDueReminders,
+        NOTIFICATION_CHECK_INTERVAL
+    );
 
     document.addEventListener(
         "visibilitychange",
         () => {
             if (!document.hidden) {
-                    updateStatistics();
+                updateStatistics();
                 updateNotificationButton();
+                checkDueReminders();
             }
         }
     );
 
+    window.addEventListener("pagehide", () => {
+        window.clearInterval(notificationInterval);
+    });
 });
