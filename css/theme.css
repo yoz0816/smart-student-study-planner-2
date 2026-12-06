@@ -157,6 +157,9 @@ html[data-theme="light"] .nav-actions .btn-outline:hover {
     background: var(--accent-hover);
     border-color: var(--accent-hover);
 }
+html[data-theme="light"] .btn-primary {
+    color: #FFFFFF;
+}
 
 .btn-outline {
     background: transparent;

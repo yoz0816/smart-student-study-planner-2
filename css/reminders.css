@@ -1333,11 +1333,10 @@ html[data-theme="light"] .reminders-page .sf-theme-toggle .theme-icon-light {
     pointer-events: none;
 }
 
-.reminders-page body.modal-open,
-.reminders-page body.sidebar-open {
+body.modal-open,
+body.sidebar-open {
     overflow: hidden;
 }
-
 
 @media (max-width: 1150px) {
 
