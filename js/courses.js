@@ -330,7 +330,41 @@ function closeForm() {
 
     lastFocusedElement = null;
 }
+function trapModalFocus(event) {
+    if (event.key !== "Tab" || elements.formPanel.hidden) {
+        return;
+    }
 
+    const focusableElements = elements.formPanel.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+
+    const focusable = Array.from(focusableElements).filter(element =>
+        element.offsetWidth > 0 ||
+        element.offsetHeight > 0 ||
+        element === document.activeElement
+    );
+
+    if (focusable.length === 0) {
+        event.preventDefault();
+        elements.formPanel.focus();
+        return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+    ) {
+        event.preventDefault();
+        first.focus();
+    }
+}
 
 function createCourseCard(course) {
         const card = document.createElement("article");
@@ -541,7 +575,7 @@ function handleCourseSubmit(event) {
         const duplicateCode = getMyCourses().some(course =>
             String(course.code || "").toLowerCase() ===
                 formData.code.toLowerCase() &&
-            course.id !== id
+            String(course.id) !== String(id)
         );
 
         if (duplicateCode) {
@@ -556,7 +590,7 @@ function handleCourseSubmit(event) {
         if (id) {
             const courseIndex = allCourses.findIndex(course =>
                 course &&
-                course.id === id &&
+                String(course.id) === String(id) &&
                 course.userId === session.userId
             );
 
@@ -622,7 +656,7 @@ function handleCourseAction(event) {
         if (!button || !elements.grid.contains(button)) return;
 
         const course = getMyCourses().find(
-            item => item.id === button.dataset.id
+            item => String(item.id) === button.dataset.id
         );
 
         if (!course) return;
@@ -641,7 +675,7 @@ function handleCourseAction(event) {
 
             const courseIndex = allCourses.findIndex(item =>
                 item &&
-                item.id === course.id &&
+                String(item.id) === String(course.id) &&
                 item.userId === session.userId
             );
 
@@ -721,6 +755,7 @@ function closeSidebar() {
             }
         }
     });
+    document.addEventListener("keydown", trapModalFocus);
 
 
     window.addEventListener("resize", () => {
