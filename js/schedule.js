@@ -404,8 +404,9 @@ function openForm(studySession = null) {
 
             if (selectedCourseOption && selectedCourseOption.textContent.includes("(Archived)")) {
                 selectedCourseOption.disabled = false;
+                elements.course.disabled = false;
             }
-            elements.date.value = studySession.date || getLocalDateString();
+                        elements.date.value = studySession.date || getLocalDateString();
             elements.status.value = studySession.status || "Planned";
             elements.start.value = studySession.startTime || "";
             elements.end.value = studySession.endTime || "";
