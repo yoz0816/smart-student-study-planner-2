@@ -8,7 +8,6 @@ The application also includes an administrator dashboard for monitoring register
 Built with **HTML5, CSS3, and JavaScript**, StudyFlow uses the browser's **LocalStorage API** for data persistence. It runs entirely on the frontend and does not require a backend, database, frontend framework, Node.js, or npm.
 
 ---
-
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
@@ -16,15 +15,14 @@ Built with **HTML5, CSS3, and JavaScript**, StudyFlow uses the browser's **Local
 3. [Application Features](#3-application-features)
 4. [Technologies Used](#4-technologies-used)
 5. [Project Structure](#5-project-structure)
-6. [Design and Visual Assets](#6-design-and-visual-assets)
-7. [Installation and Setup](#7-installation-and-setup)
-8. [How to Use StudyFlow](#8-how-to-use-studyflow)
-9. [Focus Timer and Study Tracking](#9-focus-timer-and-study-tracking)
-10. [Reminder Notifications](#10-reminder-notifications)
-11. [Data Storage](#11-data-storage)
-12. [Security and Limitations](#12-security-and-limitations)
-13. [Future Improvements](#13-future-improvements)
-14. [Conclusion](#14-conclusion)
+6. [Installation and Setup](#6-installation-and-setup)
+7. [How to Use StudyFlow](#7-how-to-use-studyflow)
+8. [Focus Timer and Study Tracking](#8-focus-timer-and-study-tracking)
+9. [Reminder Notifications](#9-reminder-notifications)
+10. [Data Storage](#10-data-storage)
+11. [Security and Limitations](#11-security-and-limitations)
+12. [Future Improvements](#12-future-improvements)
+13. [Conclusion](#13-conclusion)
 
 ---
 
@@ -193,7 +191,7 @@ smart-student-study-planner/
 │   ├── admin.css
 │   ├── auth.css
 │   ├── courses.css
-|   ├── promodoro.css
+│   ├── promodoro.css
 │   ├── dashboard.css
 │   ├── progress.css
 │   ├── reminders.css
@@ -289,9 +287,9 @@ Using `localhost` allows the browser to load external assets and JSON configurat
 
 ---
 
-## 8. How to Use StudyFlow
+## 7. How to Use StudyFlow
 
-### 8.1 Student Workflow
+### 7.1 Student Workflow
 
 1. Open the StudyFlow landing page.
 2. Navigate to the registration page.
@@ -305,7 +303,7 @@ Using `localhost` allows the browser to load external assets and JSON configurat
 10. Use the Pomodoro timer to support productive study sessions.
 11. Review academic progress and study statistics.
 
-### 8.2 Administrator Workflow
+### 7.2 Administrator Workflow
 
 StudyFlow uses an external JSON configuration file to define the default administrator account.
 
@@ -351,11 +349,11 @@ The administrator can:
 
 ---
 
-## 9. Focus Timer and Study Tracking
+## 8. Focus Timer and Study Tracking
 
 StudyFlow includes a Pomodoro focus timer designed to encourage productive study sessions and effective study habits.
 
-### 9.1 Pomodoro Timer
+### 8.1 Pomodoro Timer
 
 The timer provides two modes:
 
@@ -372,7 +370,7 @@ Available timer controls include:
 - Switch between focus and break modes.
 - Reset the timer.
 
-### 9.2 Timer Persistence
+### 8.2 Timer Persistence
 
 The Pomodoro timer maintains its state when the student navigates between supported application pages or refreshes the browser.
 
@@ -380,7 +378,7 @@ The timer uses a saved completion timestamp to calculate the remaining time rath
 
 Each student's timer state is stored separately using a user-specific LocalStorage key.
 
-### 9.3 Focus Session Tracking
+### 8.3 Focus Session Tracking
 
 When a 25-minute focus session is successfully completed:
 
@@ -391,7 +389,7 @@ When a 25-minute focus session is successfully completed:
 
 Break sessions do not contribute to completed focus session totals.
 
-### 9.4 Focus Statistics
+### 8.4 Focus Statistics
 
 The timer displays:
 
@@ -409,7 +407,7 @@ These statistics are stored separately from scheduled study-session statistics t
 
 ---
 
-## 10. Reminder Notifications
+## 9. Reminder Notifications
 
 StudyFlow uses the browser's Notification API to display notifications for due academic reminders.
 
@@ -439,7 +437,7 @@ When permission is granted, StudyFlow monitors reminders and displays a browser 
 
 ---
 
-## 11. Data Storage
+## 10. Data Storage
 
 StudyFlow uses the browser's LocalStorage API to store application information.
 
@@ -492,7 +490,7 @@ It does not contain the administrator's password.
 
 ---
 
-## 12. Security and Limitations
+## 11. Security and Limitations
 
 StudyFlow is an academic frontend prototype developed for educational purposes.
 
@@ -528,7 +526,7 @@ StudyFlow should therefore be treated as an educational prototype rather than a 
 
 ---
 
-## 13. Future Improvements
+## 12. Future Improvements
 
 Possible future enhancements include:
 
@@ -548,7 +546,7 @@ These improvements could transform StudyFlow from a browser-based academic proto
 
 ---
 
-## 14. Conclusion
+## 13. Conclusion
 
 StudyFlow provides a centralized digital environment for organizing academic activities and monitoring learning progress.
 
