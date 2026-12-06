@@ -159,8 +159,8 @@ img {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(8, 13, 24, 0.92);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: color-mix(in srgb, var(--bg-primary) 92%, transparent);
+    border-bottom: 1px solid var(--border);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
@@ -312,10 +312,10 @@ img {
     align-items: center;
     gap: 12px;
     padding: 14px 18px;
-    background: #17283A;
-    border: 1px solid #345146;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
     border-radius: 13px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
 }
 
 .floating-card-icon {
@@ -729,11 +729,9 @@ img {
 
 .site-footer {
     padding: 55px 0 20px;
-
-    background: #070B13;
+    background: var(--bg-secondary);
     border-top: 1px solid var(--border);
 }
-
 .footer-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
