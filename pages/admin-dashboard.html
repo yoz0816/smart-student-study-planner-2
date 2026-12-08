@@ -21,29 +21,50 @@
 
     <body class="admin-page">
         <div class="dashboard-layout admin-layout">
-
+        
             <aside class="sidebar admin-sidebar" id="admin-sidebar">
                 <a href="../index.html" class="sidebar-brand">
                     <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="36" height="36">
                     <span>StudyFlow</span>
                 </a>
 
-                <div class="admin-sidebar-label">WORKSPACE</div>
-
                 <nav class="sidebar-nav admin-sidebar-nav" aria-label="Admin navigation">
-                    <a href="admin-dashboard.html" class="sidebar-link active" aria-current="page">
+                    <div class="admin-sidebar-label">WORKSPACE</div>
+                        <a href="admin-dashboard.html" class="sidebar-link active" aria-current="page">
                         <img src="../assets/icons/dashboard.svg" alt="" class="admin-nav-icon">
                         <span>Overview</span>
                     </a>
-                    <a href="#student-management" class="sidebar-link">
+
+                    <a href="admin-dashboard.html#student-management"class="sidebar-link">
                         <img src="../assets/icons/users.svg" alt="" class="admin-nav-icon">
                         <span>Students</span>
                     </a>
-                    <a href="../index.html" class="sidebar-link">
-                        <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
-                        <span>View Website</span>
-                        <img src="../assets/icons/arrow-up-right.svg" alt="" class="admin-nav-external">
-                    </a>
+
+                    <div class="admin-sidebar-label"> ACADEMIC MANAGEMENT </div>
+                        <a href="admin-courses.html" class="sidebar-link" data-admin-page="courses">
+                            <img src="../assets/icons/book-open.svg" alt="" class="admin-nav-icon">
+                            <span>Courses</span>
+                            <span class="admin-nav-count" id="sidebar-course-count">0</span>
+                        </a>
+
+                        <a href="admin-tasks.html" class="sidebar-link" data-admin-page="tasks">
+                            <img src="../assets/icons/list-checks.svg" alt="" class="admin-nav-icon">
+                            <span>Tasks</span>
+                            <span class="admin-nav-count" id="sidebar-task-count">0</span>
+                        </a>
+
+                        <a href="admin-schedule.html" class="sidebar-link" data-admin-page="schedule">
+                            <img src="../assets/icons/calendar.svg" alt="" class="admin-nav-icon">
+                            <span>Study Schedule</span>
+                            <span class="admin-nav-count" id="sidebar-session-count">0</span>
+                        </a>
+
+                    <div class="admin-sidebar-label">WEBSITE</div>
+                        <a href="../index.html" class="sidebar-link">
+                            <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
+                            <span>View Website</span>
+                            <img src="../assets/icons/arrow-up-right.svg" alt="" class="admin-nav-external">
+                        </a>
                 </nav>
 
                 <div class="admin-sidebar-note">
@@ -62,7 +83,8 @@
                             <span>Administrator account</span>
                         </div>
                     </div>
-                    <button type="button" class="admin-logout" id="admin-logout">
+
+                    <button type="button"class="admin-logout" id="admin-logout">
                         <img src="../assets/icons/log-out.svg" alt="">
                         <span>Log out</span>
                     </button>
