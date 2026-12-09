@@ -16,8 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-
-    const session = StudyFlowStorage.getSession();
+    let session = StudyFlowStorage.getSession();
 
     if (!session || session.role !== "admin") {
         StudyFlowStorage.clearSession();
@@ -28,7 +27,15 @@ document.addEventListener("DOMContentLoaded", () => {
     let users = StudyFlowStorage.getUsers();
     let admin = null;
 
-    function verifyAdmin() {
+function verifyAdmin() {
+        session = StudyFlowStorage.getSession();
+
+        if (!session || session.role !== "admin") {
+            StudyFlowStorage.clearSession();
+            window.location.replace(LOGIN_PAGE);
+            return false;
+        }
+
         users = StudyFlowStorage.getUsers();
 
         admin = Array.isArray(users)
@@ -62,6 +69,15 @@ document.addEventListener("DOMContentLoaded", () => {
             : [];
     };
 
+    const saveArray = (key, value) => {
+        try {
+            return StudyFlowStorage.set(key, value) !== false;
+        } catch (error) {
+            console.error(`StudyFlow: Unable to save ${key}.`, error);
+            return false;
+        }
+    };
+
     let students = [];
     let activeStudents = [];
     let activeStudentIds = new Set();
@@ -71,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let tasks = [];
     let sessions = [];
 
-    function refreshStudentIndex() {
+function refreshStudentIndex() {
         users = StudyFlowStorage.getUsers();
 
         students = Array.isArray(users)
@@ -105,17 +121,16 @@ function refreshAcademicRecords() {
     refreshAcademicRecords();
 
     const page = document.body.dataset.adminPage;
+
     const titleMap = {
         courses: [
             "Courses",
             "All active courses across active student accounts."
         ],
-
         tasks: [
             "Academic Tasks",
             "All tasks associated with active students and their courses."
         ],
-
         schedule: [
             "Study Schedule",
             "All study sessions associated with active students and their courses."
@@ -132,14 +147,8 @@ function refreshAcademicRecords() {
     const pageTitle = get("admin-page-title");
     const pageDescription = get("admin-page-description");
 
-    if (pageTitle) {
-        pageTitle.textContent = title;
-    }
-
-    if (pageDescription) {
-        pageDescription.textContent = description;
-    }
-
+    if (pageTitle) pageTitle.textContent = title;
+    if (pageDescription) pageDescription.textContent = description;
 
     const adminName = admin.fullName || "Administrator";
 
@@ -233,7 +242,6 @@ function refreshAcademicRecords() {
         });
     };
 
-
     const studentFilter = get("admin-student-filter");
     const search = get("admin-record-search");
     const status = get("admin-record-status");
@@ -254,7 +262,6 @@ function refreshAcademicRecords() {
         );
         return;
     }
-
 
 function refreshStudentOptions() {
         const previousValue = studentFilter.value;
@@ -283,7 +290,6 @@ function refreshStudentOptions() {
             studentFilter.value = previousValue;
         }
     }
-
 
     const personName = id => {
         const student = studentById.get(String(id));
@@ -323,7 +329,6 @@ function refreshStudentOptions() {
         return course?.name || record.courseName || "—";
     };
 
-
 function updateSidebarCounts() {
         const courseCount = get("sidebar-course-count");
         const taskCount = get("sidebar-task-count");
@@ -342,15 +347,9 @@ function updateSidebarCounts() {
         }
     }
 
-
 function getRecords() {
-        if (page === "courses") {
-            return activeCourses();
-        }
-
-        if (page === "tasks") {
-            return visibleTasks();
-        }
+        if (page === "courses") return activeCourses();
+        if (page === "tasks") return visibleTasks();
 
         return visibleSessions();
     }
@@ -366,7 +365,6 @@ function render() {
         const coursesMap = courseById();
 
         let records = getRecords().filter(record => {
-
             const studentMatch =
                 !selectedStudent ||
                 String(record.userId) === String(selectedStudent);
@@ -418,13 +416,8 @@ function render() {
                 selectedStatus === "all" ||
                 recordStatus === selectedStatus;
 
-            return (
-                studentMatch &&
-                searchMatch &&
-                statusMatch
-            );
+            return studentMatch && searchMatch && statusMatch;
         });
-
 
         records.sort((a, b) => {
             let first = "";
@@ -453,12 +446,8 @@ function render() {
 
         empty.hidden = records.length > 0;
 
-
         tbody.innerHTML = records.map(record => {
-
-            const student = escapeHTML(
-                personName(record.userId)
-            );
+            const student = escapeHTML(personName(record.userId));
 
             const courseName = escapeHTML(
                 getCourseName(record, coursesMap)
@@ -475,19 +464,30 @@ function render() {
                                 ${escapeHTML(record.code || "No course code")}
                             </small>
                         </td>
-
                         <td>${student}</td>
-
+                        <td>${escapeHTML(record.instructor || "—")}</td>
+                        <td>${escapeHTML(record.credits ?? "—")}</td>
+                        <td>${formatDate(record.createdAt)}</td>
                         <td>
-                            ${escapeHTML(record.instructor || "—")}
-                        </td>
+                            <div class="admin-course-actions">
+                                <button
+                                    type="button"
+                                    class="admin-course-edit"
+                                    data-course-action="edit"
+                                    data-course-id="${escapeHTML(record.id)}"
+                                >
+                                    Edit
+                                </button>
 
-                        <td>
-                            ${escapeHTML(record.credits ?? "—")}
-                        </td>
-
-                        <td>
-                            ${formatDate(record.createdAt)}
+                                <button
+                                    type="button"
+                                    class="admin-course-delete"
+                                    data-course-action="delete"
+                                    data-course-id="${escapeHTML(record.id)}"
+                                >
+                                    Delete
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -536,19 +536,14 @@ function render() {
                             ${escapeHTML(record.notes || "No notes")}
                         </small>
                     </td>
-
                     <td>${student}</td>
-
                     <td>${courseName}</td>
-
                     <td>${formatDate(record.date)}</td>
-
                     <td>
                         ${escapeHTML(record.startTime || "—")}
                         –
                         ${escapeHTML(record.endTime || "—")}
                     </td>
-
                     <td>
                         <span class="admin-status ${statusClass(record.status)}">
                             ${escapeHTML(record.status || "Unknown")}
@@ -559,10 +554,311 @@ function render() {
         }).join("");
     }
 
-
     search.addEventListener("input", render);
     studentFilter.addEventListener("change", render);
     status.addEventListener("change", render);
+
+
+    if (page === "courses") {
+        const courseModal = get("admin-course-modal");
+        const courseForm = get("admin-course-edit-form");
+        const courseIdInput = get("admin-edit-course-id");
+        const courseNameInput = get("admin-edit-course-name");
+        const courseCodeInput = get("admin-edit-course-code");
+        const instructorInput = get("admin-edit-course-instructor");
+        const creditsInput = get("admin-edit-course-credits");
+        const descriptionInput = get("admin-edit-course-description");
+        const courseMessage = get("admin-course-form-message");
+        const courseSaveButton = get("admin-course-save");
+
+        let editingCourseOwnerId = null;
+
+        const showCourseMessage = message => {
+            if (courseMessage) {
+                courseMessage.textContent = message;
+            }
+        };
+
+        const closeCourseModal = () => {
+            if (!courseModal) return;
+
+            courseModal.hidden = true;
+            courseForm?.reset();
+
+            editingCourseOwnerId = null;
+
+            if (courseMessage) {
+                courseMessage.textContent = "";
+            }
+
+            if (courseSaveButton) {
+                courseSaveButton.disabled = false;
+            }
+        };
+
+        const openCourseModal = course => {
+            if (
+                !courseModal ||
+                !courseForm ||
+                !courseIdInput ||
+                !courseNameInput ||
+                !courseCodeInput ||
+                !instructorInput ||
+                !creditsInput ||
+                !descriptionInput
+            ) {
+                console.error("StudyFlow: Course edit modal is incomplete.");
+                return;
+            }
+
+            editingCourseOwnerId = String(course.userId);
+
+            courseIdInput.value = String(course.id);
+            courseNameInput.value = course.name || "";
+            courseCodeInput.value = course.code || "";
+            instructorInput.value = course.instructor || "";
+            creditsInput.value = course.credits ?? 0;
+            descriptionInput.value = course.description || "";
+
+            showCourseMessage("");
+
+            courseModal.hidden = false;
+            courseNameInput.focus();
+        };
+
+        tbody.addEventListener("click", event => {
+            const button = event.target.closest("[data-course-action]");
+
+            if (!button || !tbody.contains(button)) return;
+
+            const action = button.dataset.courseAction;
+            const courseId = button.dataset.courseId;
+
+            const course = courses.find(item =>
+                String(item.id) === String(courseId) &&
+                item.isArchived !== true &&
+                activeStudentIds.has(String(item.userId))
+            );
+
+            if (!course) {
+                alert("This course is no longer available. Refreshing records.");
+
+                refreshAcademicRecords();
+                updateSidebarCounts();
+                render();
+                return;
+            }
+
+            if (action === "edit") {
+                openCourseModal(course);
+                return;
+            }
+
+            if (action !== "delete") return;
+
+            const confirmed = window.confirm(
+                `Archive "${course.name || "this course"}"?\n\n` +
+                "The course will no longer appear in active course lists. " +
+                "Its existing tasks and study records will be preserved."
+            );
+
+            if (!confirmed) return;
+
+            const latestCourses = readArray("studyflow_courses");
+
+            const latestCourse = latestCourses.find(item =>
+                String(item.id) === String(courseId) &&
+                String(item.userId) === String(course.userId) &&
+                item.isArchived !== true
+            );
+
+            if (!latestCourse) {
+                alert("This course has already been archived or is unavailable.");
+
+                courses = latestCourses;
+                updateSidebarCounts();
+                render();
+                return;
+            }
+
+            const now = new Date().toISOString();
+
+            latestCourse.isArchived = true;
+            latestCourse.archivedAt = now;
+            latestCourse.updatedAt = now;
+
+            const storageSaved = saveArray(
+                "studyflow_courses",
+                latestCourses
+            );
+
+            if (!storageSaved) {
+                alert("Unable to archive the course. Please try again.");
+                return;
+            }
+
+            const savedCourses = readArray("studyflow_courses");
+
+            const savedCourse = savedCourses.find(item =>
+                String(item.id) === String(courseId) &&
+                String(item.userId) === String(course.userId)
+            );
+
+            if (!savedCourse || savedCourse.isArchived !== true) {
+                alert("Unable to verify the archive operation. Please refresh and check the course.");
+                return;
+            }
+
+            courses = savedCourses;
+
+            updateSidebarCounts();
+            render();
+        });
+
+        courseForm?.addEventListener("submit", event => {
+            event.preventDefault();
+
+            if (
+                !courseIdInput ||
+                !courseNameInput ||
+                !courseCodeInput ||
+                !instructorInput ||
+                !creditsInput ||
+                !descriptionInput ||
+                !courseSaveButton
+            ) {
+                showCourseMessage("The course form is incomplete.");
+                return;
+            }
+
+            const courseId = courseIdInput.value;
+            const name = courseNameInput.value.trim();
+            const code = courseCodeInput.value.trim();
+            const instructor = instructorInput.value.trim();
+            const credits = Number(creditsInput.value);
+            const description = descriptionInput.value.trim();
+
+            if (!name || !code || !instructor) {
+                showCourseMessage("Please complete all required fields.");
+                return;
+            }
+
+            if (
+                !Number.isInteger(credits) ||
+                credits < 0 ||
+                credits > 30
+            ) {
+                showCourseMessage(
+                    "Credits must be a whole number between 0 and 30."
+                );
+                return;
+            }
+
+            if (!editingCourseOwnerId) {
+                showCourseMessage("Invalid course ownership. Close and reopen the form.");
+                return;
+            }
+
+            const latestCourses = readArray("studyflow_courses");
+
+            const courseIndex = latestCourses.findIndex(item =>
+                String(item.id) === String(courseId) &&
+                String(item.userId) === editingCourseOwnerId &&
+                item.isArchived !== true
+            );
+
+            if (courseIndex === -1) {
+                showCourseMessage("This course is no longer available.");
+                return;
+            }
+
+            const existingCourse = latestCourses[courseIndex];
+
+            const duplicateCode = latestCourses.some((item, index) =>
+                index !== courseIndex &&
+                String(item.userId) === String(existingCourse.userId) &&
+                String(item.code || "").trim().toLowerCase() === code.toLowerCase()
+            );
+
+            if (duplicateCode) {
+                showCourseMessage(
+                    "This student already has a course with that course code."
+                );
+                return;
+            }
+
+            const now = new Date().toISOString();
+
+            latestCourses[courseIndex] = {
+                ...existingCourse,
+                name,
+                code,
+                instructor,
+                credits,
+                description,
+                updatedAt: now
+            };
+
+            courseSaveButton.disabled = true;
+
+            const storageSaved = saveArray(
+                "studyflow_courses",
+                latestCourses
+            );
+
+            if (!storageSaved) {
+                courseSaveButton.disabled = false;
+                showCourseMessage(
+                    "Unable to save the changes. Please try again."
+                );
+                return;
+            }
+
+            const savedCourses = readArray("studyflow_courses");
+
+            const savedCourse = savedCourses.find(item =>
+                String(item.id) === String(courseId) &&
+                String(item.userId) === editingCourseOwnerId
+            );
+
+            const saveSucceeded = savedCourse &&
+                savedCourse.isArchived !== true &&
+                savedCourse.name === name &&
+                savedCourse.code === code &&
+                savedCourse.instructor === instructor &&
+                Number(savedCourse.credits) === credits &&
+                String(savedCourse.description || "") === description;
+
+            courseSaveButton.disabled = false;
+
+            if (!saveSucceeded) {
+                showCourseMessage(
+                    "Unable to verify the saved changes. Please try again."
+                );
+                return;
+            }
+
+            courses = savedCourses;
+
+            closeCourseModal();
+            updateSidebarCounts();
+            render();
+        });
+
+        courseModal?.querySelectorAll("[data-close-course-modal]").forEach(button => {
+            button.addEventListener("click", closeCourseModal);
+        });
+
+        document.addEventListener("keydown", event => {
+            if (
+                event.key === "Escape" &&
+                courseModal &&
+                !courseModal.hidden
+            ) {
+                closeCourseModal();
+            }
+        });
+    }
 
 
     const logout = get("admin-logout");
@@ -576,6 +872,7 @@ function render() {
 
 
     const watchedKeys = [
+        "studyflow_session",
         "studyflow_users",
         "studyflow_courses",
         "studyflow_tasks",
@@ -583,7 +880,6 @@ function render() {
     ];
 
     window.addEventListener("storage", event => {
-
         if (event.key && !watchedKeys.includes(event.key)) {
             return;
         }
@@ -597,7 +893,6 @@ function render() {
         updateSidebarCounts();
         render();
     });
-
 
     refreshStudentOptions();
     updateSidebarCounts();
