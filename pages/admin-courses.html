@@ -145,6 +145,7 @@
                                         <th>Instructor</th>
                                         <th>Credits</th>
                                         <th>Created</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="admin-record-body"></tbody>
@@ -155,6 +156,62 @@
                             There are no active courses matching these filters.
                         </div>
                     </section>
+                    <div class="admin-course-modal" id="admin-course-modal" hidden>
+                        <div class="admin-course-modal-backdrop" data-close-course-modal></div>
+                            <section class="admin-course-modal-content" role="dialog" aria-modal="true" aria-labelledby="admin-course-modal-title">
+                                <div class="admin-course-modal-heading">
+                                    <div>
+                                        <span class="admin-section-kicker">COURSE MANAGEMENT</span>
+                                        <h2 id="admin-course-modal-title">Edit course</h2>
+                                        <p>Update the course information.</p>
+                                    </div>
+
+                                <button type="button" class="admin-course-modal-close" data-close-course-modal aria-label="Close dialog" >&times;</button>
+                                </div>
+
+                                <form id="admin-course-edit-form">
+                                    <input type="hidden" id="admin-edit-course-id">
+                                    <div class="admin-course-form-grid">
+                                        <div class="admin-course-form-field">
+                                            <label for="admin-edit-course-name">Course name</label>
+                                            <input id="admin-edit-course-name" type="text" maxlength="100" required>
+                                        </div>
+
+                                        <div class="admin-course-form-field">
+                                            <label for="admin-edit-course-code">Course code</label>
+                                            <input id="admin-edit-course-code" type="text" maxlength="30" required>
+                                        </div>
+
+                                        <div class="admin-course-form-field">
+                                            <label for="admin-edit-course-instructor">Instructor</label>
+                                            <input id="admin-edit-course-instructor" type="text" maxlength="100" required>
+                                        </div>
+
+                                        <div class="admin-course-form-field">
+                                            <label for="admin-edit-course-credits">Credits</label>
+                                            <input id="admin-edit-course-credits" type="number" min="0" max="30" step="1" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="admin-course-form-field">
+                                        <label for="admin-edit-course-description">Description</label>
+                                        <textarea id="admin-edit-course-description" rows="4" maxlength="1000"></textarea>
+                                    </div>
+
+                                    <p class="admin-course-form-message" id="admin-course-form-message" role="alert"></p>
+
+                                    <div class="admin-course-modal-actions">
+                                        <button type="button" class="admin-course-cancel" data-close-course-modal>
+                                            Cancel
+                                        </button>
+
+                                        <button type="submit" class="admin-course-save" id="admin-course-save">
+                                            Save changes
+                                        </button>
+                                    </div>
+                                </form>
+                        </section>
+                    </div>
                     <footer class="admin-page-footer">
                         <span>StudyFlow <strong>Administration</strong></span>
                         <span>Academic management workspace</span>
