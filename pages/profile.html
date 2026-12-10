@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your StudyFlow student profile and personal information.">
+    <meta name="theme-color" content="#080D18">
+    <title>My Profile | StudyFlow</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/profile.css">
+
+    <script src="../js/storage.js" defer></script>
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/profile.js" defer></script>
+</head>
+<body class="dashboard-body profile-page">
+<div class="dashboard-layout">
+    <aside class="sidebar" id="sidebar">
+        <a href="../index.html" class="sidebar-brand">
+            <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
+            <span>Study<span class="brand-accent">Flow</span></span>
+        </a>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">WORKSPACE</p>
+            <nav class="sidebar-nav" aria-label="Student navigation">
+                <a href="dashboard.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true"></span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="courses.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/book-open.svg" alt="" aria-hidden="true"></span>
+                    <span>My Courses</span>
+                </a>
+                <a href="tasks.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true"></span>
+                    <span>Tasks &amp; Deadlines</span>
+                </a>
+                <a href="schedule.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/calendar.svg" alt="" aria-hidden="true"></span>
+                    <span>Study Schedule</span>
+                </a>
+                <a href="progress.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true"></span>
+                    <span>My Progress</span>
+                </a>
+                <a href="reminders.html" class="nav-link">
+                    <span class="nav-icon"><img src="../assets/icons/bell.svg" alt="" aria-hidden="true"></span>
+                    <span>Reminders</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-section profile-sidebar-section">
+            <p class="sidebar-label">PERSONAL</p>
+            <nav class="sidebar-nav" aria-label="Personal navigation">
+                <a href="profile.html" class="nav-link active" aria-current="page">
+                    <span class="nav-icon"><img src="../assets/icons/user.svg" alt="" aria-hidden="true"></span>
+                    <span>My Profile</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <div class="help-icon"><img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true"></div>
+                <h3>Stay consistent!</h3>
+                <p>Small study sessions can lead to big achievements.</p>
+            </div>
+            <button class="logout-button" id="logout-button" type="button">
+                <span class="nav-icon"><img src="../assets/icons/log-out.svg" alt="" aria-hidden="true"></span>
+                <span>Log out</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                    <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                </button>
+                <div class="topbar-heading">
+                    <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                    <p class="topbar-date" id="current-date">My account</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                    <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                    <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
+                </button>
+                <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                    <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                </a>
+                <a href="profile.html" class="profile-mini profile-mini-link" aria-label="View your profile">
+                    <div class="profile-avatar" id="topbar-avatar">S</div>
+                    <div class="profile-info">
+                        <strong id="topbar-name">Student</strong>
+                        <span>Student account</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <div class="dashboard-content profile-content">
+            <section class="profile-page-heading">
+                <div>
+                    <p class="section-eyebrow">ACCOUNT MANAGEMENT</p>
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information and keep your student profile up to date.</p>
+                </div>
+                <span class="profile-status"><span></span> Active account</span>
+            </section>
+
+            <div class="profile-layout">
+                <section class="profile-overview-card" aria-labelledby="profile-overview-title">
+                    <div class="profile-card-glow" aria-hidden="true"></div>
+                    <p class="profile-card-label" id="profile-overview-title">PROFILE OVERVIEW</p>
+                    <div class="profile-photo-wrap">
+                        <div class="profile-photo" id="profile-photo">S</div>
+                        <span class="profile-photo-status" aria-label="Active account"></span>
+                    </div>
+                    <h2 id="overview-name">Student Name</h2>
+                    <p class="profile-overview-email" id="overview-email">student@example.com</p>
+                    <span class="profile-role-pill">Student</span>
+                    <div class="profile-overview-divider"></div>
+                    <div class="profile-overview-detail">
+                        <span>Student ID</span>
+                        <strong id="overview-student-id">Not added</strong>
+                    </div>
+                    <div class="profile-overview-detail">
+                        <span>Department</span>
+                        <strong id="overview-department">Not added</strong>
+                    </div>
+                    <div class="profile-overview-detail">
+                        <span>Academic year</span>
+                        <strong id="overview-year">Not added</strong>
+                    </div>
+                    <div class="profile-overview-divider"></div>
+                    <div class="profile-member-since">
+                        <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                        <span>Member since <strong id="member-since">—</strong></span>
+                    </div>
+                </section>
+
+                <section class="profile-form-card" aria-labelledby="personal-info-title">
+                    <div class="profile-section-heading">
+                        <div>
+                            <p class="section-eyebrow">PERSONAL DETAILS</p>
+                            <h2 id="personal-info-title">Personal Information</h2>
+                            <p>Update the information associated with your student account.</p>
+                        </div>
+                        <span class="profile-edit-icon"><img src="../assets/icons/user.svg" alt="" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="profile-message" id="profile-message" role="status" aria-live="polite" hidden></div>
+
+                    <form id="profile-form" novalidate>
+                        <div class="profile-photo-editor">
+                            <div class="profile-photo-editor-avatar" id="editor-avatar">S</div>
+                            <div class="profile-photo-editor-copy">
+                                <strong>Profile picture</strong>
+                                <span>JPG, PNG or WebP. Maximum file size: 1 MB.</span>
+                                <div class="profile-photo-actions">
+                                    <button class="btn btn-outline profile-small-button" id="upload-photo-button" type="button">Upload photo</button>
+                                    <button class="profile-remove-photo" id="remove-photo-button" type="button" hidden>Remove photo</button>
+                                </div>
+                            </div>
+                            <input id="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                        </div>
+
+                        <div class="profile-fields-grid">
+                            <div class="profile-field">
+                                <label for="profile-full-name">Full name <span>*</span></label>
+                                <input id="profile-full-name" name="fullName" type="text" maxlength="60" autocomplete="name" required>
+                                <small>Enter your first and last name.</small>
+                            </div>
+                            <div class="profile-field">
+                                <label for="profile-email">Email address</label>
+                                <input id="profile-email" name="email" type="email" readonly aria-describedby="email-help">
+                                <small id="email-help">Your account email cannot be changed here.</small>
+                            </div>
+                            <div class="profile-field">
+                                <label for="profile-student-id">Student ID</label>
+                                <input id="profile-student-id" name="studentId" type="text" maxlength="30" placeholder="e.g. SE/2024/001">
+                                <small>Your institution's student identification number.</small>
+                            </div>
+                            <div class="profile-field">
+                                <label for="profile-department">Department</label>
+                                <input id="profile-department" name="department" type="text" maxlength="80" placeholder="e.g. Software Engineering">
+                                <small>Your academic department or program.</small>
+                            </div>
+                            <div class="profile-field">
+                                <label for="profile-academic-year">Academic year</label>
+                                <select id="profile-academic-year" name="academicYear">
+                                    <option value="">Select academic year</option>
+                                    <option value="1st Year">1st Year</option>
+                                    <option value="2nd Year">2nd Year</option>
+                                    <option value="3rd Year">3rd Year</option>
+                                    <option value="4th Year">4th Year</option>
+                                    <option value="5th Year">5th Year</option>
+                                    <option value="Graduate">Graduate</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <small>Your current year of study.</small>
+                            </div>
+                            <div class="profile-field">
+                                <label for="profile-phone">Phone number</label>
+                                <input id="profile-phone" name="phone" type="tel" maxlength="25" autocomplete="tel" placeholder="e.g. +251 9XX XXX XXX">
+                                <small>Include your country code if possible.</small>
+                            </div>
+                        </div>
+
+                        <div class="profile-form-footer">
+                            <p><span>*</span> Required field</p>
+                            <div class="profile-form-actions">
+                                <button class="btn btn-outline" id="cancel-profile-button" type="button">Cancel</button>
+                                <button class="btn btn-primary" id="save-profile-button" type="submit">Save changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <footer class="dashboard-footer">
+                <p>© 2026 StudyFlow. Make every study session count.</p>
+                <span>Built for better learning.</span>
+            </footer>
+        </div>
+    </main>
+</div>
+<div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+</body>
+</html>
