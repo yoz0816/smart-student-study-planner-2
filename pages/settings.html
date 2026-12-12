@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Manage your StudyFlow student settings and preferences.">
+        <meta name="theme-color" content="#080D18">
+        <title>Settings | StudyFlow</title>
+
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/logout-dialog.css">
+        <link rel="stylesheet" href="../css/dashboard.css">
+        <link rel="stylesheet" href="../css/settings.css">
+
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/logout-dialog.js" defer></script>
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/auth.js" defer></script>
+        <script src="../js/settings.js" defer></script>
+    </head>
+
+    <body class="dashboard-body settings-page">
+        <div class="dashboard-layout">
+            <aside class="sidebar" id="sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="35" height="35">
+                    <span>Study<span class="brand-accent">Flow</span></span>
+                </a>
+
+                <div class="sidebar-section">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <nav class="sidebar-nav" aria-label="Student navigation">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/dashboard.svg" alt="" aria-hidden="true"></span>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="courses.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/book-open.svg" alt="" aria-hidden="true"></span>
+                            <span>My Courses</span>
+                        </a>
+                        <a href="tasks.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/check-circle.svg" alt="" aria-hidden="true"></span>
+                            <span>Tasks &amp; Deadlines</span>
+                        </a>
+                        <a href="schedule.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/calendar.svg" alt="" aria-hidden="true"></span>
+                            <span>Study Schedule</span>
+                        </a>
+                        <a href="progress.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true"></span>
+                            <span>My Progress</span>
+                        </a>
+                        <a href="reminders.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/bell.svg" alt="" aria-hidden="true"></span>
+                            <span>Reminders</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="sidebar-section sidebar-personal-section">
+                    <p class="sidebar-label">PERSONAL</p>
+                    <nav class="sidebar-nav" aria-label="Personal navigation">
+                        <a href="profile.html" class="nav-link">
+                            <span class="nav-icon"><img src="../assets/icons/user.svg" alt="" aria-hidden="true"></span>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="settings.html" class="nav-link active" aria-current="page">
+                            <span class="nav-icon"><img src="../assets/icons/settings.svg" alt="" aria-hidden="true"></span>
+                            <span>Settings</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="sidebar-bottom">
+                    <button class="logout-button" id="logout-button" type="button">
+                        <span class="nav-icon"><img src="../assets/icons/log-out.svg" alt="" aria-hidden="true"></span>
+                        <span>Log out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <div class="topbar-left">
+                        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                            <img src="../assets/icons/menu.svg" alt="" aria-hidden="true">
+                        </button>
+                        <div class="topbar-heading">
+                            <p class="topbar-eyebrow">STUDENT WORKSPACE</p>
+                            <p class="topbar-date">Manage your preferences</p>
+                        </div>
+                    </div>
+                    <div class="topbar-right">
+                        <button class="sf-theme-toggle" id="themeToggle" type="button" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                            <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
+                        </button>
+                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                            <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                        </a>
+                        <a href="profile.html" class="profile-mini profile-mini-link" aria-label="Open your profile">
+                            <div class="profile-avatar" id="profile-avatar">S</div>
+                            <div class="profile-info">
+                                <strong id="profile-name">Student</strong>
+                                <span>Student account</span>
+                            </div>
+                        </a>
+                    </div>
+                </header>
+
+                <div class="dashboard-content settings-content">
+                    <section class="settings-page-heading">
+                        <div>
+                            <p class="section-eyebrow">YOUR PREFERENCES</p>
+                            <h1>Settings</h1>
+                            <p>Personalize StudyFlow to support the way you study.</p>
+                        </div>
+                        <span class="settings-status">Saved to your student account</span>
+                    </section>
+
+                    <div class="settings-message" id="settings-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="settings-layout">
+                        <nav class="settings-navigation" id="settings-navigation" aria-label="Settings categories">
+                            <button class="settings-navigation-item active" type="button" data-settings-target="appearance" aria-controls="settings-panel-appearance" aria-current="page">
+                                <img src="../assets/icons/sun.svg" alt="" aria-hidden="true">
+                                <span>Appearance</span>
+                            </button>
+                            <button class="settings-navigation-item" type="button" data-settings-target="notifications" aria-controls="settings-panel-notifications">
+                                <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                                <span>Notifications</span>
+                            </button>
+                            <button class="settings-navigation-item" type="button" data-settings-target="account" aria-controls="settings-panel-account">
+                                <img src="../assets/icons/user.svg" alt="" aria-hidden="true">
+                                <span>Account</span>
+                            </button>
+                            <button class="settings-navigation-item" type="button" data-settings-target="security" aria-controls="settings-panel-security">
+                                <img src="../assets/icons/shield-check.svg" alt="" aria-hidden="true">
+                                <span>Security</span>
+                            </button>
+                            <button class="settings-navigation-item" type="button" data-settings-target="study" aria-controls="settings-panel-study">
+                                <img src="../assets/icons/timer.svg" alt="" aria-hidden="true">
+                                <span>Study preferences</span>
+                            </button>
+                        </nav>
+
+                        <div class="settings-panels">
+                        <section class="settings-card" id="settings-panel-appearance" data-settings-panel="appearance" aria-labelledby="appearance-title">
+                            <div class="settings-appearance-heading">
+                                <span class="section-eyebrow">APPEARANCE</span>
+                                <h2 id="appearance-title">Workspace theme</h2>
+                                <p>Theme changes apply immediately and are saved to your student account.</p>
+                            </div>
+                            <fieldset class="settings-theme-options" aria-label="Student workspace theme">
+                                <legend>Color theme</legend>
+                                <label class="settings-theme-option" for="theme-dark">
+                                    <input type="radio" name="theme" value="dark" id="theme-dark">
+                                    <span class="settings-theme-preview dark-preview" aria-hidden="true"></span>
+                                    <span class="settings-theme-option-copy">
+                                        <strong>Dark</strong>
+                                        <small>StudyFlow dark workspace</small>
+                                    </span>
+                                </label>
+                                <label class="settings-theme-option" for="theme-light">
+                                    <input type="radio" name="theme" value="light" id="theme-light">
+                                    <span class="settings-theme-preview light-preview" aria-hidden="true"></span>
+                                    <span class="settings-theme-option-copy">
+                                        <strong>Light</strong>
+                                        <small>StudyFlow light workspace</small>
+                                    </span>
+                                </label>
+                            </fieldset>
+                        </section>
+
+                        <section class="settings-card" id="settings-panel-notifications" data-settings-panel="notifications" aria-labelledby="notifications-title" hidden>
+                            <div class="settings-card-heading">
+                                <div class="settings-card-icon"><img src="../assets/icons/bell.svg" alt="" aria-hidden="true"></div>
+                                <div>
+                                    <h2 id="notifications-title">Notifications</h2>
+                                    <p>Choose which notification preferences to keep enabled.</p>
+                                </div>
+                            </div>
+                            <div class="settings-switch-list">
+                                <div class="settings-switch-row settings-switch-master">
+                                    <div class="settings-switch-copy">
+                                        <label for="notifications-enabled">Enable notifications</label>
+                                        <p>Master control for supported StudyFlow alerts.</p>
+                                    </div>
+                                    <input class="settings-switch" id="notifications-enabled" type="checkbox">
+                                </div>
+                                <div class="settings-switch-row">
+                                    <div class="settings-switch-copy">
+                                        <label for="notifications-reminders">Reminder alerts</label>
+                                        <p>Existing browser alerts for your saved reminders.</p>
+                                    </div>
+                                    <input class="settings-switch" id="notifications-reminders" type="checkbox">
+                                </div>
+                                <div class="settings-switch-row">
+                                    <div class="settings-switch-copy">
+                                        <label for="notifications-tasks">Task deadlines</label>
+                                        <p>Preference for future task deadline alerts.</p>
+                                    </div>
+                                    <input class="settings-switch" id="notifications-tasks" type="checkbox">
+                                </div>
+                                <div class="settings-switch-row">
+                                    <div class="settings-switch-copy">
+                                        <label for="notifications-schedule">Study schedule</label>
+                                        <p>Preference for future study session alerts.</p>
+                                    </div>
+                                    <input class="settings-switch" id="notifications-schedule" type="checkbox">
+                                </div>
+                                <div class="settings-switch-row">
+                                    <div class="settings-switch-copy">
+                                        <label for="notifications-courses">Course updates</label>
+                                        <p>Preference for future course update alerts.</p>
+                                    </div>
+                                    <input class="settings-switch" id="notifications-courses" type="checkbox">
+                                </div>
+                            </div>
+                            <p class="settings-note">Only saved reminder alerts are currently delivered by the app. Task, schedule, and course alert preferences are saved for future use.</p>
+                        </section>
+
+                        <section class="settings-card" id="settings-panel-study" data-settings-panel="study" aria-labelledby="study-title" hidden>
+                            <div class="settings-card-heading">
+                                <div class="settings-card-icon"><img src="../assets/icons/timer.svg" alt="" aria-hidden="true"></div>
+                                <div>
+                                    <h2 id="study-title">Study preferences</h2>
+                                    <p>Set your usual focus and break durations.</p>
+                                </div>
+                            </div>
+                            <form id="study-preferences-form">
+                                <div class="settings-fields-grid">
+                                    <div class="settings-field">
+                                        <label for="session-minutes">Study session <span>(minutes)</span></label>
+                                        <input id="session-minutes" type="number" min="5" max="120" step="1" required>
+                                        <small>5 to 120 minutes</small>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label for="short-break-minutes">Short break <span>(minutes)</span></label>
+                                        <input id="short-break-minutes" type="number" min="1" max="30" step="1" required>
+                                        <small>1 to 30 minutes</small>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label for="long-break-minutes">Long break <span>(minutes)</span></label>
+                                        <input id="long-break-minutes" type="number" min="5" max="60" step="1" required>
+                                        <small>5 to 60 minutes</small>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label for="weekly-goal-hours">Weekly study goal <span>(hours)</span></label>
+                                        <input id="weekly-goal-hours" type="number" min="1" max="80" step="0.5" required>
+                                        <small>1 to 80 hours per week</small>
+                                    </div>
+                                </div>
+                                <p class="settings-note">The focus timer uses your session and short-break durations. StudyFlow does not currently have a separate long-break mode.</p>
+                                <div class="settings-card-actions">
+                                    <button class="btn btn-primary" type="submit">Save study preferences</button>
+                                    <button class="btn btn-outline" id="reset-preferences-button" type="button">Reset preferences</button>
+                                </div>
+                            </form>
+                        </section>
+
+                        <section class="settings-card" id="settings-panel-account" data-settings-panel="account" aria-labelledby="account-title" hidden>
+                            <div class="settings-card-heading">
+                                <div class="settings-card-icon"><img src="../assets/icons/user.svg" alt="" aria-hidden="true"></div>
+                                <div>
+                                    <h2 id="account-title">Account preferences</h2>
+                                    <p>Your current student account information.</p>
+                                </div>
+                            </div>
+                            <dl class="settings-account-grid">
+                                <div><dt>Student name</dt><dd id="account-name">—</dd></div>
+                                <div><dt>Email address</dt><dd id="account-email">—</dd></div>
+                                <div><dt>Student ID</dt><dd id="account-student-id">Not added</dd></div>
+                                <div><dt>Department</dt><dd id="account-department">Not added</dd></div>
+                                <div><dt>Academic year</dt><dd id="account-year">Not added</dd></div>
+                            </dl>
+                            <a class="btn btn-outline settings-profile-link" href="profile.html">
+                                Edit profile information
+                                <img src="../assets/icons/arrow-right.svg" alt="" aria-hidden="true">
+                            </a>
+                        </section>
+
+                        <section class="settings-card" id="settings-panel-security" data-settings-panel="security" aria-labelledby="security-title" hidden>
+                            <div class="settings-card-heading">
+                                <div class="settings-card-icon"><img src="../assets/icons/shield-check.svg" alt="" aria-hidden="true"></div>
+                                <div>
+                                    <h2 id="security-title">Change password</h2>
+                                    <p>Verify your current password before setting a new one.</p>
+                                </div>
+                            </div>
+                            <form id="password-form" novalidate>
+                                <div class="settings-password-grid">
+                                    <div class="settings-field">
+                                        <label for="current-password">Current password</label>
+                                        <div class="settings-password-input">
+                                            <input id="current-password" type="password" autocomplete="current-password" required>
+                                            <button class="password-visibility-toggle" type="button" data-password-toggle="current-password" aria-label="Show current password" aria-pressed="false">
+                                                <img src="../assets/icons/eye.svg" alt="" aria-hidden="true">
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label for="new-password">New password</label>
+                                        <div class="settings-password-input">
+                                            <input id="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                            <button class="password-visibility-toggle" type="button" data-password-toggle="new-password" aria-label="Show new password" aria-pressed="false">
+                                                <img src="../assets/icons/eye.svg" alt="" aria-hidden="true">
+                                            </button>
+                                        </div>
+                                        <small>Use at least 8 characters.</small>
+                                    </div>
+                                    <div class="settings-field">
+                                        <label for="confirm-password">Confirm new password</label>
+                                        <div class="settings-password-input">
+                                            <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                                            <button class="password-visibility-toggle" type="button" data-password-toggle="confirm-password" aria-label="Show confirmation password" aria-pressed="false">
+                                                <img src="../assets/icons/eye.svg" alt="" aria-hidden="true">
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="settings-card-actions">
+                                    <button class="btn btn-primary" type="submit">Update password</button>
+                                </div>
+                            </form>
+                            <p class="settings-note">Passwords are updated using StudyFlow's existing PBKDF2-SHA-256 hashing. Password changes require HTTPS or localhost.</p>
+                        </section>
+                        </div>
+                    </div>
+
+                    <footer class="dashboard-footer">
+                        <p>© 2026 StudyFlow. Make every study session count.</p>
+                        <span>Built for better learning.</span>
+                    </footer>
+                </div>
+            </main>
+        </div>
+        <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+    </body>
+</html>
