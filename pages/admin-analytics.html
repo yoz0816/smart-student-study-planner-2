@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="StudyFlow administrator academic analytics and student activity.">
+        <meta name="theme-color" content="#080D18">
+        <title>Academic Analytics | StudyFlow Admin</title>
+
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/logout-dialog.css">
+        <link rel="stylesheet" href="../css/admin.css">
+
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/logout-dialog.js" defer></script>
+        <script src="../js/admin.js" defer></script>
+    </head>
+    <body class="admin-page">
+        <div class="dashboard-layout admin-layout">
+            <aside class="sidebar admin-sidebar" id="admin-sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="36" height="36">
+                    <span>StudyFlow</span>
+                </a>
+
+                <nav class="sidebar-nav admin-sidebar-nav" aria-label="Admin navigation">
+                    <div class="admin-sidebar-label">WORKSPACE</div>
+                    <a href="admin-dashboard.html" class="sidebar-link">
+                        <img src="../assets/icons/dashboard.svg" alt="" class="admin-nav-icon">
+                        <span>Overview</span>
+                    </a>
+                    <a href="admin-dashboard.html#student-management" class="sidebar-link">
+                        <img src="../assets/icons/users.svg" alt="" class="admin-nav-icon">
+                        <span>Students</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">ACADEMIC MANAGEMENT</div>
+                    <a href="admin-courses.html" class="sidebar-link" data-admin-page="courses">
+                        <img src="../assets/icons/book-open.svg" alt="" class="admin-nav-icon">
+                        <span>Courses</span>
+                        <span class="admin-nav-count" id="sidebar-course-count">0</span>
+                    </a>
+                    <a href="admin-tasks.html" class="sidebar-link" data-admin-page="tasks">
+                        <img src="../assets/icons/list-checks.svg" alt="" class="admin-nav-icon">
+                        <span>Tasks</span>
+                        <span class="admin-nav-count" id="sidebar-task-count">0</span>
+                    </a>
+                    <a href="admin-schedule.html" class="sidebar-link" data-admin-page="schedule">
+                        <img src="../assets/icons/calendar.svg" alt="" class="admin-nav-icon">
+                        <span>Study Schedule</span>
+                        <span class="admin-nav-count" id="sidebar-session-count">0</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">INSIGHTS</div>
+                    <a href="admin-analytics.html" class="sidebar-link active" aria-current="page">
+                        <img src="../assets/icons/trending-up.svg" alt="" class="admin-nav-icon">
+                        <span>Analytics</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">SYSTEM</div>
+                    <a href="admin-profile.html" class="sidebar-link">
+                        <img src="../assets/icons/user.svg" alt="" class="admin-nav-icon">
+                        <span>Admin Profile</span>
+                    </a>
+                    <a href="admin-settings.html" class="sidebar-link">
+                        <img src="../assets/icons/settings.svg" alt="" class="admin-nav-icon">
+                        <span>Settings</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">WEBSITE</div>
+                    <a href="../index.html" class="sidebar-link">
+                        <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
+                        <span>View Website</span>
+                        <img src="../assets/icons/arrow-up-right.svg" alt="" class="admin-nav-external">
+                    </a>
+                </nav>
+
+                <div class="admin-sidebar-bottom">
+                    <button type="button" class="admin-logout" id="admin-logout">
+                        <img src="../assets/icons/log-out.svg" alt="">
+                        <span>Log out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="dashboard-main admin-main">
+                <header class="admin-topbar">
+                    <div class="admin-topbar-heading">
+                        <div class="admin-breadcrumb">
+                            <span>StudyFlow</span>
+                            <span class="admin-breadcrumb-separator">/</span>
+                            <span>Insights</span>
+                        </div>
+                        <h1>Academic Analytics</h1>
+                    </div>
+                    <div class="admin-topbar-actions">
+                        <button type="button" class="sf-theme-toggle" id="themeToggle"
+                            aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img src="../assets/icons/sun.svg" alt="" class="theme-icon theme-icon-dark">
+                            <img src="../assets/icons/moon.svg" alt="" class="theme-icon theme-icon-light">
+                        </button>
+                        <a class="admin-topbar-profile" href="admin-profile.html" aria-label="View admin profile">
+                            <div class="admin-topbar-avatar" id="admin-topbar-avatar">A</div>
+                            <span class="admin-topbar-profile-copy">
+                                <strong id="admin-topbar-name">Administrator</strong>
+                                <small>Administrator</small>
+                            </span>
+                        </a>
+                    </div>
+                </header>
+
+                <div class="admin-content">
+                    <section class="admin-dashboard-section" id="admin-analytics" aria-labelledby="admin-analytics-title">
+                        <div class="admin-dashboard-section-heading">
+                            <div>
+                                <span class="admin-section-kicker">INSIGHTS</span>
+                                <h2 id="admin-analytics-title">Academic Analytics</h2>
+                                <p>Summaries use only academic records stored in this browser; no login or last-active history is inferred.</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-chart-grid admin-weekly-chart-grid">
+                            <article class="admin-panel admin-chart-panel">
+                                <div class="admin-panel-heading">
+                                    <div>
+                                        <span class="admin-section-kicker">COMPLETED STUDY TIME</span>
+                                        <h3>Weekly Study Activity</h3>
+                                        <p>Completed study time, Monday through Sunday.</p>
+                                    </div>
+                                </div>
+                                <div id="admin-weekly-activity-chart" class="admin-vertical-chart" role="group" aria-label="Weekly completed study activity"></div>
+                                <p id="admin-weekly-activity-empty" class="admin-chart-empty" hidden>No completed study sessions this week.</p>
+                            </article>
+
+                        </div>
+
+                        <div class="admin-analytics-support-grid">
+                            <article class="admin-panel admin-recent-activity-panel">
+                                <div class="admin-panel-heading">
+                                    <div>
+                                        <span class="admin-section-kicker">DATED RECORDS</span>
+                                        <h3>Recent Academic Activity</h3>
+                                        <p>Recent activity stays visible for 3 days; only stored timestamps are used.</p>
+                                    </div>
+                                </div>
+                                <div id="admin-recent-activity-list" class="admin-recent-activity-list" aria-live="polite"></div>
+                                <p id="admin-recent-activity-empty" class="admin-chart-empty" hidden>No academic activity was recorded in the last 3 days.</p>
+                            </article>
+                        </div>
+
+                        <article class="admin-panel admin-student-activity-panel" id="admin-student-activity" aria-labelledby="admin-student-activity-title">
+                            <div class="admin-panel-heading admin-students-heading">
+                                <div>
+                                    <span class="admin-section-kicker">STUDENT ACADEMIC ACTIVITY</span>
+                                    <h3 id="admin-student-activity-title">Student Activity Monitoring</h3>
+                                    <p>Academic records are shown independently of account status.</p>
+                                </div>
+                                <span class="admin-student-count-wrap" id="admin-activity-student-count">0 students</span>
+                            </div>
+                            <div class="admin-student-controls admin-activity-controls">
+                                <div class="admin-search-box">
+                                    <img src="../assets/icons/search.svg" alt="">
+                                    <input type="search" id="admin-activity-search"
+                                        placeholder="Search by student name or ID..."
+                                        aria-label="Search academic activity by student name or student ID">
+                                </div>
+                                <div class="admin-filter-box">
+                                    <label for="admin-activity-filter">Academic records</label>
+                                    <select id="admin-activity-filter">
+                                        <option value="all">All students</option>
+                                        <option value="with-records">With academic records</option>
+                                        <option value="no-records">No academic records</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="admin-student-activity-list" class="admin-student-activity-grid" aria-live="polite"></div>
+                            <div id="admin-student-activity-empty" class="admin-empty-state" hidden>
+                                <div class="admin-empty-icon"><img src="../assets/icons/users.svg" alt=""></div>
+                                <h3>No students found</h3>
+                                <p>No students match this search or academic-record filter.</p>
+                            </div>
+                        </article>
+                    </section>
+
+                    <footer class="admin-page-footer">
+                        <span>StudyFlow <strong>Administration</strong></span>
+                        <span>Academic analytics from local browser data</span>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
