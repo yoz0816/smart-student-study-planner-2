@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Manage the StudyFlow administrator profile.">
+        <meta name="theme-color" content="#080D18">
+        <title>Admin Profile | StudyFlow</title>
+
+        <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+        <link rel="stylesheet" href="../css/style.css">
+        <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/logout-dialog.css">
+        <link rel="stylesheet" href="../css/admin.css">
+
+        <script src="../js/theme.js" defer></script>
+        <script src="../js/storage.js" defer></script>
+        <script src="../js/logout-dialog.js" defer></script>
+        <script src="../js/admin-profile.js" defer></script>
+    </head>
+    <body class="admin-page">
+        <div class="dashboard-layout admin-layout">
+            <aside class="sidebar admin-sidebar" id="admin-sidebar">
+                <a href="../index.html" class="sidebar-brand">
+                    <img class="brand-logo" src="../assets/logo/logo-mark.svg" alt="" width="36" height="36">
+                    <span>StudyFlow</span>
+                </a>
+
+                <nav class="sidebar-nav admin-sidebar-nav" aria-label="Admin navigation">
+                    <div class="admin-sidebar-label">WORKSPACE</div>
+                    <a href="admin-dashboard.html" class="sidebar-link">
+                        <img src="../assets/icons/dashboard.svg" alt="" class="admin-nav-icon">
+                        <span>Overview</span>
+                    </a>
+                    <a href="admin-dashboard.html#student-management" class="sidebar-link">
+                        <img src="../assets/icons/users.svg" alt="" class="admin-nav-icon">
+                        <span>Students</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">ACADEMIC MANAGEMENT</div>
+                    <a href="admin-courses.html" class="sidebar-link" data-admin-page="courses">
+                        <img src="../assets/icons/book-open.svg" alt="" class="admin-nav-icon">
+                        <span>Courses</span>
+                    </a>
+                    <a href="admin-tasks.html" class="sidebar-link" data-admin-page="tasks">
+                        <img src="../assets/icons/list-checks.svg" alt="" class="admin-nav-icon">
+                        <span>Tasks</span>
+                    </a>
+                    <a href="admin-schedule.html" class="sidebar-link" data-admin-page="schedule">
+                        <img src="../assets/icons/calendar.svg" alt="" class="admin-nav-icon">
+                        <span>Study Schedule</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">INSIGHTS</div>
+                    <a href="admin-analytics.html" class="sidebar-link">
+                        <img src="../assets/icons/trending-up.svg" alt="" class="admin-nav-icon">
+                        <span>Analytics</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">SYSTEM</div>
+                    <a href="admin-profile.html" class="sidebar-link active" aria-current="page">
+                        <img src="../assets/icons/user.svg" alt="" class="admin-nav-icon">
+                        <span>Admin Profile</span>
+                    </a>
+                    <a href="admin-settings.html" class="sidebar-link">
+                        <img src="../assets/icons/settings.svg" alt="" class="admin-nav-icon">
+                        <span>Settings</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">WEBSITE</div>
+                    <a href="../index.html" class="sidebar-link">
+                        <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
+                        <span>View Website</span>
+                        <img src="../assets/icons/arrow-up-right.svg" alt="" class="admin-nav-external">
+                    </a>
+                </nav>
+
+                <div class="admin-sidebar-bottom">
+                    <button type="button" class="admin-logout" id="admin-logout">
+                        <img src="../assets/icons/log-out.svg" alt="">
+                        <span>Log out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="dashboard-main admin-main">
+                <header class="admin-topbar">
+                    <div class="admin-topbar-heading">
+                        <div class="admin-breadcrumb">
+                            <span>StudyFlow</span>
+                            <span class="admin-breadcrumb-separator">/</span>
+                            <span>System</span>
+                        </div>
+                        <h1>Admin Profile</h1>
+                    </div>
+                    <div class="admin-topbar-actions">
+                        <button type="button" class="sf-theme-toggle" id="themeToggle"
+                            aria-label="Switch theme" aria-pressed="false" title="Switch theme">
+                            <img src="../assets/icons/sun.svg" alt="" class="theme-icon theme-icon-dark">
+                            <img src="../assets/icons/moon.svg" alt="" class="theme-icon theme-icon-light">
+                        </button>
+                        <a class="admin-topbar-profile" href="admin-profile.html" aria-label="View admin profile">
+                            <div class="admin-topbar-avatar" id="admin-topbar-avatar">A</div>
+                            <span class="admin-topbar-profile-copy">
+                                <strong id="admin-topbar-name">Administrator</strong>
+                                <small>Administrator</small>
+                            </span>
+                        </a>
+                    </div>
+                </header>
+
+                <div class="admin-content admin-account-content">
+                    <section class="admin-dashboard-section-heading">
+                        <span class="admin-section-kicker">ACCOUNT MANAGEMENT</span>
+                        <h2>Administrator Profile</h2>
+                        <p>Update the name and profile photo shown throughout the admin workspace.</p>
+                    </section>
+
+                    <div id="admin-profile-message" class="admin-form-message" role="status" aria-live="polite" hidden></div>
+
+                    <div class="admin-profile-stack">
+                        <section class="admin-panel admin-profile-overview" aria-labelledby="admin-profile-overview-title">
+                            <div class="admin-profile-photo" id="admin-profile-photo">A</div>
+                            <span class="admin-role-badge">
+                                <span class="admin-role-indicator"></span>
+                                <span>Administrator</span>
+                            </span>
+                            <h3 id="admin-profile-overview-title">Administrator</h3>
+                            <p id="admin-profile-overview-email">admin@example.com</p>
+                            <dl class="admin-profile-details">
+                                <div><dt>Account role</dt><dd>Administrator</dd></div>
+                                <div><dt>Account ID</dt><dd id="admin-profile-id">—</dd></div>
+                                <div><dt>Member since</dt><dd id="admin-profile-created">—</dd></div>
+                            </dl>
+                            <button class="admin-profile-primary admin-profile-edit-button" id="admin-profile-edit-button" type="button" aria-controls="admin-profile-editor" aria-expanded="false">
+                                Edit profile
+                            </button>
+                        </section>
+
+                        <section class="admin-panel admin-profile-editor" id="admin-profile-editor" aria-labelledby="admin-profile-editor-title" hidden>
+                            <div class="admin-panel-heading">
+                                <div>
+                                    <span class="admin-section-kicker">PERSONAL DETAILS</span>
+                                    <h3 id="admin-profile-editor-title">Edit profile</h3>
+                                    <p>Email and account role are managed by the existing sign-in configuration.</p>
+                                </div>
+                            </div>
+
+                            <form id="admin-profile-form" novalidate>
+                                <div class="admin-profile-photo-editor">
+                                    <div class="admin-profile-photo-small" id="admin-profile-editor-avatar">A</div>
+                                    <div>
+                                        <strong>Profile photo</strong>
+                                        <p>JPG, PNG, or WebP. Maximum file size: 1 MB.</p>
+                                        <div class="admin-profile-photo-actions">
+                                            <button type="button" class="admin-profile-secondary" id="admin-profile-upload">Upload photo</button>
+                                            <button type="button" class="admin-profile-remove" id="admin-profile-remove" hidden>Remove photo</button>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="admin-profile-file" accept="image/png,image/jpeg,image/webp" hidden>
+                                </div>
+
+                                <div class="admin-profile-field">
+                                    <label for="admin-profile-name-input">Full name</label>
+                                    <input id="admin-profile-name-input" name="fullName" type="text" maxlength="60" autocomplete="name" required>
+                                </div>
+                                <div class="admin-profile-field">
+                                    <label for="admin-profile-email-input">Email address</label>
+                                    <input id="admin-profile-email-input" type="email" readonly>
+                                </div>
+
+                                <div class="admin-profile-actions">
+                                    <button type="button" class="admin-profile-secondary" id="admin-profile-cancel">Cancel</button>
+                                    <button type="submit" class="admin-profile-primary" id="admin-profile-save">Save profile</button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+
+                    <footer class="admin-page-footer">
+                        <span>StudyFlow <strong>Administration</strong></span>
+                        <a href="admin-settings.html" class="admin-text-link">Open Settings</a>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
