@@ -1,0 +1,122 @@
+.logout-confirm-dialog {
+    width: min(420px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+}
+
+.logout-confirm-dialog::backdrop {
+    background: rgba(3, 8, 17, .68);
+    backdrop-filter: blur(5px);
+}
+
+.logout-confirm-content {
+    display: grid;
+    justify-items: center;
+    padding: 28px 26px 24px;
+    text-align: center;
+}
+
+.logout-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(232, 121, 141, .28);
+    border-radius: 15px;
+    background: rgba(232, 121, 141, .1);
+}
+
+.logout-confirm-icon img {
+    width: 21px;
+    height: 21px;
+    filter: brightness(0) saturate(100%)
+        invert(70%) sepia(17%) saturate(1264%)
+        hue-rotate(300deg) brightness(101%);
+}
+
+.logout-confirm-content h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 19px;
+    font-weight: 780;
+    letter-spacing: -.45px;
+}
+
+.logout-confirm-content p {
+    max-width: 310px;
+    margin: 8px 0 21px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.logout-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+}
+
+.logout-confirm-actions button {
+    min-width: 120px;
+    min-height: 39px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 720;
+    cursor: pointer;
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.logout-confirm-actions button:hover {
+    transform: translateY(-1px);
+}
+
+.logout-confirm-actions button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.logout-confirm-cancel {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.logout-confirm-cancel:hover {
+    border-color: var(--accent-border);
+    background: var(--bg-elevated);
+}
+
+.logout-confirm-submit {
+    border-color: rgba(232, 121, 141, .45);
+    background: rgba(232, 121, 141, .12);
+    color: #E8798D;
+}
+
+.logout-confirm-submit:hover {
+    background: rgba(232, 121, 141, .2);
+}
+
+@media (max-width: 420px) {
+    .logout-confirm-content {
+        padding: 24px 18px 20px;
+    }
+
+    .logout-confirm-actions button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
