@@ -178,6 +178,76 @@
     font-size: 11px;
 }
 
+.admin-first-setup-dialog {
+    width: min(460px, calc(100vw - 32px));
+}
+
+.admin-first-setup-form {
+    justify-items: stretch;
+    text-align: left;
+}
+
+.admin-first-setup-icon,
+.admin-first-setup-form > h2,
+.admin-first-setup-form > p {
+    justify-self: center;
+    text-align: center;
+}
+
+.admin-first-setup-icon {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+}
+
+.admin-first-setup-icon img {
+    filter: brightness(0) saturate(100%)
+        invert(84%) sepia(26%) saturate(583%)
+        hue-rotate(101deg) brightness(101%);
+}
+
+.admin-first-setup-fields {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+}
+
+.admin-first-setup-fields .form-group input {
+    height: 45px;
+}
+
+.admin-first-setup-error {
+    min-height: 0;
+    margin-top: 10px;
+    color: #E8798D;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.admin-first-setup-error:empty {
+    display: none;
+}
+
+.admin-first-setup-actions {
+    margin-top: 14px;
+}
+
+.admin-first-setup-actions button {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.admin-first-setup-actions .admin-first-setup-save {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg-primary);
+}
+
+.admin-first-setup-actions .admin-first-setup-save:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+}
+
 .auth-submit {
     width: 100%;
     min-height: 49px;
