@@ -230,7 +230,7 @@ function refreshAdmin() {
     });
 
     elements.upload.addEventListener("click", () => elements.file.click());
-    elements.file.addEventListener("change", () => {
+    elements.file.addEventListener("change", async () => {
         const file = elements.file.files && elements.file.files[0];
         if (!file) return;
 
@@ -239,28 +239,27 @@ function refreshAdmin() {
             elements.file.value = "";
             return;
         }
-        if (file.size > 1024 * 1024) {
-            showMessage("Your profile photo must be 1 MB or smaller.", "error");
+        if (file.size > 5 * 1024 * 1024) {
+            showMessage("Your profile photo must be 5 MB or smaller.", "error");
             elements.file.value = "";
             return;
         }
 
-        const reader = new FileReader();
-        reader.addEventListener("load", () => {
-            if (typeof reader.result !== "string") {
-                showMessage("Unable to read that image. Please try another file.", "error");
-                return;
-            }
-            selectedPhoto = reader.result;
+        elements.upload.disabled = true;
+
+        try {
+            selectedPhoto = await StudyFlowStorage.compressProfilePhoto(file);
             setAvatar(elements.overviewAvatar, selectedPhoto);
             setAvatar(elements.editorAvatar, selectedPhoto);
             elements.remove.hidden = false;
             clearMessage();
-        });
-        reader.addEventListener("error", () => {
-            showMessage("Unable to read that image. Please try again.", "error");
-        });
-        reader.readAsDataURL(file);
+        } catch (error) {
+            console.error("StudyFlow Admin Profile: Unable to process profile photo.", error);
+            showMessage("Unable to process that image. Please choose another JPG, PNG, or WebP file.", "error");
+        } finally {
+            elements.upload.disabled = false;
+            elements.file.value = "";
+        }
     });
 
     elements.remove.addEventListener("click", () => {
