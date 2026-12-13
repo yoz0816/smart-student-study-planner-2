@@ -51,6 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
+    const userId = String(currentUser.id);
+    const pomodoroHistoryKey =
+        `studyflow_pomodoro_history_${encodeURIComponent(userId)}`;
 
     const elements = {
         welcomeName: document.getElementById("welcome-name"),
@@ -69,8 +72,17 @@ document.addEventListener("DOMContentLoaded", () => {
         deadlinesEmpty: document.getElementById("deadlines-empty"),
         deadlineList: document.getElementById("deadline-list"),
 
+        todayScheduleEmpty: document.getElementById("today-schedule-empty"),
+        todayScheduleList: document.getElementById("today-schedule-list"),
+
+        courseProgressEmpty: document.getElementById("course-progress-empty"),
+        courseProgressList: document.getElementById("course-progress-list"),
+
         weeklyHours: document.getElementById("weekly-hours"),
         weeklyChart: document.getElementById("weekly-chart"),
+
+        recentActivityEmpty: document.getElementById("recent-activity-empty"),
+        recentActivityList: document.getElementById("recent-activity-list"),
 
         logoutButton: document.getElementById("logout-button"),
 
@@ -96,10 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setText(elements.welcomeName, firstName);
     setText(elements.profileName, fullName || "Student");
 
-    setText(
-        elements.profileAvatar,
-        firstName.charAt(0).toUpperCase()
-    );
+    StudyFlowStorage.renderProfileAvatar(elements.profileAvatar, currentUser);
 
     setText(
         elements.currentDate,
@@ -523,17 +532,331 @@ function renderWeeklyActivity() {
         });
     }
 
+function isValidClockTime(value) {
+        return typeof value === "string" &&
+            /^([01]\d|2[0-3]):([0-5]\d)$/.test(value);
+    }
+
+function formatClockTime(value) {
+        if (!isValidClockTime(value)) {
+            return "";
+        }
+
+        const [hours, minutes] = value.split(":").map(Number);
+        const time = new Date();
+        time.setHours(hours, minutes, 0, 0);
+
+        return time.toLocaleTimeString(undefined, {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    }
+
+function renderTodaySchedule() {
+        if (!elements.todayScheduleList || !elements.todayScheduleEmpty) {
+            return;
+        }
+
+        const today = getLocalDateString();
+        const coursesById = new Map(
+            studentCourses
+                .filter(course => course.id != null)
+                .map(course => [String(course.id), course])
+        );
+        const sessions = studentSessions
+            .filter(studySession =>
+                studySession.date === today &&
+                isValidClockTime(studySession.startTime) &&
+                isValidClockTime(studySession.endTime) &&
+                studySession.endTime > studySession.startTime
+            )
+            .sort((first, second) =>
+                first.startTime.localeCompare(second.startTime)
+            );
+
+        elements.todayScheduleList.replaceChildren();
+
+        sessions.forEach(studySession => {
+            const course = coursesById.get(String(studySession.courseId));
+            const item = document.createElement("article");
+            item.className = "today-schedule-item";
+
+            const time = document.createElement("div");
+            time.className = "today-schedule-time";
+
+            const start = document.createElement("strong");
+            start.textContent = formatClockTime(studySession.startTime);
+
+            const end = document.createElement("span");
+            end.textContent = `to ${formatClockTime(studySession.endTime)}`;
+            time.append(start, end);
+
+            const details = document.createElement("div");
+            details.className = "today-schedule-details";
+
+            const title = document.createElement("strong");
+            title.textContent =
+                studySession.topic ||
+                course?.name ||
+                "Study session";
+
+            const courseName = document.createElement("span");
+            courseName.textContent = course?.name || "Study session";
+            details.append(title, courseName);
+
+            item.append(time, details);
+
+            const status = String(studySession.status || "").trim();
+            if (status) {
+                const badge = document.createElement("span");
+                badge.className =
+                    `schedule-status ${status.toLowerCase().replace(/\s+/g, "-")}`;
+                badge.textContent = status;
+                item.appendChild(badge);
+            }
+
+            elements.todayScheduleList.appendChild(item);
+        });
+
+        const hasSessions = sessions.length > 0;
+        elements.todayScheduleEmpty.hidden = hasSessions;
+        elements.todayScheduleList.hidden = !hasSessions;
+    }
+
+function renderCourseProgress() {
+        if (!elements.courseProgressList || !elements.courseProgressEmpty) {
+            return;
+        }
+
+        const activeCourses = studentCourses.filter(
+            course => course.isArchived !== true
+        );
+
+        elements.courseProgressList.replaceChildren();
+
+        activeCourses.forEach(course => {
+            const courseTasks = studentTasks.filter(
+                task =>
+                    course.id != null &&
+                    task.courseId != null &&
+                    String(task.courseId) === String(course.id)
+            );
+            const completedTasks = courseTasks.filter(isTaskCompleted).length;
+            const item = document.createElement("article");
+            item.className = "course-progress-item";
+
+            const heading = document.createElement("div");
+            heading.className = "course-progress-heading";
+
+            const name = document.createElement("strong");
+            name.textContent = course.name || "Untitled course";
+            heading.appendChild(name);
+
+            if (courseTasks.length > 0) {
+                const percentage = Math.round(
+                    (completedTasks / courseTasks.length) * 100
+                );
+                const percentageLabel = document.createElement("span");
+                percentageLabel.textContent = `${percentage}%`;
+                heading.appendChild(percentageLabel);
+
+                const track = document.createElement("div");
+                track.className = "course-progress-track";
+                track.setAttribute("role", "progressbar");
+                track.setAttribute("aria-valuemin", "0");
+                track.setAttribute("aria-valuemax", "100");
+                track.setAttribute("aria-valuenow", String(percentage));
+                track.setAttribute(
+                    "aria-label",
+                    `${course.name || "Course"} task completion`
+                );
+
+                const fill = document.createElement("span");
+                fill.className = "course-progress-fill";
+                fill.style.width = `${percentage}%`;
+                track.appendChild(fill);
+
+                const summary = document.createElement("small");
+                summary.textContent =
+                    `${completedTasks} of ${courseTasks.length} tasks completed`;
+                item.append(heading, track, summary);
+            } else {
+                const status = document.createElement("span");
+                status.className = "course-progress-untracked";
+                status.textContent = "No tasks linked yet";
+                item.append(heading, status);
+            }
+
+            elements.courseProgressList.appendChild(item);
+        });
+
+        elements.courseProgressEmpty.hidden = activeCourses.length > 0;
+        elements.courseProgressList.hidden = activeCourses.length === 0;
+    }
+
+function parseActivityTimestamp(value) {
+        if (typeof value !== "string" || !value.trim()) {
+            return null;
+        }
+
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+function getPomodoroHistory() {
+        const history = StudyFlowStorage.get(pomodoroHistoryKey, []);
+        if (!Array.isArray(history)) {
+            return [];
+        }
+
+        const seenIds = new Set();
+        return history.filter(record => {
+            if (
+                !record ||
+                typeof record !== "object" ||
+                String(record.userId) !== userId ||
+                record.mode !== "focus" ||
+                !Number.isInteger(record.durationMinutes) ||
+                record.durationMinutes <= 0 ||
+                !parseActivityTimestamp(record.completedAt) ||
+                record.id == null
+            ) {
+                return false;
+            }
+
+            const recordId = String(record.id);
+            if (seenIds.has(recordId)) {
+                return false;
+            }
+
+            seenIds.add(recordId);
+            return true;
+        });
+    }
+
+function formatActivityDate(date) {
+        return date.toLocaleString(undefined, {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    }
+
+function renderRecentActivity() {
+        if (!elements.recentActivityList || !elements.recentActivityEmpty) {
+            return;
+        }
+
+        const activities = [];
+        const addActivity = (dateValue, label, title, href, icon) => {
+            const date = parseActivityTimestamp(dateValue);
+            if (!date) return;
+
+            activities.push({ date, label, title, href, icon });
+        };
+
+        studentTasks.forEach(task => {
+            addActivity(
+                task.createdAt,
+                "New task",
+                task.title || "Untitled task",
+                "tasks.html",
+                "check-circle.svg"
+            );
+
+            if (isTaskCompleted(task)) {
+                addActivity(
+                    task.completedAt,
+                    "Completed task",
+                    task.title || "Untitled task",
+                    "tasks.html",
+                    "award.svg"
+                );
+            }
+        });
+
+        studentCourses.forEach(course => {
+            addActivity(
+                course.createdAt,
+                "New course",
+                course.name || "Untitled course",
+                "courses.html",
+                "book-open.svg"
+            );
+        });
+
+        studentSessions.forEach(studySession => {
+            const course = studentCourses.find(
+                item =>
+                    item.id != null &&
+                    studySession.courseId != null &&
+                    String(item.id) === String(studySession.courseId)
+            );
+            addActivity(
+                studySession.createdAt,
+                "Added a study session",
+                studySession.topic || course?.name || "Study session",
+                "schedule.html",
+                "calendar.svg"
+            );
+        });
+
+        getPomodoroHistory().forEach(record => {
+            addActivity(
+                record.completedAt,
+                "Completed focus session",
+                `${record.durationMinutes} minutes of focused study`,
+                "progress.html",
+                "clock.svg"
+            );
+        });
+
+        activities.sort((first, second) => second.date - first.date);
+        const recentActivities = activities.slice(0, 6);
+        elements.recentActivityList.replaceChildren();
+
+        recentActivities.forEach(activity => {
+            const item = document.createElement("a");
+            item.className = "recent-activity-item";
+            item.href = activity.href;
+
+            const icon = document.createElement("span");
+            icon.className = "recent-activity-icon";
+
+            const image = document.createElement("img");
+            image.src = `../assets/icons/${activity.icon}`;
+            image.alt = "";
+            image.setAttribute("aria-hidden", "true");
+            icon.appendChild(image);
+
+            const details = document.createElement("span");
+            details.className = "recent-activity-details";
+
+            const title = document.createElement("strong");
+            title.textContent = activity.title;
+
+            const label = document.createElement("small");
+            label.textContent = activity.label;
+            details.append(title, label);
+
+            const date = document.createElement("time");
+            date.dateTime = activity.date.toISOString();
+            date.textContent = formatActivityDate(activity.date);
+
+            item.append(icon, details, date);
+            elements.recentActivityList.appendChild(item);
+        });
+
+        const hasActivities = recentActivities.length > 0;
+        elements.recentActivityEmpty.hidden = hasActivities;
+        elements.recentActivityList.hidden = !hasActivities;
+    }
 
 
     if (elements.logoutButton) {
-        elements.logoutButton.addEventListener("click", () => {
-            const shouldLogout = window.confirm(
-                "Are you sure you want to log out?"
-            );
-
-            if (!shouldLogout) {
-                return;
-            }
+        elements.logoutButton.addEventListener("click", async () => {
+            if (!await StudyFlowLogout.confirm()) return;
 
             StudyFlowStorage.clearSession();
             window.location.href = "login.html";
@@ -596,16 +919,27 @@ function closeSidebar() {
         renderTodayTasks();
         renderUpcomingDeadlines();
         renderWeeklyActivity();
+        renderTodaySchedule();
+        renderCourseProgress();
+        renderRecentActivity();
     }
 
     window.addEventListener("storage", event => {
+        if (event.key === pomodoroHistoryKey) {
+            renderRecentActivity();
+            return;
+        }
+
         const recordKeys = {
             "studyflow_courses": "courses",
             "studyflow_tasks": "tasks",
             "studyflow_schedule": "sessions"
         };
 
-        if (!Object.prototype.hasOwnProperty.call(recordKeys, event.key)) {
+        if (
+            event.key === null ||
+            !Object.prototype.hasOwnProperty.call(recordKeys, event.key)
+        ) {
             return;
         }
 
@@ -617,6 +951,25 @@ function closeSidebar() {
             studentSessions = getStudentRecords("studyflow_schedule");
         }
 
+        renderDashboard();
+    });
+
+    window.addEventListener("studyflow:pomodoro-history-changed", event => {
+        if (event.detail?.userId !== userId) {
+            return;
+        }
+
+        renderRecentActivity();
+    });
+
+    window.addEventListener("pageshow", event => {
+        if (!event.persisted) {
+            return;
+        }
+
+        studentCourses = getStudentRecords("studyflow_courses");
+        studentTasks = getStudentRecords("studyflow_tasks");
+        studentSessions = getStudentRecords("studyflow_schedule");
         renderDashboard();
     });
 

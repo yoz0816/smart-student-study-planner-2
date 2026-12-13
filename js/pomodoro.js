@@ -30,8 +30,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const userId = String(currentUser.id);
 
-    const FOCUS_DURATION = 25 * 60 * 1000;
-    const BREAK_DURATION = 5 * 60 * 1000;
+    const savedSettings = StudyFlowStorage.getStudentSettings(userId);
+    const savedStudyPreferences =
+        savedSettings.study && typeof savedSettings.study === "object"
+            ? savedSettings.study
+            : {};
+    const focusMinutes =
+        Number.isInteger(savedStudyPreferences.sessionMinutes) &&
+        savedStudyPreferences.sessionMinutes >= 5 &&
+        savedStudyPreferences.sessionMinutes <= 120
+            ? savedStudyPreferences.sessionMinutes
+            : 25;
+    const shortBreakMinutes =
+        Number.isInteger(savedStudyPreferences.shortBreakMinutes) &&
+        savedStudyPreferences.shortBreakMinutes >= 1 &&
+        savedStudyPreferences.shortBreakMinutes <= 30
+            ? savedStudyPreferences.shortBreakMinutes
+            : 5;
+    const FOCUS_DURATION = focusMinutes * 60 * 1000;
+    const BREAK_DURATION = shortBreakMinutes * 60 * 1000;
 
     const STATE_KEY =
         `studyflow_pomodoro_state_${encodeURIComponent(userId)}`;
@@ -140,7 +157,7 @@ function recordCompletedFocus(completionId) {
             id: completionId,
             userId,
             mode: "focus",
-            durationMinutes: 25,
+            durationMinutes: focusMinutes,
             completedAt: new Date().toISOString()
         });
 
@@ -148,22 +165,32 @@ function recordCompletedFocus(completionId) {
             console.error(
                 "StudyFlow: unable to save completed Pomodoro session."
             );
+            return;
         }
+
+        window.dispatchEvent(new CustomEvent(
+            "studyflow:pomodoro-history-changed",
+            { detail: { userId } }
+        ));
     }
 
 function getFocusStatistics() {
         const history = getHistory();
 
-        const totalSessions = history.filter(record =>
+        const completedSessions = history.filter(record =>
             record &&
             record.userId === userId &&
             record.mode === "focus" &&
-            record.durationMinutes === 25
-        ).length;
+            Number.isInteger(record.durationMinutes) &&
+            record.durationMinutes > 0
+        );
 
         return {
-            sessions: totalSessions,
-            minutes: totalSessions * 25
+            sessions: completedSessions.length,
+            minutes: completedSessions.reduce(
+                (total, record) => total + record.durationMinutes,
+                0
+            )
         };
     }
 function completeTimer() {
@@ -207,7 +234,7 @@ function reconcileTimer() {
     widget.innerHTML = `
         <button class="pomodoro-launcher" type="button" aria-expanded="false" aria-controls="pomodoro-panel" aria-label="Open Pomodoro timer">
             <span class="pomodoro-launcher-dot"></span>
-            <span class="pomodoro-launcher-time">25:00</span>
+            <span class="pomodoro-launcher-time">${String(focusMinutes).padStart(2, "0")}:00</span>
         </button>
 
         <div class="pomodoro-panel" id="pomodoro-panel" hidden>
@@ -234,7 +261,7 @@ function reconcileTimer() {
 
             <div class="pomodoro-clock">
                 <div class="pomodoro-time" role="timer" aria-label="Time remaining" aria-live="off">
-                    25:00
+                    ${String(focusMinutes).padStart(2, "0")}:00
                 </div>
 
                 <p class="pomodoro-status">
@@ -266,7 +293,7 @@ function reconcileTimer() {
             </div>
 
             <p class="pomodoro-hint">
-                Focus for 25 minutes, then take a 5-minute break.
+                Focus for ${focusMinutes} minutes, then take a ${shortBreakMinutes}-minute break.
             </p>
         </div>
     `;

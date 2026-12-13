@@ -32,6 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const get = id => document.getElementById(id);
     const form = get("profile-form");
+    const formPanel = get("personal-info-panel");
+    const editProfileButton = get("edit-profile-button");
     const message = get("profile-message");
     const photoInput = get("profile-photo-input");
     const uploadButton = get("upload-photo-button");
@@ -131,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         get("overview-student-id").textContent = displayValue(currentUser.studentId);
         get("overview-department").textContent = displayValue(currentUser.department);
         get("overview-year").textContent = displayValue(currentUser.academicYear);
+        get("overview-phone").textContent = displayValue(currentUser.phone);
         get("member-since").textContent = formatMemberDate(currentUser.createdAt);
         get("topbar-name").textContent = name;
 
@@ -149,6 +152,12 @@ document.addEventListener("DOMContentLoaded", () => {
         fields.phone.value = currentUser.phone || "";
         saveOriginalValues();
         updateProfileDisplay();
+    }
+
+    function setEditing(isEditing) {
+        formPanel.hidden = !isEditing;
+        editProfileButton.setAttribute("aria-expanded", String(isEditing));
+        editProfileButton.textContent = isEditing ? "Close editor" : "Edit profile";
     }
 
     function refreshUsers() {
@@ -203,16 +212,31 @@ document.addEventListener("DOMContentLoaded", () => {
         currentUser = updatedUser;
         populateForm();
         showMessage("Your profile has been updated successfully.", "success");
+        setEditing(false);
+    });
+
+    editProfileButton.addEventListener("click", () => {
+        if (formPanel.hidden) {
+            clearMessage();
+            setEditing(true);
+            fields.fullName.focus();
+            return;
+        }
+
+        populateForm();
+        clearMessage();
+        setEditing(false);
     });
 
     cancelButton.addEventListener("click", () => {
         populateForm();
         clearMessage();
+        setEditing(false);
     });
 
     uploadButton.addEventListener("click", () => photoInput.click());
 
-    photoInput.addEventListener("change", () => {
+    photoInput.addEventListener("change", async () => {
         const file = photoInput.files && photoInput.files[0];
         if (!file) return;
 
@@ -223,26 +247,27 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (file.size > 1024 * 1024) {
-            showMessage("Your profile picture must be 1 MB or smaller.", "error");
+        if (file.size > 5 * 1024 * 1024) {
+            showMessage("Your profile picture must be 5 MB or smaller.", "error");
             photoInput.value = "";
             return;
         }
 
-        const reader = new FileReader();
-        reader.addEventListener("load", () => {
-            if (typeof reader.result !== "string") {
-                showMessage("Unable to read that image. Please try another file.", "error");
-                return;
-            }
-            selectedPhoto = reader.result;
+        uploadButton.disabled = true;
+
+        try {
+            selectedPhoto = await StudyFlowStorage.compressProfilePhoto(file);
             setAvatar(get("profile-photo"), selectedPhoto, fields.fullName.value);
             setAvatar(get("editor-avatar"), selectedPhoto, fields.fullName.value);
             removePhotoButton.hidden = false;
             clearMessage();
-        });
-        reader.addEventListener("error", () => showMessage("Unable to read that image. Please try again.", "error"));
-        reader.readAsDataURL(file);
+        } catch (error) {
+            console.error("StudyFlow Profile: Unable to process profile picture.", error);
+            showMessage("Unable to process that image. Please choose another JPG, PNG, or WebP file.", "error");
+        } finally {
+            uploadButton.disabled = false;
+            photoInput.value = "";
+        }
     });
 
     removePhotoButton.addEventListener("click", () => {
@@ -261,8 +286,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (logoutButton) {
-        logoutButton.addEventListener("click", () => {
-            if (!window.confirm("Are you sure you want to log out?")) return;
+        logoutButton.addEventListener("click", async () => {
+            if (!await StudyFlowLogout.confirm()) return;
             StudyFlowStorage.clearSession();
             window.location.href = "login.html";
         });

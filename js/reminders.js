@@ -40,8 +40,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const getElement = id => document.getElementById(id);
 
     const elements = {
-        userName: getElement("sidebar-user-name"),
-        userAvatar: getElement("user-avatar"),
+        userName: getElement("profile-name"),
+        userAvatar: getElement("profile-avatar"),
+        currentDate: getElement("current-date"),
         logoutButton: getElement("logout-button"),
 
         totalCount: getElement("reminder-total-count"),
@@ -119,9 +120,18 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.userName.textContent = fullName;
     }
 
-    if (elements.userAvatar) {
-        elements.userAvatar.textContent =
-            fullName.charAt(0).toUpperCase();
+    StudyFlowStorage.renderProfileAvatar(elements.userAvatar, currentUser);
+
+    if (elements.currentDate) {
+        elements.currentDate.textContent = new Date().toLocaleDateString(
+            "en-US",
+            {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
     }
 
     const STORAGE_KEY = "studyflow_reminders";
@@ -1250,7 +1260,7 @@ function sendReminderNotification(reminder) {
                 {
                     body: `${reminder.title} — ${formatTime(reminder.time)}`,
                     tag: `studyflow-reminder-${reminder.id}`,
-                    icon: "../assets/images/favicon.png"
+                    icon: "../assets/logo/favicon-32.png"
                 }
             );
 
@@ -1477,14 +1487,8 @@ function toggleSidebar() {
 
     elements.logoutButton?.addEventListener(
         "click",
-        () => {
-            const confirmed = window.confirm(
-                "Are you sure you want to log out?"
-            );
-
-            if (!confirmed) {
-                return;
-            }
+        async () => {
+            if (!await StudyFlowLogout.confirm()) return;
 
             StudyFlowStorage.clearSession();
 

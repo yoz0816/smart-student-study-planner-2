@@ -5,6 +5,9 @@ const StudyFlowStorage = (() => {
         USERS: "studyflow_users",
         SESSION: "studyflow_session"
     };
+    const STUDENT_SETTINGS_PREFIX = "studyflow_settings_";
+    const MAX_PROFILE_PHOTO_DIMENSION = 512;
+    const MAX_STORED_PROFILE_PHOTO_BYTES = 512 * 1024;
 
 function get(key, fallback = null) {
         try {
@@ -66,6 +69,143 @@ function getSession() {
         return get(KEYS.SESSION, null);
     }
 
+function getStudentSettingsKey(userId) {
+        if (typeof userId !== "string" || !userId.trim()) {
+            return null;
+        }
+
+        return `${STUDENT_SETTINGS_PREFIX}${encodeURIComponent(userId)}`;
+    }
+
+function getStudentSettings(userId) {
+        const key = getStudentSettingsKey(userId);
+        if (!key) return {};
+
+        const settings = get(key, {});
+
+        if (
+            !settings ||
+            typeof settings !== "object" ||
+            Array.isArray(settings)
+        ) {
+            console.warn("Invalid student settings; using defaults.");
+            return {};
+        }
+
+        return settings;
+    }
+
+function saveStudentSettings(userId, settings) {
+        const key = getStudentSettingsKey(userId);
+
+        if (
+            !key ||
+            !settings ||
+            typeof settings !== "object" ||
+            Array.isArray(settings)
+        ) {
+            console.error("Invalid student settings data.");
+            return false;
+        }
+
+        return set(key, settings);
+    }
+
+function renderProfileAvatar(element, user) {
+        if (!element) return;
+
+        element.replaceChildren();
+
+        const name = typeof user.fullName === "string" && user.fullName.trim()
+            ? user.fullName.trim()
+            : "Student";
+        const photo = typeof user.profilePhoto === "string"
+            ? user.profilePhoto
+            : "";
+
+        if (photo) {
+            const image = document.createElement("img");
+            image.src = photo;
+            image.alt = `${name}'s profile picture`;
+            element.appendChild(image);
+            return;
+        }
+
+        element.textContent = name.charAt(0).toUpperCase();
+    }
+
+async function compressProfilePhoto(file) {
+        if (!(file instanceof Blob) || typeof createImageBitmap !== "function") {
+            throw new Error("Profile photo processing is unavailable.");
+        }
+
+        const image = await createImageBitmap(file);
+
+        try {
+            if (!image.width || !image.height) {
+                throw new Error("The selected profile photo has invalid dimensions.");
+            }
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Profile photo processing is unavailable.");
+            }
+
+            let scale = Math.min(
+                1,
+                MAX_PROFILE_PHOTO_DIMENSION / Math.max(image.width, image.height)
+            );
+
+            while (true) {
+                canvas.width = Math.max(1, Math.round(image.width * scale));
+                canvas.height = Math.max(1, Math.round(image.height * scale));
+                context.imageSmoothingQuality = "high";
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                const blob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(
+                        result => {
+                            if (result) {
+                                resolve(result);
+                            } else {
+                                reject(new Error("Unable to encode the profile photo."));
+                            }
+                        },
+                        "image/webp",
+                        0.82
+                    );
+                });
+
+                if (blob.size <= MAX_STORED_PROFILE_PHOTO_BYTES) {
+                    return await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.addEventListener("load", () => {
+                            if (typeof reader.result === "string") {
+                                resolve(reader.result);
+                            } else {
+                                reject(new Error("Unable to read the processed profile photo."));
+                            }
+                        }, { once: true });
+                        reader.addEventListener("error", () => {
+                            reject(reader.error || new Error("Unable to read the processed profile photo."));
+                        }, { once: true });
+                        reader.readAsDataURL(blob);
+                    });
+                }
+
+                if (Math.max(canvas.width, canvas.height) <= 64) {
+                    throw new Error("The profile photo could not be compressed enough to save.");
+                }
+
+                scale *= 0.75;
+            }
+        } finally {
+            image.close();
+        }
+    }
+
 function saveSession(session) {
         if (
             !session ||
@@ -90,6 +230,11 @@ function clearSession() {
         getUsers,
         saveUsers,
         getSession,
+        getStudentSettingsKey,
+        getStudentSettings,
+        saveStudentSettings,
+        renderProfileAvatar,
+        compressProfilePhoto,
         saveSession,
         clearSession
     };
@@ -102,7 +247,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const CHECK_INTERVAL = 15000;
     const REMINDERS_KEY = "studyflow_reminders";
-
     const USERS_KEY = "studyflow_users";
     const SESSION_KEY = "studyflow_session";
 
@@ -238,6 +382,21 @@ function checkStudentReminders() {
         const active = getActiveStudentSession();
 
         if (!active) return;
+
+        const settings = StudyFlowStorage.getStudentSettings(active.user.id);
+        const notificationSettings =
+            settings.notifications &&
+            typeof settings.notifications === "object" &&
+            !Array.isArray(settings.notifications)
+                ? settings.notifications
+                : {};
+
+        if (
+            notificationSettings.enabled === false ||
+            notificationSettings.reminders === false
+        ) {
+            return;
+        }
 
         const userId = String(active.user.id);
         const reminders = StudyFlowStorage.get(REMINDERS_KEY, []);

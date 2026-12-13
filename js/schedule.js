@@ -73,8 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const userName = currentUser.fullName || "Student";
 
     elements.profileName.textContent = userName;
-    elements.profileAvatar.textContent =
-        userName.charAt(0).toUpperCase();
+    StudyFlowStorage.renderProfileAvatar(elements.profileAvatar, currentUser);
 
 
 function updateCurrentDate() {
@@ -851,12 +850,8 @@ function handleSessionAction(event) {
     }
 
 
-function handleLogout() {
-        const confirmed = window.confirm(
-            "Are you sure you want to log out?"
-        );
-
-        if (!confirmed) return;
+async function handleLogout() {
+    if (!await StudyFlowLogout.confirm()) return;
 
         StudyFlowStorage.clearSession();
 

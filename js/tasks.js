@@ -120,10 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
         elements.profileName.textContent = userName;
     }
 
-    if (elements.profileAvatar) {
-        elements.profileAvatar.textContent =
-            userName.charAt(0).toUpperCase();
-    }
+    StudyFlowStorage.renderProfileAvatar(elements.profileAvatar, currentUser);
 
     if (elements.currentDate) {
         elements.currentDate.textContent =
@@ -1168,12 +1165,8 @@ function closeSidebar() {
         "change",
         renderTasks
     );
-    elements.logoutButton.addEventListener("click", () => {
-        const confirmed = window.confirm(
-            "Are you sure you want to log out?"
-        );
-
-        if (!confirmed) return;
+    elements.logoutButton.addEventListener("click", async () => {
+        if (!await StudyFlowLogout.confirm()) return;
 
         StudyFlowStorage.clearSession();
 
