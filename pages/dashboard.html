@@ -12,10 +12,12 @@
         <link rel="apple-touch-icon" sizes="180x180" href="../assets/logo/apple-touch-icon.png">
         <link rel="stylesheet" href="../css/style.css">
         <link rel="stylesheet" href="../css/theme.css">
+        <link rel="stylesheet" href="../css/logout-dialog.css">
         <link rel="stylesheet" href="../css/promodoro.css">
         <link rel="stylesheet" href="../css/dashboard.css">
 
         <script src="../js/storage.js" defer></script>
+        <script src="../js/logout-dialog.js" defer></script>
         <script src="../js/theme.js" defer></script>
         <script src="../js/pomodoro.js" defer></script>
         <script src="../js/dashboard.js" defer></script>
@@ -33,7 +35,7 @@
                 <p class="sidebar-label">WORKSPACE</p>
                 <nav class="sidebar-nav" aria-label="Student navigation">
 
-                    <a href="dashboard.html" class="nav-link">
+                    <a href="dashboard.html" class="nav-link active" aria-current="page">
                         <span class="nav-icon">
                             <img src="../assets/icons/dashboard.svg" alt="">
                         </span>
@@ -87,22 +89,16 @@
                         </span>
                         <span>My Profile</span>
                     </a>
+                    <a href="settings.html" class="nav-link">
+                        <span class="nav-icon">
+                            <img src="../assets/icons/settings.svg" alt="">
+                        </span>
+                        <span>Settings</span>
+                    </a>
                 </nav>
             </div>
 
             <div class="sidebar-bottom">
-
-                <div class="sidebar-help">
-                    <div class="help-icon">
-                        <img src="../assets/icons/sparkles.svg" alt="">
-                    </div>
-
-                    <h3>Stay consistent!</h3>
-                    <p>
-                        Small study sessions can lead to big achievements.
-                    </p>
-                </div>
-
                 <button class="logout-button" id="logout-button" type="button">
                     <span class="nav-icon">
                         <img src="../assets/icons/log-out.svg" alt="">
@@ -249,6 +245,31 @@
                             <div class="task-list" id="today-task-list"></div>
                         </section>
 
+                        <section class="dashboard-panel schedule-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Today's Study Schedule</h2>
+                                    <p>Today's sessions with their current status.</p>
+                                </div>
+                                <a href="schedule.html" class="panel-link">
+                                    View schedule
+                                    <img src="../assets/icons/arrow-right.svg" alt="" aria-hidden="true">
+                                </a>
+                            </div>
+                            <div class="empty-state compact-empty" id="today-schedule-empty">
+                                <div class="empty-state-icon">
+                                    <img src="../assets/icons/calendar.svg" alt="" aria-hidden="true">
+                                </div>
+                                <h3>No sessions scheduled</h3>
+                                <p>Your study sessions for today will appear here.</p>
+                                <a href="schedule.html" class="btn btn-primary">
+                                    <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                    Plan a session
+                                </a>
+                            </div>
+                            <div class="today-schedule-list" id="today-schedule-list"></div>
+                        </section>
+
                         <section class="dashboard-panel deadlines-panel">
                             <div class="panel-heading">
                                 <div>
@@ -269,6 +290,31 @@
                                 <p>You're all clear for now.</p>
                             </div>
                             <div class="deadline-list" id="deadline-list"></div>
+                        </section>
+
+                        <section class="dashboard-panel course-progress-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>My Course Progress</h2>
+                                    <p>Progress based on tasks linked to each course.</p>
+                                </div>
+                                <a href="courses.html" class="panel-link">
+                                    View courses
+                                    <img src="../assets/icons/arrow-right.svg" alt="" aria-hidden="true">
+                                </a>
+                            </div>
+                            <div class="empty-state compact-empty" id="course-progress-empty">
+                                <div class="empty-state-icon">
+                                    <img src="../assets/icons/book-open.svg" alt="" aria-hidden="true">
+                                </div>
+                                <h3>No active courses</h3>
+                                <p>Add a course to see its task progress here.</p>
+                                <a href="courses.html" class="btn btn-primary">
+                                    <img src="../assets/icons/plus.svg" alt="" aria-hidden="true">
+                                    Add a course
+                                </a>
+                            </div>
+                            <div class="course-progress-list" id="course-progress-list"></div>
                         </section>
 
                         <section class="dashboard-panel progress-panel">
@@ -377,6 +423,23 @@
                                     </span>
                                 </a>
                             </div>
+                        </section>
+
+                        <section class="dashboard-panel recent-activity-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Recent Activity</h2>
+                                    <p>Your latest recorded learning activity.</p>
+                                </div>
+                            </div>
+                            <div class="empty-state compact-empty" id="recent-activity-empty">
+                                <div class="empty-state-icon">
+                                    <img src="../assets/icons/sparkles.svg" alt="" aria-hidden="true">
+                                </div>
+                                <h3>No recent activity yet</h3>
+                                <p>Completed tasks, focus sessions, and new work will appear here.</p>
+                            </div>
+                            <div class="recent-activity-list" id="recent-activity-list"></div>
                         </section>
                     </div>
 
