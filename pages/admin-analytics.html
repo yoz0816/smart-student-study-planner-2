@@ -137,19 +137,17 @@
 
                         </div>
 
-                        <div class="admin-analytics-support-grid">
-                            <article class="admin-panel admin-recent-activity-panel">
-                                <div class="admin-panel-heading">
-                                    <div>
-                                        <span class="admin-section-kicker">DATED RECORDS</span>
-                                        <h3>Recent Academic Activity</h3>
-                                        <p>Recent activity stays visible for 3 days; only stored timestamps are used.</p>
-                                    </div>
+                        <section class="admin-panel admin-course-performance-panel" aria-labelledby="admin-course-performance-title">
+                            <div class="admin-panel-heading">
+                                <div>
+                                    <span class="admin-section-kicker">COURSE PERFORMANCE</span>
+                                    <h3 id="admin-course-performance-title">Academic Summary</h3>
+                                    <p>Task progress and completed study sessions for active courses.</p>
                                 </div>
-                                <div id="admin-recent-activity-list" class="admin-recent-activity-list" aria-live="polite"></div>
-                                <p id="admin-recent-activity-empty" class="admin-chart-empty" hidden>No academic activity was recorded in the last 3 days.</p>
-                            </article>
-                        </div>
+                            </div>
+                            <div id="admin-course-performance-list" class="admin-course-performance-list"></div>
+                            <p id="admin-course-performance-empty" class="admin-chart-empty" hidden>No active course records are available.</p>
+                        </section>
 
                         <article class="admin-panel admin-student-activity-panel" id="admin-student-activity" aria-labelledby="admin-student-activity-title">
                             <div class="admin-panel-heading admin-students-heading">
