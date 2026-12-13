@@ -150,21 +150,40 @@ function refreshAcademicRecords() {
     if (pageTitle) pageTitle.textContent = title;
     if (pageDescription) pageDescription.textContent = description;
 
-    const adminName = admin.fullName || "Administrator";
+function renderAdminIdentity() {
+        const adminName = admin.fullName || "Administrator";
+        const nameElement = get("admin-name");
+        const avatar = get("admin-avatar");
+        const topbarName = get("admin-topbar-name");
+        const topbarAvatar = get("admin-topbar-avatar");
 
-    if (get("admin-name")) {
-        get("admin-name").textContent = adminName;
+        if (nameElement) nameElement.textContent = adminName;
+        if (topbarName) topbarName.textContent = adminName;
+        if (avatar && typeof StudyFlowStorage.renderProfileAvatar === "function") {
+            StudyFlowStorage.renderProfileAvatar(avatar, admin);
+        } else if (avatar) {
+            avatar.textContent = adminName
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join("")
+                .toUpperCase();
+        }
+        if (topbarAvatar && typeof StudyFlowStorage.renderProfileAvatar === "function") {
+            StudyFlowStorage.renderProfileAvatar(topbarAvatar, admin);
+        } else if (topbarAvatar) {
+            topbarAvatar.textContent = adminName
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join("")
+                .toUpperCase();
+        }
     }
 
-    if (get("admin-avatar")) {
-        get("admin-avatar").textContent = adminName
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(part => part[0])
-            .join("")
-            .toUpperCase();
-    }
+    renderAdminIdentity();
 
     const currentDateElement = get("admin-current-date");
 
@@ -328,6 +347,38 @@ function refreshStudentOptions() {
 
         return course?.name || record.courseName || "—";
     };
+
+function formatDuration(minutes) {
+        return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+    }
+
+function getCourseSessionMinutes(record) {
+        if (String(record.status || "").toLowerCase() !== "completed") return 0;
+        if (typeof record.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(record.date)) return 0;
+
+        const [year, month, day] = record.date.split("-").map(Number);
+        const sessionDate = new Date(year, month - 1, day);
+        if (
+            sessionDate.getFullYear() !== year ||
+            sessionDate.getMonth() !== month - 1 ||
+            sessionDate.getDate() !== day
+        ) {
+            return 0;
+        }
+
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        if (record.date > todayKey) return 0;
+
+        const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+        const start = timePattern.exec(String(record.startTime || ""));
+        const end = timePattern.exec(String(record.endTime || ""));
+        if (!start || !end) return 0;
+
+        const startMinutes = Number(start[1]) * 60 + Number(start[2]);
+        const endMinutes = Number(end[1]) * 60 + Number(end[2]);
+        return endMinutes > startMinutes ? endMinutes - startMinutes : 0;
+    }
 
 function updateSidebarCounts() {
         const courseCount = get("sidebar-course-count");
@@ -864,7 +915,9 @@ function render() {
     const logout = get("admin-logout");
 
     if (logout) {
-        logout.addEventListener("click", () => {
+        logout.addEventListener("click", async () => {
+            if (!await StudyFlowLogout.confirm()) return;
+
             StudyFlowStorage.clearSession();
             window.location.replace(LOGIN_PAGE);
         });
@@ -888,6 +941,7 @@ function render() {
 
         refreshStudentIndex();
         refreshAcademicRecords();
+        renderAdminIdentity();
 
         refreshStudentOptions();
         updateSidebarCounts();
