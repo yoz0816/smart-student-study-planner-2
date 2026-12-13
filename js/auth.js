@@ -4,6 +4,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
     const message = document.getElementById("auth-message");
+    const adminSetupDialog = document.getElementById("admin-first-setup-dialog");
+    const adminSetupForm = document.getElementById("admin-first-setup-form");
+    const adminSetupPassword = document.getElementById("admin-first-setup-password");
+    const adminSetupConfirmation = document.getElementById("admin-first-setup-confirmation");
+    const adminSetupError = document.getElementById("admin-first-setup-error");
+    const adminSetupCancel = document.getElementById("admin-first-setup-cancel");
 
     if (typeof StudyFlowStorage === "undefined") {
         console.error("StudyFlowStorage is not available.");
@@ -15,12 +21,112 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let adminConfigPromise = null;
     let isSubmitting = false;
+    let resolveAdminSetup = null;
+    let pendingAdminPassword = null;
 
 function showMessage(text, type) {
         if (!message) return;
 
         message.textContent = text;
         message.className = `auth-message ${type}`;
+    }
+
+function requestAdminPassword() {
+        if (
+            !adminSetupDialog ||
+            !adminSetupForm ||
+            !adminSetupPassword ||
+            !adminSetupConfirmation ||
+            !adminSetupError ||
+            typeof adminSetupDialog.showModal !== "function"
+        ) {
+            throw new Error(
+                "First-time administrator password setup is unavailable."
+            );
+        }
+
+        if (resolveAdminSetup) {
+            throw new Error(
+                "Administrator password setup is already open."
+            );
+        }
+
+        adminSetupForm.reset();
+        adminSetupError.textContent = "";
+
+        return new Promise((resolve, reject) => {
+            resolveAdminSetup = resolve;
+
+            try {
+                adminSetupDialog.showModal();
+                adminSetupPassword.focus();
+            } catch (error) {
+                resolveAdminSetup = null;
+                reject(error);
+            }
+        });
+    }
+
+    if (
+        adminSetupDialog &&
+        adminSetupForm &&
+        adminSetupPassword &&
+        adminSetupConfirmation &&
+        adminSetupError &&
+        adminSetupCancel
+    ) {
+        adminSetupForm.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const password = adminSetupPassword.value;
+            const confirmation = adminSetupConfirmation.value;
+
+            if (password.length < 8 || password.length > 128) {
+                adminSetupError.textContent =
+                    "Your password must be between 8 and 128 characters.";
+                adminSetupPassword.focus();
+                return;
+            }
+
+            if (password !== confirmation) {
+                adminSetupError.textContent =
+                    "The passwords do not match. Please try again.";
+                adminSetupConfirmation.focus();
+                return;
+            }
+
+            pendingAdminPassword = password;
+            adminSetupDialog.close("save");
+        });
+
+        adminSetupCancel.addEventListener("click", () => {
+            adminSetupDialog.close("cancel");
+        });
+
+        adminSetupDialog.addEventListener("click", event => {
+            if (event.target === adminSetupDialog) {
+                adminSetupDialog.close("cancel");
+            }
+        });
+
+        adminSetupDialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            adminSetupDialog.close("cancel");
+        });
+
+        adminSetupDialog.addEventListener("close", () => {
+            const resolve = resolveAdminSetup;
+            const password = adminSetupDialog.returnValue === "save"
+                ? pendingAdminPassword
+                : null;
+
+            resolveAdminSetup = null;
+            pendingAdminPassword = null;
+            adminSetupForm.reset();
+            adminSetupError.textContent = "";
+
+            if (resolve) resolve(password);
+        });
     }
 
 function getUsers() {
@@ -167,6 +273,168 @@ async function verifyPassword(user, password, users) {
         return derived.passwordHash === user.passwordHash;
     }
 
+function hasConfiguredPassword(user) {
+        return Boolean(
+            user &&
+            (
+                (
+                    typeof user.password === "string" &&
+                    user.password.length > 0
+                ) ||
+                (
+                    user.passwordAlgorithm === "PBKDF2-SHA-256" &&
+                    typeof user.passwordHash === "string" &&
+                    user.passwordHash.length > 0 &&
+                    typeof user.passwordSalt === "string" &&
+                    user.passwordSalt.length > 0
+                )
+            )
+        );
+    }
+
+async function saveInitialAdminPassword(userId, password) {
+        const hashed = await hashPassword(password);
+        const users = getUsers();
+        const index = users.findIndex(account =>
+            String(account.id) === String(userId) &&
+            account.role === "admin" &&
+            account.isActive !== false
+        );
+
+        if (index === -1) {
+            throw new Error(
+                "This administrator account is no longer available."
+            );
+        }
+
+        const user = users[index];
+
+        if (hasConfiguredPassword(user)) {
+            return false;
+        }
+
+        delete user.password;
+        Object.assign(user, hashed);
+
+        if (!saveUsers(users)) {
+            throw new Error(
+                "Unable to save the administrator password. Please try again."
+            );
+        }
+
+        return true;
+    }
+
+async function changeAccountPassword(userId, role, currentPassword, newPassword) {
+        const session = StudyFlowStorage.getSession();
+
+        if (
+            !session ||
+            session.role !== role ||
+            String(session.userId) !== String(userId)
+        ) {
+            return { success: false, reason: "unauthorized" };
+        }
+
+        if (
+            typeof currentPassword !== "string" ||
+            typeof newPassword !== "string" ||
+            newPassword.length < 8 ||
+            newPassword.length > 128
+        ) {
+            return { success: false, reason: "invalid_password" };
+        }
+
+        const users = getUsers();
+        const user = users.find(account =>
+            String(account.id) === String(userId) &&
+            account.role === role &&
+            account.isActive !== false
+        );
+
+        if (!user || !(await verifyPassword(user, currentPassword, users))) {
+            return { success: false, reason: "incorrect_password" };
+        }
+
+        let latestUsers = getUsers();
+        let latestIndex = latestUsers.findIndex(account =>
+            String(account.id) === String(userId) &&
+            account.role === role &&
+            account.isActive !== false
+        );
+
+        if (latestIndex === -1) {
+            return { success: false, reason: "account_unavailable" };
+        }
+
+        let latestUser = latestUsers[latestIndex];
+
+        if (!(await verifyPassword(latestUser, currentPassword, latestUsers))) {
+            return { success: false, reason: "incorrect_password" };
+        }
+
+        const verifiedCredential = {
+            password: latestUser.password,
+            passwordHash: latestUser.passwordHash,
+            passwordSalt: latestUser.passwordSalt,
+            passwordAlgorithm: latestUser.passwordAlgorithm,
+            passwordIterations: latestUser.passwordIterations
+        };
+        const hashed = await hashPassword(newPassword);
+
+        latestUsers = getUsers();
+        latestIndex = latestUsers.findIndex(account =>
+            String(account.id) === String(userId) &&
+            account.role === role &&
+            account.isActive !== false
+        );
+
+        if (latestIndex === -1) {
+            return { success: false, reason: "account_unavailable" };
+        }
+
+        latestUser = latestUsers[latestIndex];
+        const credentialChanged = Object.keys(verifiedCredential).some(key =>
+            latestUser[key] !== verifiedCredential[key]
+        );
+
+        if (credentialChanged) {
+            return { success: false, reason: "account_changed" };
+        }
+
+        delete latestUser.password;
+        Object.assign(latestUser, hashed);
+
+        if (!saveUsers(latestUsers)) {
+            return { success: false, reason: "save_failed" };
+        }
+
+        return { success: true };
+    }
+
+async function changeStudentPassword(userId, currentPassword, newPassword) {
+        return changeAccountPassword(
+            userId,
+            "student",
+            currentPassword,
+            newPassword
+        );
+    }
+
+async function changeAdminPassword(userId, currentPassword, newPassword) {
+        return changeAccountPassword(
+            userId,
+            "admin",
+            currentPassword,
+            newPassword
+        );
+    }
+
+    window.StudyFlowAuth = Object.freeze({
+        changeStudentPassword,
+        changeAdminPassword
+    });
+
 async function loadAdminConfig() {
         if (!adminConfigPromise) {
             adminConfigPromise = fetch(ADMIN_CONFIG_PATH)
@@ -241,30 +509,16 @@ async function createAdminAccount(config) {
             };
         }
 
-        const password = window.prompt(
-            "First-time administrator setup\n\nCreate an administrator password (at least 8 characters):"
-        );
+        const password = await requestAdminPassword();
 
         if (password === null) {
             return null;
         }
 
-        if (password.length < 8) {
+        if (password.length < 8 || password.length > 128) {
             throw new Error(
-                "The administrator password must contain at least 8 characters."
+                "The administrator password must contain between 8 and 128 characters."
             );
-        }
-
-        const confirmation = window.prompt(
-            "Confirm your new administrator password:"
-        );
-
-        if (confirmation === null) {
-            return null;
-        }
-
-        if (password !== confirmation) {
-            throw new Error("The administrator passwords do not match.");
         }
 
         const hashed = await hashPassword(password);
@@ -392,9 +646,9 @@ function redirectIfLoggedIn() {
                     return;
                 }
 
-                if (password.length < 8) {
+                if (password.length < 8 || password.length > 128) {
                     showMessage(
-                        "Password must contain at least 8 characters.",
+                        "Password must contain between 8 and 128 characters.",
                         "error"
                     );
                     return;
@@ -562,7 +816,64 @@ function redirectIfLoggedIn() {
                     }
                 }
 
-                if (!user || !(await verifyPassword(user, password, users))) {
+                if (user && user.role === "admin" && !hasConfiguredPassword(user)) {
+                    if (user.isActive === false) {
+                        showMessage(
+                            "Your account has been deactivated. Please contact the administrator.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    const initialPassword = await requestAdminPassword();
+
+                    if (initialPassword === null) {
+                        showMessage(
+                            "Administrator setup was cancelled.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    const adminId = user.id;
+                    const saved = await saveInitialAdminPassword(
+                        adminId,
+                        initialPassword
+                    );
+
+                    if (!saved) {
+                        showMessage(
+                            "This administrator account was configured in another session. Log in with its current password.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    password = initialPassword;
+                    users = getUsers();
+                    user = users.find(account =>
+                        String(account.id) === String(adminId) &&
+                        account.role === "admin"
+                    );
+                }
+
+                if (!user) {
+                    showMessage(
+                        "Incorrect username, email, or password. Please try again.",
+                        "error"
+                    );
+                    return;
+                }
+
+                if (!password) {
+                    showMessage(
+                        "Please enter your password.",
+                        "error"
+                    );
+                    return;
+                }
+
+                if (!(await verifyPassword(user, password, users))) {
                     showMessage(
                         "Incorrect username, email, or password. Please try again.",
                         "error"
