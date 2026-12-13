@@ -9,10 +9,12 @@
     <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/logout-dialog.css">
     <link rel="stylesheet" href="../css/admin.css">
 
     <script src="../js/theme.js" defer></script>
     <script src="../js/storage.js" defer></script>
+    <script src="../js/logout-dialog.js" defer></script>
     <script src="../js/admin-academic.js" defer></script>
     </head>
 
@@ -56,6 +58,22 @@
                         <span class="admin-nav-count" id="sidebar-session-count">0</span>
                     </a>
 
+                    <div class="admin-sidebar-label">INSIGHTS</div>
+                    <a href="admin-analytics.html" class="sidebar-link">
+                        <img src="../assets/icons/trending-up.svg" alt="" class="admin-nav-icon">
+                        <span>Analytics</span>
+                    </a>
+
+                    <div class="admin-sidebar-label">SYSTEM</div>
+                    <a href="admin-profile.html" class="sidebar-link">
+                        <img src="../assets/icons/user.svg" alt="" class="admin-nav-icon">
+                        <span>Admin Profile</span>
+                    </a>
+                    <a href="admin-settings.html" class="sidebar-link">
+                        <img src="../assets/icons/settings.svg" alt="" class="admin-nav-icon">
+                        <span>Settings</span>
+                    </a>
+
                     <div class="admin-sidebar-label">WEBSITE</div>
                     <a href="../index.html" class="sidebar-link">
                         <img src="../assets/icons/home.svg" alt="" class="admin-nav-icon">
@@ -64,25 +82,7 @@
                     </a>
                 </nav>
 
-                <div class="admin-sidebar-note">
-                    <div class="admin-sidebar-note-icon">
-                        <img src="../assets/icons/shield-check.svg" alt="">
-                    </div>
-                    <strong>Administrator access</strong>
-                    <p>Manage student accounts and monitor platform activity.</p>
-                </div>
-
                 <div class="admin-sidebar-bottom">
-
-                    <div class="admin-sidebar-account">
-                        <div class="admin-avatar" id="admin-avatar">A</div>
-
-                        <div class="sidebar-user-info">
-                            <strong id="admin-name">Administrator</strong>
-                            <span>Administrator account</span>
-                        </div>
-                    </div>
-
                     <button type="button" class="admin-logout" id="admin-logout">
                         <img src="../assets/icons/log-out.svg" alt="">
                         <span>Log out</span>
@@ -101,14 +101,17 @@
                         <h1>Academic Tasks</h1>
                     </div>
                     <div class="admin-topbar-actions">
-                        <div class="admin-role-badge">
-                            <span class="admin-role-indicator"></span>
-                            <span>Administrator</span>
-                        </div>
                         <button type="button" class="sf-theme-toggle" id="themeToggle" aria-label="Switch theme" aria-pressed="false" title="Switch theme">
                             <img src="../assets/icons/sun.svg" alt="" class="theme-icon theme-icon-dark">
                             <img src="../assets/icons/moon.svg" alt="" class="theme-icon theme-icon-light">
                         </button>
+                        <a class="admin-topbar-profile" href="admin-profile.html" aria-label="View admin profile">
+                            <div class="admin-topbar-avatar" id="admin-topbar-avatar">A</div>
+                            <span class="admin-topbar-profile-copy">
+                                <strong id="admin-topbar-name">Administrator</strong>
+                                <small>Administrator</small>
+                            </span>
+                        </a>
                     </div>
                 </header>
 
