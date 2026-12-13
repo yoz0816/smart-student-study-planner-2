@@ -188,50 +188,6 @@
     padding-top: 28px;
 }
 
-.reminders-page .sidebar-help {
-    padding: 17px 15px;
-    margin-bottom: 19px;
-
-    border: 1px solid var(--accent-border);
-    border-radius: 13px;
-
-    background: var(--accent-soft);
-}
-
-.reminders-page .help-icon {
-    display: grid;
-    place-items: center;
-
-    width: 34px;
-    height: 34px;
-    margin-bottom: 12px;
-
-    border-radius: 10px;
-    background: var(--bg-elevated);
-}
-
-.reminders-page .help-icon img {
-    width: 19px;
-    height: 19px;
-    object-fit: contain;
-}
-
-.reminders-page .sidebar-help h3 {
-    margin: 0 0 6px;
-
-    color: var(--text-primary);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.reminders-page .sidebar-help p {
-    margin: 0;
-
-    color: var(--text-secondary);
-    font-size: 11px;
-    line-height: 1.65;
-}
-
 .reminders-page .logout-button {
     display: flex;
     align-items: center;
@@ -393,6 +349,25 @@
 .reminders-page .profile-info span {
     color: var(--text-muted);
     font-size: 10px;
+}
+.reminders-page .sidebar-personal-section {
+    margin-top: 25px;
+}
+
+.reminders-page .profile-mini-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.reminders-page .profile-mini-link:hover {
+    opacity: 0.88;
+}
+
+.reminders-page .profile-mini-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
 }
 
 .reminders-page .sf-theme-toggle {

@@ -449,7 +449,6 @@ html[data-theme="dark"] .admin-page .admin-empty-icon img {
 }
 
 html[data-theme="dark"] .nav-link.active .nav-icon img,
-html[data-theme="dark"] .help-icon img,
 html[data-theme="dark"] .decoration-star img,
 html[data-theme="dark"] .empty-state-icon img,
 html[data-theme="dark"] .progress-empty-icon img,
@@ -507,7 +506,6 @@ html[data-theme="dark"] .reminder-summary-icon.blue img {
 }
 
 html[data-theme="light"] .nav-link.active .nav-icon img,
-html[data-theme="light"] .help-icon img,
 html[data-theme="light"] .decoration-star img,
 html[data-theme="light"] .empty-state-icon img,
 html[data-theme="light"] .progress-empty-icon img,

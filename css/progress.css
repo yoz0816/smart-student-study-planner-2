@@ -187,50 +187,6 @@
     padding-top: 28px;
 }
 
-.progress-page .sidebar-help {
-    padding: 17px 15px;
-    margin-bottom: 19px;
-
-    border: 1px solid var(--accent-border);
-    border-radius: 13px;
-
-    background: var(--accent-soft);
-}
-
-.progress-page .help-icon {
-    display: grid;
-    place-items: center;
-
-    width: 34px;
-    height: 34px;
-    margin-bottom: 12px;
-
-    border-radius: 10px;
-    background: var(--bg-elevated);
-}
-
-.progress-page .help-icon img {
-    width: 19px;
-    height: 19px;
-    object-fit: contain;
-}
-
-.progress-page .sidebar-help h3 {
-    margin: 0 0 6px;
-
-    color: var(--text-primary);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.progress-page .sidebar-help p {
-    margin: 0;
-
-    color: var(--text-secondary);
-    font-size: 11px;
-    line-height: 1.65;
-}
-
 .progress-page .logout-button {
     display: flex;
     align-items: center;
@@ -382,6 +338,25 @@
 .progress-page .profile-info span {
     color: var(--text-muted);
     font-size: 10px;
+}
+.progress-page .sidebar-personal-section {
+    margin-top: 25px;
+}
+
+.progress-page .profile-mini-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.progress-page .profile-mini-link:hover {
+    opacity: 0.88;
+}
+
+.progress-page .profile-mini-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
 }
 
 
@@ -1008,6 +983,17 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     font-size: 10px;
 }
 
+.progress-page .course-progress-no-data {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.progress-page .progress-course-list[hidden] {
+    display: none;
+}
+
 .progress-page .progress-empty-state {
     display: flex;
     flex-direction: column;
@@ -1055,6 +1041,63 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
 .progress-page .progress-empty-state p {
     max-width: 360px;
     margin: 0 0 17px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.progress-page .progress-consistency-section {
+    margin-bottom: 30px;
+}
+
+.progress-page .study-consistency-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+}
+
+.progress-page .consistency-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 112px;
+    padding: 14px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.progress-page .consistency-metric > span {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.progress-page .consistency-metric > strong {
+    color: var(--text-primary);
+    font-size: clamp(17px, 1.7vw, 22px);
+    font-weight: 750;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.progress-page .consistency-metric > small {
+    margin-top: auto;
+    color: var(--text-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.progress-page .progress-inline-empty {
+    display: flex;
+    align-items: center;
+    min-height: 112px;
+    padding: 18px;
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border);
+    border-radius: 11px;
     color: var(--text-muted);
     font-size: 11px;
     line-height: 1.7;
@@ -1117,6 +1160,10 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     background: var(--blue);
 }
 
+.progress-page .weekly-chart-day.most-productive .weekly-chart-bar {
+    background: linear-gradient(to top, var(--accent), var(--purple));
+}
+
 .progress-page .weekly-chart-label {
     color: var(--text-muted);
     font-size: 10px;
@@ -1124,6 +1171,11 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
 }
 
 .progress-page .weekly-chart-day.today .weekly-chart-label {
+    color: var(--accent);
+}
+
+.progress-page .weekly-chart-day.most-productive .weekly-chart-label,
+.progress-page .weekly-chart-day.most-productive .weekly-chart-value {
     color: var(--accent);
 }
 
@@ -1139,15 +1191,30 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
     border-top: 1px solid var(--border);
 }
 
-.progress-page .progress-weekly-footer span {
+.progress-page .progress-weekly-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.progress-page .progress-weekly-total span {
     color: var(--text-muted);
     font-size: 11px;
 }
 
-.progress-page .progress-weekly-footer strong {
+.progress-page .progress-weekly-total strong {
     color: var(--accent);
     font-size: 14px;
     font-weight: 750;
+}
+
+.progress-page .progress-weekly-highlight {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: right;
 }
 
 .progress-page .dashboard-footer {
@@ -1401,6 +1468,14 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
         border-radius: 13px;
     }
 
+    .progress-page .study-consistency-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .progress-page .consistency-metric {
+        padding: 12px;
+    }
+
     .progress-page .progress-section-heading h2 {
         font-size: 17px;
     }
@@ -1455,6 +1530,14 @@ html[data-theme="light"] .progress-page .sf-theme-toggle .theme-icon-light {
         align-items: flex-start;
         flex-direction: column;
         gap: 7px;
+    }
+
+    .progress-page .progress-weekly-total {
+        width: 100%;
+    }
+
+    .progress-page .progress-weekly-highlight {
+        text-align: left;
     }
 
     .progress-page .dashboard-footer {
