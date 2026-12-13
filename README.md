@@ -84,7 +84,7 @@ To design and develop a responsive, user-friendly web application that enables u
 1. **Organize academic activities:** Allow students to create and manage courses and tasks with priorities, deadlines, searching, and filtering.
 2. **Improve time management:** Provide a study scheduling system that organizes sessions by date and time and prevents overlapping sessions.
 3. **Reduce missed deadlines:** Provide a reminder management system with optional browser notifications.
-4. **Encourage consistent study habits:** Implement a Pomodoro focus timer with 25-minute focus sessions and 5-minute breaks.
+4. **Encourage consistent study habits:** Provide a Pomodoro timer with configurable focus and short-break durations, defaulting to 25 and 5 minutes.
 5. **Monitor academic progress:** Present task completion, course progress, and study activity through visual summaries and statistics.
 6. **Support multiple user roles:** Provide separate student and administrator workflows.
 7. **Improve usability:** Deliver a responsive interface with light and dark themes.
@@ -125,22 +125,25 @@ A functional, well-structured frontend prototype that demonstrates how standard 
 | Study Schedule | Organize study sessions by date and time while preventing overlapping sessions. |
 | Progress Tracking | Monitor task completion, course progress, and study activity. |
 | Reminder Management | Create, edit, complete, undo, and delete academic reminders. |
-| Pomodoro Timer | Provides 25-minute focus sessions and 5-minute break sessions. |
+| Pomodoro Timer | Provides focus and short-break sessions, with default durations of 25 and 5 minutes. |
 | Focus Statistics | Tracks completed focus sessions and accumulated focus time. |
 | Browser Notifications | Displays due-reminder notifications when permission is granted and the application is running. |
 | Authentication | Allows students to register, log in, and log out. |
-| Theme Selection | Supports light and dark appearance modes. |
+| Profile Management | Update personal details and upload a profile photo. Images up to 5 MB are resized and compressed before storage. |
+| Settings | Change appearance, notification preferences, password, and study-session preferences. |
+| Theme Selection | Supports light and dark appearance modes, saved per student. |
 
 ### 3.2 Administrator Features
 
 | Feature | Description |
 |---|---|
-| Administrator Dashboard | Displays an overview of platform activity and available statistics. |
-| Student Management | View registered student accounts. |
+| Administrator Dashboard and Analytics | Review platform statistics, task completion, study activity, and course performance. |
+| Student Management | View registered student accounts and their academic summaries. |
 | Student Search | Search student accounts by name or email address. |
 | Account Management | Activate or deactivate student accounts. |
 | Recent Registrations | View recently registered students. |
-| Platform Overview | Monitor available student and academic activity statistics. |
+| Academic Records | Browse student courses, tasks, and scheduled sessions; edit or archive courses. |
+| Administrator Profile and Settings | Update the administrator profile photo and name, change the workspace theme, and update the password. |
 
 ---
 
@@ -191,43 +194,62 @@ smart-student-study-planner/
 │   ├── admin.css
 │   ├── auth.css
 │   ├── courses.css
-│   ├── promodoro.css
 │   ├── dashboard.css
+│   ├── logout-dialog.css
+│   ├── profile.css
 │   ├── progress.css
+│   ├── promodoro.css
 │   ├── reminders.css
 │   ├── schedule.css
+│   ├── settings.css
 │   ├── style.css
 │   ├── tasks.css
 │   └── theme.css
 │
 ├── js/
+│   ├── admin-academic.js
+│   ├── admin-profile.js
+│   ├── admin-settings.js
 │   ├── admin.js
 │   ├── auth.js
 │   ├── courses.js
 │   ├── dashboard.js
+│   ├── logout-dialog.js
 │   ├── pomodoro.js
+│   ├── profile.js
 │   ├── progress.js
 │   ├── reminders.js
 │   ├── schedule.js
+│   ├── settings.js
 │   ├── storage.js
 │   ├── tasks.js
 │   └── theme.js
 │
 ├── pages/
+│   ├── admin-analytics.html
+│   ├── admin-courses.html
 │   ├── admin-dashboard.html
+│   ├── admin-profile.html
+│   ├── admin-schedule.html
+│   ├── admin-settings.html
+│   ├── admin-tasks.html
 │   ├── courses.html
 │   ├── dashboard.html
 │   ├── login.html
+│   ├── profile.html
 │   ├── progress.html
 │   ├── register.html
 │   ├── reminders.html
 │   ├── schedule.html
+│   ├── settings.html
 │   └── tasks.html
 │
 ├── .gitignore
 ├── index.html
 └── README.md
 ```
+
+The JavaScript is divided by responsibility: `storage.js` handles LocalStorage access and shared profile-photo processing; `auth.js` handles student authentication and password operations; student feature scripts handle their associated pages; and the `admin-*.js` scripts handle administrator pages and academic records.
 
 ## 6. Installation and Setup
 
@@ -302,6 +324,7 @@ Using `localhost` allows the browser to load external assets and JSON configurat
 9. Create reminders for important academic activities.
 10. Use the Pomodoro timer to support productive study sessions.
 11. Review academic progress and study statistics.
+12. Update profile information and adjust appearance, notification, and study preferences.
 
 ### 7.2 Administrator Workflow
 
@@ -344,6 +367,8 @@ The administrator can:
 - Deactivate student accounts.
 - Review recent registrations.
 - Monitor available platform statistics.
+- Browse student courses, tasks, and scheduled sessions; edit or archive courses.
+- Update the administrator profile, workspace theme, and password.
 
 **Important:** The administrator profile configuration is publicly accessible through the frontend. The password is not stored in the JSON configuration file. This implementation is intended for an academic demonstration, not production-level authentication.
 
@@ -359,8 +384,8 @@ The timer provides two modes:
 
 | Mode | Duration |
 |---|---:|
-| Focus Session | 25 minutes |
-| Short Break | 5 minutes |
+| Focus Session | 25 minutes by default; configurable from 5 to 120 minutes |
+| Short Break | 5 minutes by default; configurable from 1 to 30 minutes |
 
 Available timer controls include:
 
@@ -380,10 +405,10 @@ Each student's timer state is stored separately using a user-specific LocalStora
 
 ### 8.3 Focus Session Tracking
 
-When a 25-minute focus session is successfully completed:
+When a focus session completes:
 
 - The completed focus session is recorded.
-- 25 focus minutes are added to the Pomodoro focus statistics.
+- The configured focus duration is added to the Pomodoro focus statistics.
 - The completed session is stored in the student's focus history.
 - The timer switches to the short-break mode.
 
@@ -418,14 +443,14 @@ StudyFlow uses the browser's Notification API to display notifications for due a
 3. Select **Enable notifications**.
 4. Allow notifications when the browser requests permission.
 
-When permission is granted, StudyFlow monitors reminders and displays a browser notification when a reminder becomes due.
+When permission is granted, StudyFlow monitors reminders and displays a browser notification when a reminder becomes due. Reminder notifications can be enabled or disabled in student settings.
 
 ### Notification Requirements
 
 - The browser must support the Notification API.
 - Notification permission must be granted.
 - The application must be accessed through a secure context, such as HTTPS or localhost.
-- StudyFlow must remain open in a browser page that loads its reminder-monitoring functionality.
+- StudyFlow must remain open in an authenticated application page that loads its reminder-monitoring functionality.
 
 ### Important Limitations
 
@@ -453,10 +478,13 @@ This allows users to retain their data between browser sessions without requirin
 | `studyflow_tasks` | Stores academic task records. |
 | `studyflow_schedule` | Stores study session records. |
 | `studyflow_reminders` | Stores academic reminder records. |
-| `studyflow_theme` | Stores the selected application theme. |
+| `studyflow_theme` | Stores the theme preference used outside student-specific settings, including the administrator workspace. |
+| `studyflow_settings_<userId>` | Stores an individual student's appearance, notification, and study preferences. |
 | `studyflow_notified_reminders_<userId>` | Stores notification history for an individual student. |
 | `studyflow_pomodoro_state_<userId>` | Stores an individual student's Pomodoro timer state. |
 | `studyflow_pomodoro_history_<userId>` | Stores completed Pomodoro focus sessions for an individual student. |
+
+Profile photos are stored in the `studyflow_users` records. Student and administrator profile pages accept images up to 5 MB, resize them to a maximum dimension of 512 pixels, and compress the stored image to 512 KB or less before saving.
 
 ### External Configuration
 
