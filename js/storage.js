@@ -262,7 +262,8 @@ function isProtectedPage() {
         "",
         "index.html",
         "login.html",
-        "register.html"
+        "register.html",
+        "password-recovery.html"
     ].includes(currentPage);
 }
 
@@ -464,14 +465,14 @@ function checkStudentReminders() {
                     notification.close();
 
                     if (
-                        !window.location.pathname.endsWith("/reminders.html")
+                        !window.location.pathname.endsWith("/notifications.html")
                     ) {
-                        const remindersPage =
+                        const notificationsPage =
                             window.location.pathname.includes("/pages/")
-                                ? "reminders.html"
-                                : "pages/reminders.html";
+                                ? "notifications.html"
+                                : "pages/notifications.html";
 
-                        window.location.href = remindersPage;
+                        window.location.href = notificationsPage;
                     }
                 };
 

@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const PBKDF2_ITERATIONS = 120000;
     const ADMIN_CONFIG_PATH = "../config/admin-config.json";
+    const PASSWORD_RESET_REQUESTS_KEY = "studyflow_password_reset_requests";
+    const RECOVERY_CODE_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
     let adminConfigPromise = null;
     let isSubmitting = false;
@@ -226,6 +228,374 @@ async function hashPassword(password, saltHex = null) {
         };
     }
 
+function generateRecoveryCode() {
+        const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+        return bytesToHex(bytes).toUpperCase().match(/.{8}/g).join("-");
+    }
+
+function normalizeRecoveryCode(code) {
+        return typeof code === "string"
+            ? code.replace(/[\s-]/g, "").toUpperCase()
+            : "";
+    }
+
+async function hashRecoveryCode(code, saltHex) {
+        if (!ensureCryptoSupport()) {
+            throw new Error("Recovery code hashing requires a secure browser context.");
+        }
+
+        const salt = hexToBytes(saltHex);
+        if (!salt) {
+            throw new Error("Invalid recovery code salt.");
+        }
+
+        const input = new TextEncoder().encode(
+            `${bytesToHex(salt)}:${normalizeRecoveryCode(code)}`
+        );
+        const digest = await window.crypto.subtle.digest("SHA-256", input);
+        return bytesToHex(new Uint8Array(digest));
+    }
+
+function equalHexValues(first, second) {
+        if (
+            typeof first !== "string" ||
+            typeof second !== "string" ||
+            first.length !== second.length
+        ) {
+            return false;
+        }
+
+        let difference = 0;
+        for (let index = 0; index < first.length; index++) {
+            difference |= first.charCodeAt(index) ^ second.charCodeAt(index);
+        }
+        return difference === 0;
+    }
+
+function getPasswordResetRequests() {
+        const requests = StudyFlowStorage.get(PASSWORD_RESET_REQUESTS_KEY, []);
+        return Array.isArray(requests) ? requests : null;
+    }
+
+function getActiveAdmin(adminId) {
+        const session = StudyFlowStorage.getSession();
+        if (
+            !session ||
+            session.role !== "admin" ||
+            String(session.userId) !== String(adminId)
+        ) {
+            return null;
+        }
+
+        return getUsers().find(user =>
+            String(user.id) === String(adminId) &&
+            user.role === "admin" &&
+            user.isActive !== false
+        ) || null;
+    }
+
+function getActiveStudentForRequest(request) {
+        return getUsers().find(user =>
+            String(user.id) === String(request.userId) &&
+            user.role === "student" &&
+            user.isActive !== false &&
+            String(user.email || "").toLowerCase() ===
+                String(request.email || "").toLowerCase()
+        ) || null;
+    }
+
+function clearExpiredRecoveryCode(request, now = Date.now()) {
+        const expiresAt = new Date(request.recoveryCodeExpiresAt).getTime();
+        if (
+            request.recoveryCodeHash &&
+            (!Number.isFinite(expiresAt) || expiresAt <= now)
+        ) {
+            delete request.recoveryCodeHash;
+            delete request.recoveryCodeSalt;
+            request.recoveryCodeExpiredAt = new Date(now).toISOString();
+            return true;
+        }
+        return false;
+    }
+
+function invalidateExpiredRecoveryCodes() {
+        const requests = getPasswordResetRequests();
+        if (!requests) {
+            console.error("StudyFlow password recovery: Request storage is invalid.");
+            return;
+        }
+
+        const now = Date.now();
+        const changed = requests.reduce((updated, request) =>
+            request &&
+            request.status === "Approved" &&
+            clearExpiredRecoveryCode(request, now) || updated,
+        false);
+        if (changed && !StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, requests)) {
+            console.error("StudyFlow password recovery: Expired codes could not be invalidated.");
+        }
+    }
+
+async function adminIssueStudentRecoveryCode(adminId, requestId) {
+        if (!getActiveAdmin(adminId)) {
+            return { success: false, reason: "unauthorized" };
+        }
+
+        const requests = getPasswordResetRequests();
+        if (!requests) {
+            return { success: false, reason: "storage_unavailable" };
+        }
+
+        const request = requests.find(item =>
+            item &&
+            String(item.id) === String(requestId) &&
+            ["Pending", "Approved"].includes(item.status)
+        );
+        const student = request && getActiveStudentForRequest(request);
+        if (!request || !student) {
+            return { success: false, reason: "account_unavailable" };
+        }
+
+        const now = Date.now();
+        let expiredCodesCleared = false;
+        for (const item of requests) {
+            if (
+                item &&
+                item.status === "Approved" &&
+                String(item.userId) === String(student.id)
+            ) {
+                expiredCodesCleared =
+                    clearExpiredRecoveryCode(item, now) || expiredCodesCleared;
+            }
+        }
+
+        const anotherActiveCode = requests.some(item =>
+            item &&
+            item.status === "Approved" &&
+            String(item.userId) === String(student.id) &&
+            item.recoveryCodeHash &&
+            new Date(item.recoveryCodeExpiresAt).getTime() > now
+        );
+        if (anotherActiveCode) {
+            if (expiredCodesCleared) {
+                StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, requests);
+            }
+            return { success: false, reason: "active_code_exists" };
+        }
+
+        const code = generateRecoveryCode();
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const saltHex = bytesToHex(salt);
+        const codeHash = await hashRecoveryCode(code, saltHex);
+        const approvedAt = new Date().toISOString();
+        const expiresAt = new Date(now + RECOVERY_CODE_EXPIRY_MS).toISOString();
+
+        const latestAdmin = getActiveAdmin(adminId);
+        const latestRequests = getPasswordResetRequests();
+        const latestRequest = latestRequests?.find(item =>
+            item &&
+            String(item.id) === String(requestId) &&
+            ["Pending", "Approved"].includes(item.status)
+        );
+        const latestStudent = latestRequest && getActiveStudentForRequest(latestRequest);
+        if (!latestAdmin || !latestRequest || !latestStudent) {
+            return { success: false, reason: "request_changed" };
+        }
+
+        const latestNow = Date.now();
+        for (const item of latestRequests) {
+            if (
+                item &&
+                item.status === "Approved" &&
+                String(item.userId) === String(latestStudent.id)
+            ) {
+                clearExpiredRecoveryCode(item, latestNow);
+            }
+        }
+        const hasActiveCode = latestRequests.some(item =>
+            item &&
+            item.status === "Approved" &&
+            String(item.userId) === String(latestStudent.id) &&
+            item.recoveryCodeHash &&
+            new Date(item.recoveryCodeExpiresAt).getTime() > latestNow
+        );
+        if (hasActiveCode) {
+            return { success: false, reason: "active_code_exists" };
+        }
+
+        Object.assign(latestRequest, {
+            status: "Approved",
+            approvedAt,
+            adminId: String(adminId),
+            recoveryCodeHash: codeHash,
+            recoveryCodeSalt: saltHex,
+            recoveryCodeIssuedAt: approvedAt,
+            recoveryCodeExpiresAt: expiresAt
+        });
+        delete latestRequest.recoveryCodeExpiredAt;
+        delete latestRequest.recoveryCodeRevokedAt;
+
+        if (!StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, latestRequests)) {
+            return { success: false, reason: "save_failed" };
+        }
+
+        return { success: true, code, expiresAt };
+    }
+
+function adminRevokeStudentRecoveryCode(adminId, requestId) {
+        if (!getActiveAdmin(adminId)) {
+            return { success: false, reason: "unauthorized" };
+        }
+
+        const requests = getPasswordResetRequests();
+        const request = requests?.find(item =>
+            item &&
+            String(item.id) === String(requestId) &&
+            item.status === "Approved"
+        );
+        if (!request || !getActiveStudentForRequest(request)) {
+            return { success: false, reason: "request_unavailable" };
+        }
+        if (!request.recoveryCodeHash) {
+            return { success: false, reason: "code_unavailable" };
+        }
+
+        const now = Date.now();
+        clearExpiredRecoveryCode(request, now);
+        if (!request.recoveryCodeHash) {
+            StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, requests);
+            return { success: false, reason: "code_expired" };
+        }
+
+        delete request.recoveryCodeHash;
+        delete request.recoveryCodeSalt;
+        request.recoveryCodeRevokedAt = new Date(now).toISOString();
+        if (!StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, requests)) {
+            return { success: false, reason: "save_failed" };
+        }
+        return { success: true };
+    }
+
+async function completeStudentPasswordRecovery(email, code, newPassword) {
+        const normalizedEmail = typeof email === "string"
+            ? email.trim().toLowerCase()
+            : "";
+        const normalizedCode = normalizeRecoveryCode(code);
+        if (
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+            normalizedEmail.length > 254 ||
+            !/^[0-9A-F]{32}$/.test(normalizedCode) ||
+            typeof newPassword !== "string" ||
+            newPassword.length < 8 ||
+            newPassword.length > 128
+        ) {
+            return { success: false, reason: "invalid_code" };
+        }
+
+        const users = getUsers();
+        const student = users.find(user =>
+            user.role === "student" &&
+            user.isActive !== false &&
+            String(user.email || "").toLowerCase() === normalizedEmail
+        );
+        const requests = getPasswordResetRequests();
+        if (!requests) {
+            return { success: false, reason: "storage_unavailable" };
+        }
+        const request = student && requests.find(item =>
+            item &&
+            String(item.userId) === String(student.id) &&
+            String(item.email || "").toLowerCase() === normalizedEmail &&
+            item.status === "Approved" &&
+            item.recoveryCodeHash &&
+            item.recoveryCodeSalt
+        );
+        if (!student || !request) {
+            return { success: false, reason: "invalid_code" };
+        }
+
+        const now = Date.now();
+        if (clearExpiredRecoveryCode(request, now)) {
+            StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, requests);
+            return { success: false, reason: "invalid_code" };
+        }
+
+        const candidateHash = await hashRecoveryCode(
+            normalizedCode,
+            request.recoveryCodeSalt
+        );
+        if (!equalHexValues(candidateHash, request.recoveryCodeHash)) {
+            return { success: false, reason: "invalid_code" };
+        }
+
+        const hashedPassword = await hashPassword(newPassword);
+        const latestUsers = getUsers();
+        const studentIndex = latestUsers.findIndex(user =>
+            String(user.id) === String(student.id) &&
+            user.role === "student" &&
+            user.isActive !== false &&
+            String(user.email || "").toLowerCase() === normalizedEmail
+        );
+        const latestRequests = getPasswordResetRequests();
+        const latestRequest = latestRequests?.find(item =>
+            item &&
+            String(item.id) === String(request.id) &&
+            String(item.userId) === String(student.id) &&
+            item.status === "Approved" &&
+            item.recoveryCodeHash === request.recoveryCodeHash &&
+            item.recoveryCodeSalt === request.recoveryCodeSalt &&
+            new Date(item.recoveryCodeExpiresAt).getTime() > Date.now()
+        );
+        if (studentIndex === -1 || !latestRequest) {
+            return { success: false, reason: "invalid_code" };
+        }
+
+        const credentialKeys = [
+            "password",
+            "passwordHash",
+            "passwordSalt",
+            "passwordAlgorithm",
+            "passwordIterations"
+        ];
+        const previousCredentials = {};
+        for (const key of credentialKeys) {
+            if (Object.prototype.hasOwnProperty.call(latestUsers[studentIndex], key)) {
+                previousCredentials[key] = latestUsers[studentIndex][key];
+            }
+            delete latestUsers[studentIndex][key];
+        }
+        Object.assign(latestUsers[studentIndex], hashedPassword);
+
+        if (!saveUsers(latestUsers)) {
+            return { success: false, reason: "save_failed" };
+        }
+
+        latestRequest.status = "Completed";
+        latestRequest.completedAt = new Date().toISOString();
+        latestRequest.recoveryCodeUsedAt = latestRequest.completedAt;
+        delete latestRequest.recoveryCodeHash;
+        delete latestRequest.recoveryCodeSalt;
+        if (!StudyFlowStorage.set(PASSWORD_RESET_REQUESTS_KEY, latestRequests)) {
+            const rollbackUsers = getUsers();
+            const rollbackIndex = rollbackUsers.findIndex(user =>
+                String(user.id) === String(student.id) &&
+                user.role === "student"
+            );
+            if (rollbackIndex !== -1) {
+                for (const key of credentialKeys) {
+                    delete rollbackUsers[rollbackIndex][key];
+                }
+                Object.assign(rollbackUsers[rollbackIndex], previousCredentials);
+                if (!saveUsers(rollbackUsers)) {
+                    console.error("StudyFlow password recovery rollback failed.");
+                }
+            }
+            return { success: false, reason: "save_failed" };
+        }
+
+        return { success: true };
+    }
+
 async function verifyPassword(user, password, users) {
         if (typeof user.password === "string") {
             if (user.password !== password) {
@@ -432,8 +802,12 @@ async function changeAdminPassword(userId, currentPassword, newPassword) {
 
     window.StudyFlowAuth = Object.freeze({
         changeStudentPassword,
-        changeAdminPassword
+        changeAdminPassword,
+        adminIssueStudentRecoveryCode,
+        adminRevokeStudentRecoveryCode,
+        completeStudentPasswordRecovery
     });
+    invalidateExpiredRecoveryCodes();
 
 async function loadAdminConfig() {
         if (!adminConfigPromise) {

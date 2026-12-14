@@ -114,7 +114,6 @@ function getLocalDateString() {
         return `${year}-${month}-${day}`;
     }
 
-
 function formatDate(dateString) {
         const [year, month, day] = dateString.split("-").map(Number);
 
