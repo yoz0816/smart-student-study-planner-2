@@ -18,7 +18,7 @@ Built with **HTML5, CSS3, and JavaScript**, StudyFlow uses the browser's **Local
 6. [Installation and Setup](#6-installation-and-setup)
 7. [How to Use StudyFlow](#7-how-to-use-studyflow)
 8. [Focus Timer and Study Tracking](#8-focus-timer-and-study-tracking)
-9. [Reminder Notifications](#9-reminder-notifications)
+9. [Notifications](#9-notifications)
 10. [Data Storage](#10-data-storage)
 11. [Security and Limitations](#11-security-and-limitations)
 12. [Future Improvements](#12-future-improvements)
@@ -192,6 +192,7 @@ smart-student-study-planner/
 │
 ├── css/
 │   ├── admin.css
+│   ├── admin-password-resets.css
 │   ├── auth.css
 │   ├── courses.css
 │   ├── dashboard.css
@@ -199,7 +200,7 @@ smart-student-study-planner/
 │   ├── profile.css
 │   ├── progress.css
 │   ├── promodoro.css
-│   ├── reminders.css
+│   ├── notifications.css
 │   ├── schedule.css
 │   ├── settings.css
 │   ├── style.css
@@ -211,14 +212,16 @@ smart-student-study-planner/
 │   ├── admin-profile.js
 │   ├── admin-settings.js
 │   ├── admin.js
+│   ├── admin-password-resets.js
 │   ├── auth.js
 │   ├── courses.js
 │   ├── dashboard.js
 │   ├── logout-dialog.js
+│   ├── notifications.js
 │   ├── pomodoro.js
+│   ├── password-recovery.js
 │   ├── profile.js
 │   ├── progress.js
-│   ├── reminders.js
 │   ├── schedule.js
 │   ├── settings.js
 │   ├── storage.js
@@ -236,10 +239,11 @@ smart-student-study-planner/
 │   ├── courses.html
 │   ├── dashboard.html
 │   ├── login.html
+│   ├── notifications.html
+│   ├── password-recovery.html
 │   ├── profile.html
 │   ├── progress.html
 │   ├── register.html
-│   ├── reminders.html
 │   ├── schedule.html
 │   ├── settings.html
 │   └── tasks.html
@@ -432,25 +436,25 @@ These statistics are stored separately from scheduled study-session statistics t
 
 ---
 
-## 9. Reminder Notifications
+## 9. Notifications
 
-StudyFlow uses the browser's Notification API to display notifications for due academic reminders.
+StudyFlow creates in-app notifications for study activity, including deadlines, overdue tasks, upcoming study sessions, and saved reminder records.
 
-### How to Enable Notifications
+### How to View Notifications
 
 1. Open the StudyFlow application.
-2. Navigate to the Reminders page.
-3. Select **Enable notifications**.
-4. Allow notifications when the browser requests permission.
+2. Navigate to the Notifications page.
+3. Use the All, Unread, and Read filters to review notifications.
+4. Select **Enable browser alerts** and allow permission if you want browser alerts for saved reminders.
 
-When permission is granted, StudyFlow monitors reminders and displays a browser notification when a reminder becomes due. Reminder notifications can be enabled or disabled in student settings.
+Saved reminders remain in LocalStorage and continue to generate in-app notifications. Reminder notifications open the Notifications page; there is no separate Reminders page.
 
-### Notification Requirements
+### Browser Notification Requirements
 
 - The browser must support the Notification API.
 - Notification permission must be granted.
 - The application must be accessed through a secure context, such as HTTPS or localhost.
-- StudyFlow must remain open in an authenticated application page that loads its reminder-monitoring functionality.
+- StudyFlow must remain open in an authenticated application page that loads reminder monitoring.
 
 ### Important Limitations
 
