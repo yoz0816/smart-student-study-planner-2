@@ -178,6 +178,109 @@
     font-size: 11px;
 }
 
+.auth-forgot-link {
+    align-self: flex-end;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.auth-forgot-link:hover {
+    text-decoration: underline;
+}
+
+.recovery-switch {
+    margin-top: 21px;
+}
+
+.recovery-security-note {
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 1.65;
+    text-align: center;
+}
+
+.auth-page [hidden] {
+    display: none !important;
+}
+
+.recovery-secondary-action {
+    display: block;
+    margin: 18px auto 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.recovery-secondary-action:hover {
+    color: var(--text-primary);
+}
+
+.recovery-status-panel,
+.recovery-code-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 21px;
+    padding-top: 19px;
+    border-top: 1px solid var(--border);
+}
+
+.recovery-status-panel h2,
+.recovery-code-form h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.recovery-code-form > p {
+    margin: -8px 0 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.recovery-status-result {
+    padding: 12px;
+    border: 1px solid var(--accent-border);
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.recovery-status-result.error {
+    border-color: rgba(232, 121, 141, .25);
+    background: rgba(232, 121, 141, .09);
+    color: #E8798D;
+}
+
+.recovery-status-entry strong,
+.recovery-status-entry span {
+    display: block;
+}
+
+.recovery-status-entry strong {
+    margin-bottom: 4px;
+    color: var(--accent);
+}
+
+.recovery-status-entry p {
+    margin: 0 0 5px;
+}
+
+.recovery-status-entry span {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
 .admin-first-setup-dialog {
     width: min(460px, calc(100vw - 32px));
 }
