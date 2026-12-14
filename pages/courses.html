@@ -18,6 +18,7 @@
         <link rel="stylesheet" href="../css/courses.css">
 
         <script src="../js/storage.js" defer></script>
+        <script src="../js/notifications.js" defer></script>
         <script src="../js/logout-dialog.js" defer></script>
         <script src="../js/theme.js" defer></script>
         <script src="../js/pomodoro.js" defer></script>
@@ -70,11 +71,12 @@
                             <span>My Progress</span>
                         </a>
 
-                        <a href="reminders.html" class="nav-link">
+                        <a href="notifications.html" class="nav-link">
                             <span class="nav-icon">
                                 <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
                             </span>
-                            <span>Reminders</span>
+                            <span>Notifications</span>
+                            <span class="nav-badge" data-unread-badge hidden></span>
                         </a>
                     </nav>
                 </div>
@@ -129,8 +131,9 @@
                             <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
                         </button>
 
-                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                        <a href="notifications.html" class="notification-button" aria-label="View notifications">
                             <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            <span class="nav-badge" data-unread-badge hidden></span>
                         </a>
 
                         <a href="profile.html" class="profile-mini profile-mini-link" aria-label="Open your profile">

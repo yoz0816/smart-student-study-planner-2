@@ -17,6 +17,7 @@
         <link rel="stylesheet" href="../css/settings.css">
 
         <script src="../js/storage.js" defer></script>
+        <script src="../js/notifications.js" defer></script>
         <script src="../js/logout-dialog.js" defer></script>
         <script src="../js/theme.js" defer></script>
         <script src="../js/auth.js" defer></script>
@@ -54,9 +55,10 @@
                             <span class="nav-icon"><img src="../assets/icons/trending-up.svg" alt="" aria-hidden="true"></span>
                             <span>My Progress</span>
                         </a>
-                        <a href="reminders.html" class="nav-link">
+                        <a href="notifications.html" class="nav-link">
                             <span class="nav-icon"><img src="../assets/icons/bell.svg" alt="" aria-hidden="true"></span>
-                            <span>Reminders</span>
+                            <span>Notifications</span>
+                            <span class="nav-badge" data-unread-badge hidden></span>
                         </a>
                     </nav>
                 </div>
@@ -99,8 +101,9 @@
                             <img class="theme-icon theme-icon-dark" src="../assets/icons/sun.svg" alt="" aria-hidden="true">
                             <img class="theme-icon theme-icon-light" src="../assets/icons/moon.svg" alt="" aria-hidden="true">
                         </button>
-                        <a href="reminders.html" class="notification-button" aria-label="View reminders">
+                        <a href="notifications.html" class="notification-button" aria-label="View notifications">
                             <img src="../assets/icons/bell.svg" alt="" aria-hidden="true">
+                            <span class="nav-badge" data-unread-badge hidden></span>
                         </a>
                         <a href="profile.html" class="profile-mini profile-mini-link" aria-label="Open your profile">
                             <div class="profile-avatar" id="profile-avatar">S</div>
@@ -188,40 +191,40 @@
                                 <div class="settings-switch-row settings-switch-master">
                                     <div class="settings-switch-copy">
                                         <label for="notifications-enabled">Enable notifications</label>
-                                        <p>Master control for supported StudyFlow alerts.</p>
+                                        <p>Controls browser alerts; your in-app notification inbox remains available.</p>
                                     </div>
                                     <input class="settings-switch" id="notifications-enabled" type="checkbox">
                                 </div>
                                 <div class="settings-switch-row">
                                     <div class="settings-switch-copy">
                                         <label for="notifications-reminders">Reminder alerts</label>
-                                        <p>Existing browser alerts for your saved reminders.</p>
+                                        <p>Browser alerts for your saved reminders.</p>
                                     </div>
                                     <input class="settings-switch" id="notifications-reminders" type="checkbox">
                                 </div>
                                 <div class="settings-switch-row">
                                     <div class="settings-switch-copy">
                                         <label for="notifications-tasks">Task deadlines</label>
-                                        <p>Preference for future task deadline alerts.</p>
+                                        <p>Browser alert preference for future task deadline reminders.</p>
                                     </div>
                                     <input class="settings-switch" id="notifications-tasks" type="checkbox">
                                 </div>
                                 <div class="settings-switch-row">
                                     <div class="settings-switch-copy">
                                         <label for="notifications-schedule">Study schedule</label>
-                                        <p>Preference for future study session alerts.</p>
+                                        <p>Browser alert preference for future study session reminders.</p>
                                     </div>
                                     <input class="settings-switch" id="notifications-schedule" type="checkbox">
                                 </div>
                                 <div class="settings-switch-row">
                                     <div class="settings-switch-copy">
                                         <label for="notifications-courses">Course updates</label>
-                                        <p>Preference for future course update alerts.</p>
+                                        <p>Browser alert preference for future course updates.</p>
                                     </div>
                                     <input class="settings-switch" id="notifications-courses" type="checkbox">
                                 </div>
                             </div>
-                            <p class="settings-note">Only saved reminder alerts are currently delivered by the app. Task, schedule, and course alert preferences are saved for future use.</p>
+                            <p class="settings-note">StudyFlow creates in-app notifications for study activity. These preferences control browser alert delivery where supported.</p>
                         </section>
 
                         <section class="settings-card" id="settings-panel-study" data-settings-panel="study" aria-labelledby="study-title" hidden>

@@ -14,11 +14,14 @@
         <link rel="stylesheet" href="../css/theme.css">
         <link rel="stylesheet" href="../css/logout-dialog.css">
         <link rel="stylesheet" href="../css/admin.css">
+        <link rel="stylesheet" href="../css/admin-password-resets.css">
 
         <script src="../js/theme.js" defer></script>
         <script src="../js/storage.js" defer></script>
         <script src="../js/logout-dialog.js" defer></script>
         <script src="../js/admin.js" defer></script>
+        <script src="../js/auth.js" defer></script>
+        <script src="../js/admin-password-resets.js" defer></script>
     </head>
 
     <body class="admin-page">
@@ -40,6 +43,11 @@
                     <a href="admin-dashboard.html#student-management" class="sidebar-link">
                         <img src="../assets/icons/users.svg" alt="" class="admin-nav-icon">
                         <span>Students</span>
+                    </a>
+                    <a href="admin-dashboard.html#password-reset-requests" class="sidebar-link">
+                        <img src="../assets/icons/shield-check.svg" alt="" class="admin-nav-icon">
+                        <span>Password Reset Requests</span>
+                        <span class="admin-nav-count" id="sidebar-reset-request-count" hidden>0</span>
                     </a>
 
                     <div class="admin-sidebar-label"> ACADEMIC MANAGEMENT </div>
@@ -175,6 +183,14 @@
                             <strong class="admin-stat-value" id="admin-total-sessions">0</strong>
                             <div class="admin-stat-footer"><span>Scheduled sessions</span></div>
                         </article>
+                        <article class="admin-stat-card stat-reset-requests">
+                            <div class="admin-stat-heading">
+                                <span>PENDING PASSWORD REQUESTS</span>
+                                <div class="admin-stat-icon"><img src="../assets/icons/shield-check.svg" alt=""></div>
+                            </div>
+                            <strong class="admin-stat-value" id="admin-pending-reset-count">0</strong>
+                            <div class="admin-stat-footer"><a href="#password-reset-requests">Review requests</a></div>
+                        </article>
                     </section>
 
                     <section class="admin-overview-grid">
@@ -274,6 +290,58 @@
                         </div>
                     </section>
 
+                    <section class="admin-panel admin-students-panel password-reset-panel" id="password-reset-requests">
+                        <div class="admin-panel-heading admin-students-heading">
+                            <div>
+                                <span class="admin-section-kicker">ACCOUNT SUPPORT</span>
+                                <h3>Password Reset Requests</h3>
+                                <p>Review student requests and issue or revoke one-time recovery codes.</p>
+                            </div>
+                            <div class="admin-student-count-wrap">
+                                <span class="admin-count-dot"></span>
+                                <span id="admin-reset-request-count">0 requests</span>
+                            </div>
+                        </div>
+
+                        <div class="admin-student-controls">
+                            <div class="admin-search-box">
+                                <img src="../assets/icons/search.svg" alt="">
+                                <input type="search" id="admin-reset-search" placeholder="Search name, username, or email..." aria-label="Search password reset requests">
+                            </div>
+                            <div class="admin-filter-box">
+                                <label for="admin-reset-status-filter">Request status</label>
+                                <select id="admin-reset-status-filter">
+                                    <option value="all">All requests</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="admin-table-wrapper">
+                            <table class="admin-student-table password-reset-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">STUDENT</th>
+                                        <th scope="col">EMAIL ADDRESS</th>
+                                        <th scope="col">REQUESTED</th>
+                                        <th scope="col">STATUS</th>
+                                        <th scope="col">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-reset-request-table-body"></tbody>
+                            </table>
+                        </div>
+                        <div id="admin-reset-request-empty" class="admin-empty-state" hidden>
+                            <div class="admin-empty-icon"><img src="../assets/icons/shield-check.svg" alt=""></div>
+                            <h3>No password requests found</h3>
+                            <p>Requests from active student accounts will appear here.</p>
+                        </div>
+                        <div id="admin-reset-message" class="password-reset-message" role="status" aria-live="polite" hidden></div>
+                    </section>
+
                     <footer class="admin-page-footer">
                         <span>StudyFlow <strong>Administration</strong></span>
                         <span>Academic management workspace</span>
@@ -281,5 +349,34 @@
                 </div>
             </main>
         </div>
+
+        <dialog class="password-reset-dialog" id="admin-password-reset-dialog" aria-labelledby="admin-password-reset-title">
+            <form class="password-reset-dialog-content" id="admin-password-reset-form" novalidate>
+                <div class="password-reset-dialog-heading">
+                    <span class="admin-panel-icon"><img src="../assets/icons/shield-check.svg" alt=""></span>
+                    <div>
+                        <span class="admin-section-kicker">ADMIN-ASSISTED RECOVERY</span>
+                        <h2 id="admin-password-reset-title">Recovery request</h2>
+                        <p>Approve the request to issue a one-time code for this active student account.</p>
+                    </div>
+                </div>
+                <div class="password-reset-student-details" id="admin-password-reset-student"></div>
+                <section class="recovery-code-issued" id="admin-recovery-code-panel" hidden aria-live="polite">
+                    <label for="admin-recovery-code-value">One-time recovery code — shown only once</label>
+                    <div class="recovery-code-copy-row">
+                        <code id="admin-recovery-code-value"></code>
+                        <button type="button" id="copy-admin-recovery-code">Copy</button>
+                    </div>
+                    <p id="admin-recovery-code-expiry"></p>
+                    <small>Give this code to the student through a separate trusted channel. It is not saved in browser storage.</small>
+                </section>
+                <p class="password-reset-dialog-error" id="admin-password-reset-error" role="alert"></p>
+                <div class="password-reset-dialog-actions">
+                    <button class="admin-action-button" id="cancel-admin-password-reset" type="button">Cancel</button>
+                    <button class="admin-action-button password-reset-reject" id="reject-admin-recovery-request" type="button">Reject</button>
+                    <button class="password-reset-submit" id="issue-admin-recovery-code" type="submit">Approve &amp; issue code</button>
+                </div>
+            </form>
+        </dialog>
     </body>
 </html>
