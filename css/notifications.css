@@ -30,6 +30,25 @@
     cursor: default;
 }
 
+.notification-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.notification-permission-status {
+    margin: -12px 0 16px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: right;
+}
+
+.notification-permission-status.error {
+    color: var(--pink);
+}
+
 .notification-stat-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -302,6 +321,15 @@ a.notification-title:hover {
     .notifications-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .notification-heading-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .notification-permission-status {
+        text-align: left;
     }
 
     .notification-card {
