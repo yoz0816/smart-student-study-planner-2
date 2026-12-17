@@ -105,7 +105,6 @@ The project demonstrates practical implementation of:
 - Role-based application interfaces.
 - Web Crypto API for password hashing.
 - JSON configuration loading using Fetch API.
-- Reusable visual assets and organized project architecture.
 
 ### Expected Outcome
 
