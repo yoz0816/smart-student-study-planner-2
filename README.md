@@ -154,7 +154,7 @@ StudyFlow is developed using standard frontend web technologies.
 |---|---|
 | HTML5 | Application structure and semantic markup |
 | CSS3 | Styling, layouts, themes, and responsive design |
-| JavaScript (ES6+) | Application logic, validation, and interactions |
+| JavaScript | Application logic, validation, and interactions |
 | JSON | External administrator configuration |
 | SVG | External icons, logos, and illustrations |
 | LocalStorage API | Browser-based data persistence |
