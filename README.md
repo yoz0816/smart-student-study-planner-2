@@ -487,7 +487,6 @@ This allows users to retain their data between browser sessions without requirin
 | `studyflow_pomodoro_state_<userId>` | Stores an individual student's Pomodoro timer state. |
 | `studyflow_pomodoro_history_<userId>` | Stores completed Pomodoro focus sessions for an individual student. |
 
-Profile photos are stored in the `studyflow_users` records. Student and administrator profile pages accept images up to 5 MB, resize them to a maximum dimension of 512 pixels, and compress the stored image to 512 KB or less before saving.
 
 ### External Configuration
 
@@ -572,8 +571,6 @@ Possible future enhancements include:
 - Exporting schedules and progress reports.
 - Enhanced study streak tracking.
 - Mobile application support.
-
-These improvements could transform StudyFlow from a browser-based academic prototype into a more comprehensive student management platform.
 
 ---
 
